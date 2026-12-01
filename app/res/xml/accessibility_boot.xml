@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- i cambi di finestra (quale app è in primo piano) e, dalla 0.4.0 (punto 1), i tocchi sul tasto Home
-     di sistema (per sapere solo se è quello il tasto toccato: nessun altro contenuto delle finestre, nessun gesto) -->
+<!-- i cambi di finestra (quale app è in primo piano), i tocchi sul tasto Home di sistema (0.4.0) e, dalla 0.3.7 come la
+     SWI68 1.0.8, l'elenco delle finestre e il nome del launcher nell'installatore e nella finestra di scelta della home
+     (solo per sapere se riguardano il launcher): nessun altro contenuto letto.
+     0.3.7: canPerformGestures solo per ripetere sull'app sotto il tocco semplice arrivato sulle strisce dei gesti -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeWindowStateChanged|typeViewClicked"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowsChanged|typeViewClicked"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault|flagReportViewIds|flagRetrieveInteractiveWindows"
     android:canRetrieveWindowContent="true"
+    android:canPerformGestures="true"
     android:notificationTimeout="100"
     android:description="@string/a11y_desc" />

@@ -169,6 +169,7 @@ public final class DayNight {
             source = e.source;
             lastChange = stamp() + " (avvio)";
             syncSystem(c, "avvio");
+            startDriftWatch(appCtx);
         } else if (e.day != applied) {
             if (pending == null || pending != e.day) {
                 pending = e.day;
@@ -313,118 +314,125 @@ public final class DayNight {
 
     /**
      * Scrive nel sistema il tema effettivo (scelta manuale Giorno/Notte, altrimenti quello automatico): Settings.System
-     * SKIN_THEME_CONFIG (0 scuro, 1 chiaro) e l'avviso com.saicmotor.changeSkin, come il servizio CarAdapterService e le
-     * Impostazioni SAIC. Si scrive solo se il valore è diverso: all'avvio, alle decisioni del launcher e alla scelta
-     * manuale; mai a ogni giro. Log tema.sistema.
+     * SKIN_THEME_CONFIG (0 scuro, 1 chiaro) con l'avviso com.saicmotor.changeSkin, come il servizio CarAdapterService e le
+     * Impostazioni SAIC, e UiModeManager.setNightMode(MODE_NIGHT_NO/YES) come la SWI68 (permesso MODIFY_DAY_NIGHT_MODE,
+     * firma platform). Ognuno si scrive solo se il valore è diverso: all'avvio, alle decisioni del launcher e alla scelta
+     * manuale; mai a ogni giro. 3 s dopo si rilegge il tema davvero applicato (SKIN_THEME_CONFIG e Configuration.uiMode).
+     * Log tema.sistema.
      * <p>
-     * 0.3.5 (punto 14, come SWI69 0.4.6):
-     * <ul>
-     *   <li>SKIN_THEME_CONFIG assente (screen_skin_mode -1, scrittura con IllegalArgumentException): nessuna scrittura in
-     *   Settings (una riga sola nel log), solo l'avviso com.saicmotor.changeSkin e UiModeManager;</li>
-     *   <li>screen_skin_mode = 1 (tema automatico SAIC): alla scelta MANUALE dell'utente si passa a manuale (0) ricordando
-     *   il valore di prima, che torna con "Automatico" o con la disinstallazione; in automatico decide SAIC (il launcher
-     *   non scrive il tema di sistema).</li>
-     * </ul>
+     * 0.3.7 (SWI68 1.0.8 punto 2): decide il launcher e il sistema segue, anche in automatico. Con screen_skin_mode = 1
+     * (tema automatico SAIC) prima il launcher lasciava decidere SAIC: ora si passa a manuale (0) ricordando il valore di
+     * prima, che torna con la disinstallazione dal launcher. SKIN_THEME_CONFIG assente o rifiutato: solo l'avviso SAIC e
+     * UiModeManager (una riga nel log per valore).
      */
     public static void syncSystem(Context ctx, String why) {
         Context c = ctx.getApplicationContext();
         SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
-        String choice = sp.getString("theme", "auto");
-        boolean manual = "giorno".equals(choice) || "notte".equals(choice);
+        synchronized (DayNight.class) {
+            driftWrites.clear();   // nuova decisione del launcher → la protezione dal ping-pong riparte
+            driftStopped = false;
+        }
         android.content.ContentResolver cr = c.getContentResolver();
         String at = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
         int modeBefore = skinMode(cr);
-        String modeTxt = "";
-        // screen_skin_mode: si cambia solo per una scelta manuale e si rimette com'era con "Automatico"
+        String modeTxt;
+        // screen_skin_mode: con il tema automatico SAIC (1) si passa a manuale (0): il tema lo decide il launcher
         try {
-            if (manual && modeBefore == 1) {
-                sp.edit().putInt(K_SKIN_MODE_BEFORE, modeBefore).apply();
+            if (modeBefore == 1) {
+                if (!sp.contains(K_SKIN_MODE_BEFORE)) sp.edit().putInt(K_SKIN_MODE_BEFORE, modeBefore).apply();
                 android.provider.Settings.System.putInt(cr, SKIN_MODE_KEY, 0);
-                modeTxt = " · tema SAIC " + SKIN_MODE_KEY + " 1 → " + skinMode(cr) + " (manuale, scelta dell'utente; il valore di prima torna con Automatico)";
-            } else if (!manual && sp.contains(K_SKIN_MODE_BEFORE)) {
-                int prev = sp.getInt(K_SKIN_MODE_BEFORE, 1);
-                android.provider.Settings.System.putInt(cr, SKIN_MODE_KEY, prev);
-                sp.edit().remove(K_SKIN_MODE_BEFORE).apply();
-                modeTxt = " · tema SAIC " + SKIN_MODE_KEY + " " + modeBefore + " → " + skinMode(cr) + " (rimesso com'era)";
+                modeTxt = " · tema SAIC " + SKIN_MODE_KEY + " 1 → " + skinMode(cr) + " (decide il launcher; il valore di prima torna con la disinstallazione)";
             } else {
-                modeTxt = " · tema SAIC " + SKIN_MODE_KEY + " " + modeBefore + (modeBefore == 1 ? " (automatico SAIC)" : modeBefore == 0 ? " (manuale)" : " (assente)");
+                modeTxt = " · tema SAIC " + SKIN_MODE_KEY + " " + modeBefore + (modeBefore == 0 ? " (manuale)" : " (assente)");
             }
         } catch (Throwable e) {
             modeTxt = " · tema SAIC " + SKIN_MODE_KEY + " " + modeBefore + " · scrittura non riuscita " + e.getClass().getSimpleName();
         }
         Boolean day = wanted(c);
         if (day == null) {
-            if (!modeTxt.isEmpty()) Diag.put("tema.sistema", "alle " + at + " · " + why + modeTxt);
+            Diag.put("tema.sistema", "alle " + at + " · " + why + modeTxt);
+            return;
+        }
+        String ui = writeUiMode(c, day);
+        if (!skinPresent(c)) {
+            systemFallback(c, day, "assente", at, why + modeTxt, ui);
+            checkApplied(c, day, false);
             return;
         }
         int want = day ? 1 : 0;
-        int modeNow = skinMode(cr);
-        if (!manual && modeNow == 1) {
-            // automatico del launcher con il tema automatico SAIC: decide SAIC, il launcher non scrive il tema di sistema
-            int sys = -1;
-            try {
-                sys = android.provider.Settings.System.getInt(cr, SKIN_KEY, -1);
-            } catch (Throwable ignored) {
-            }
-            sysTxt = "segue SAIC (automatico SAIC): " + SKIN_KEY + " " + sys + " non scritto · alle " + at + " · " + why + modeTxt;
-            appliedOk = true;
-            Diag.put("tema.sistema", sysTxt);
-            return;
-        }
-        if (!skinPresent(c)) {
-            systemFallback(c, day, "assente", at, why + modeTxt);
-            return;
-        }
         try {
             int now = android.provider.Settings.System.getInt(cr, SKIN_KEY, -1);
             if (now == want) {
-                sysTxt = "già " + (day ? "giorno" : "notte") + " (" + SKIN_KEY + " " + now + ") · controllato alle " + at + " · " + why + modeTxt;
+                sysTxt = "già " + (day ? "giorno" : "notte") + " (" + SKIN_KEY + " " + now + ") · " + ui + " · controllato alle " + at + " · " + why + modeTxt;
             } else {
                 boolean ok;
                 try {
                     ok = android.provider.Settings.System.putInt(cr, SKIN_KEY, want);
                 } catch (IllegalArgumentException iae) {
                     skinRefused = true;
-                    systemFallback(c, day, "scrittura rifiutata (IllegalArgumentException)", at, why + modeTxt);
+                    systemFallback(c, day, "scrittura rifiutata (IllegalArgumentException)", at, why + modeTxt, ui);
+                    checkApplied(c, day, false);
                     return;
                 }
                 c.sendBroadcast(new android.content.Intent(SKIN_ACTION));
                 int after = android.provider.Settings.System.getInt(cr, SKIN_KEY, -1);
                 sysTxt = "scritto " + (day ? "giorno" : "notte") + " (" + SKIN_KEY + " " + now + " → " + want + ", avviso " + SKIN_ACTION
-                        + ") · alle " + at + " · esito " + (ok && after == want ? "ok" : "errore (il sistema dice " + after + ")") + " · " + why + modeTxt;
+                        + ") · " + ui + " · alle " + at + " · esito " + (ok && after == want ? "ok" : "errore (il sistema dice " + after + ")") + " · " + why + modeTxt;
             }
         } catch (Throwable e) {
-            sysTxt = "scritto " + (day ? "giorno" : "notte") + " · alle " + at + " · esito errore " + e.getClass().getSimpleName() + " · " + why + modeTxt;
+            sysTxt = "scritto " + (day ? "giorno" : "notte") + " · " + ui + " · alle " + at + " · esito errore " + e.getClass().getSimpleName() + " · " + why + modeTxt;
         }
         Diag.put("tema.sistema", sysTxt);
-        // 3 s dopo si rilegge: se il servizio SAIC lo ha riscritto, si vede nel log (nessuna riscrittura a ripetizione)
+        checkApplied(c, day, true);
+    }
+
+    /** UiModeManager: si scrive solo se il valore è diverso. Restituisce la parte per il log. */
+    private static String writeUiMode(Context c, boolean day) {
+        try {
+            android.app.UiModeManager um = (android.app.UiModeManager) c.getSystemService(Context.UI_MODE_SERVICE);
+            int want = day ? android.app.UiModeManager.MODE_NIGHT_NO : android.app.UiModeManager.MODE_NIGHT_YES;
+            int now = um.getNightMode();
+            if (now == want) return "UiModeManager già " + nightName(now);
+            um.setNightMode(want);
+            int after = um.getNightMode();
+            return "UiModeManager " + nightName(now) + " → " + nightName(after) + (after == want ? "" : " (NON cambiato)");
+        } catch (Throwable e) {
+            return "UiModeManager non riuscito (" + e.getClass().getSimpleName() + ")";
+        }
+    }
+
+    static String nightName(int m) {
+        return m == android.app.UiModeManager.MODE_NIGHT_NO ? "giorno" : m == android.app.UiModeManager.MODE_NIGHT_YES ? "notte"
+                : m == android.app.UiModeManager.MODE_NIGHT_AUTO ? "automatico" : "valore " + m;
+    }
+
+    /** 3 s dopo si guarda il tema davvero applicato: SKIN_THEME_CONFIG (se c'è) e Configuration.uiMode. */
+    private static void checkApplied(Context c, boolean day, boolean skin) {
+        final String base = sysTxt;
         MAIN.postDelayed(() -> {
             int v = -1;
-            try {
-                v = android.provider.Settings.System.getInt(c.getContentResolver(), SKIN_KEY, -1);
-            } catch (Throwable ignored) {
+            if (skin) {
+                try {
+                    v = android.provider.Settings.System.getInt(c.getContentResolver(), SKIN_KEY, -1);
+                } catch (Throwable ignored) {
+                }
             }
-            appliedOk = v == want;
-            Diag.put("tema.sistema", sysTxt + " · dopo 3 s: " + (v == 1 ? "giorno" : v == 0 ? "notte" : "non leggibile")
-                    + (appliedOk ? "" : " (DIVERSO da quello scritto)"));
+            int ui = c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            Boolean eff = ui == Configuration.UI_MODE_NIGHT_NO ? Boolean.TRUE : ui == Configuration.UI_MODE_NIGHT_YES ? Boolean.FALSE : null;
+            boolean skinOk = !skin || v == (day ? 1 : 0);
+            boolean uiOk = eff != null && eff == day;
+            appliedOk = skinOk && uiOk;
+            Diag.put("tema.sistema", base + " · dopo 3 s:" + (skin ? " " + SKIN_KEY + " " + (v == 1 ? "giorno" : v == 0 ? "notte" : "non leggibile") + "," : "")
+                    + " uiMode " + (eff == null ? "non definito" : eff ? "giorno" : "notte") + (appliedOk ? "" : " (DIVERSO da quello scritto)"));
         }, 3000);
     }
 
-    /** SKIN_THEME_CONFIG assente: niente Settings, solo l'avviso SAIC e UiModeManager. Una riga nel log per valore. */
-    private static void systemFallback(Context c, boolean day, String what, String at, String why) {
-        String ui;
-        try {
-            android.app.UiModeManager um = (android.app.UiModeManager) c.getSystemService(Context.UI_MODE_SERVICE);
-            um.setNightMode(day ? android.app.UiModeManager.MODE_NIGHT_NO : android.app.UiModeManager.MODE_NIGHT_YES);
-            ui = "UiModeManager " + (day ? "giorno" : "notte");
-        } catch (Throwable e) {
-            ui = "UiModeManager non riuscito (" + e.getClass().getSimpleName() + ")";
-        }
+    /** SKIN_THEME_CONFIG assente: niente Settings, solo l'avviso SAIC (UiModeManager già scritto). Una riga nel log per valore. */
+    private static void systemFallback(Context c, boolean day, String what, String at, String why, String ui) {
         try {
             c.sendBroadcast(new android.content.Intent(SKIN_ACTION));
         } catch (Throwable ignored) {
         }
-        appliedOk = true;
         sysTxt = "tema di sistema non presente (" + SKIN_KEY + " " + what + "): niente scrittura in Settings · avviso " + SKIN_ACTION
                 + " · " + ui + " · alle " + at + " · " + why;
         String k = what + "/" + day;
@@ -432,6 +440,88 @@ public final class DayNight {
             absentLogged = k;
             Diag.put("tema.sistema", sysTxt);
         }
+    }
+
+    // ---- 0.3.7 (SWI68 1.0.8 punto 3): tema del sistema cambiato da un'altra app ---------------------------------
+    //
+    // Cambio di uiMode sentito anche con il launcher dietro (ComponentCallbacks sul contesto dell'app) e controlli a 30 s
+    // e 120 s dall'avvio: se il sistema (uiMode o SKIN_THEME_CONFIG) non è più sul tema deciso dal launcher, si riscrive.
+    // Al massimo 3 riscritture in 10 minuti: dopo si smette (un'altra app continua a cambiarlo) fino alla prossima
+    // decisione del launcher. Sempre sul thread principale.
+    private static final int DRIFT_MAX = 3;
+    private static final long DRIFT_WINDOW_MS = 10 * 60_000L;
+    private static final java.util.ArrayDeque<Long> driftWrites = new java.util.ArrayDeque<>();
+    private static boolean driftStopped, driftStarted;
+
+    /** Una volta sola, al primo tema deciso: ascolto dei cambi di configurazione e controlli a 30 s e 120 s. */
+    private static void startDriftWatch(Context c) {
+        if (driftStarted) return;
+        driftStarted = true;
+        try {
+            c.registerComponentCallbacks(new android.content.ComponentCallbacks() {
+                @Override
+                public void onConfigurationChanged(Configuration cfg) {
+                    MAIN.postDelayed(() -> checkDrift(c, "cambio di configurazione"), 1500);
+                }
+
+                @Override
+                public void onLowMemory() {
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+        MAIN.postDelayed(() -> checkDrift(c, "controllo a 30 s dall'avvio"), 30_000);
+        MAIN.postDelayed(() -> checkDrift(c, "controllo a 120 s dall'avvio"), 120_000);
+    }
+
+    private static void checkDrift(Context c, String when) {
+        Boolean day = wanted(c);
+        if (day == null) return;
+        String drifted = null;
+        int skinNow = -1, uiNow = -1;
+        android.app.UiModeManager um = null;
+        try {
+            um = (android.app.UiModeManager) c.getSystemService(Context.UI_MODE_SERVICE);
+            uiNow = um.getNightMode();
+            if (uiNow != (day ? android.app.UiModeManager.MODE_NIGHT_NO : android.app.UiModeManager.MODE_NIGHT_YES)) drifted = nightName(uiNow);
+        } catch (Throwable ignored) {
+        }
+        if (skinPresent(c)) {
+            try {
+                skinNow = android.provider.Settings.System.getInt(c.getContentResolver(), SKIN_KEY, -1);
+                if (skinNow >= 0 && skinNow != (day ? 1 : 0) && drifted == null) drifted = skinNow == 1 ? "giorno" : "notte";
+            } catch (Throwable ignored) {
+            }
+        }
+        if (drifted == null) return;
+        synchronized (DayNight.class) {
+            if (driftStopped) return;
+            long t = SystemClock.elapsedRealtime();
+            while (!driftWrites.isEmpty() && t - driftWrites.peekFirst() > DRIFT_WINDOW_MS) driftWrites.removeFirst();
+            if (driftWrites.size() >= DRIFT_MAX) {
+                driftStopped = true;
+                Diag.put("tema.sistema", "un'altra app continua a cambiarlo (" + DRIFT_MAX + " riscritture in 10 minuti): "
+                        + "smetto fino alla prossima decisione del launcher · il sistema ora è " + drifted);
+                return;
+            }
+            driftWrites.addLast(t);
+        }
+        String ui = writeUiMode(c, day);
+        String skin = "";
+        int want = day ? 1 : 0;
+        if (skinNow >= 0 && skinNow != want) {
+            try {
+                android.provider.Settings.System.putInt(c.getContentResolver(), SKIN_KEY, want);
+                c.sendBroadcast(new android.content.Intent(SKIN_ACTION));
+                skin = " · " + SKIN_KEY + " " + skinNow + " → " + android.provider.Settings.System.getInt(c.getContentResolver(), SKIN_KEY, -1);
+            } catch (Throwable e) {
+                skin = " · " + SKIN_KEY + " non scritto (" + e.getClass().getSimpleName() + ")";
+            }
+        }
+        String at = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
+        sysTxt = "riallineato: il sistema era passato a " + drifted + " da solo · scritto " + (day ? "giorno" : "notte")
+                + " alle " + at + " · " + ui + skin + " · " + when;
+        Diag.put("tema.sistema", sysTxt);
     }
 
     /** Disinstallazione: rimette screen_skin_mode com'era prima della scelta manuale. */

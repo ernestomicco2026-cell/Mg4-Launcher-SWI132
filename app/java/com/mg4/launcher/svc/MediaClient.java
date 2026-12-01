@@ -42,6 +42,8 @@ public final class MediaClient {
     public static final int SRC_RADIO = 1, SRC_USB = 2, SRC_ONLINE = 3, SRC_BT = 4, SRC_CARPLAY = 5, SRC_AAUTO = 6;
     /** 0.3.2 (punto 6): seconda porta USB (tipo C), servizio Usb2MediaBrowserService dell'app Media. */
     public static final int SRC_USB2 = 7;
+    /** 0.3.7 (SWI68 1.0.8 punto 12): app installata che suona (Spotify, YouTube Music…), dalle sessioni media attive. */
+    public static final int SRC_APP = 8;
     /** True quando la USB 2 è tra le sorgenti: allora la prima si chiama "USB 1". */
     public static volatile boolean usb2Listed;
     /** 0.3.2 (punto 4): da dove arrivano titolo/artista/copertina del Bluetooth (per il log e il Controllo funzioni). */
@@ -66,6 +68,7 @@ public final class MediaClient {
             case SRC_BT: return "BLUETOOTH";
             case SRC_CARPLAY: return "CARPLAY";
             case SRC_AAUTO: return "ANDROID AUTO";
+            case SRC_APP: return "APP";
             default: return "MEDIA";
         }
     }
@@ -154,6 +157,8 @@ public final class MediaClient {
         public int radioKhz;                                  // frequenza FM in onda (per evidenziarla)
         public int deviceType;             // 0 nessuno, 1 CarPlay, 2 Android Auto
         public String deviceName = "";
+        /** 0.3.7: app che suona (sorgente "App in riproduzione"): pacchetto e nome dell'app, vuoti se nessuna. */
+        public String appPkg = "", appLabel = "";
         public final List<Integer> sources = new ArrayList<>();
         // indicazioni di navigazione da CarPlay/AA
         public boolean tbtActive;
@@ -557,6 +562,16 @@ public final class MediaClient {
         onlinePossible = s.sources.contains(SRC_ONLINE);
         if (s.deviceType == DEV_CARPLAY) s.sources.add(SRC_CARPLAY);
         if (s.deviceType == DEV_AAUTO) s.sources.add(SRC_AAUTO);
+        if (radioInsteadOfPhoneAt != 0 && s.deviceType != 0) phoneArrivedLate(s);
+        // 0.3.7 (SWI68 1.0.8 punto 12): "App in riproduzione", solo con una sessione attiva di un'app non di sistema
+        MediaController app = appSession();
+        appController = app;
+        if (app != null) {
+            s.appPkg = app.getPackageName();
+            s.appLabel = appLabel(s.appPkg);
+            s.sources.add(SRC_APP);
+        }
+        noteApp(app);
 
         // sorgente in riproduzione (quella con la sessione in PLAYING)
         int active = 0;
@@ -566,6 +581,12 @@ public final class MediaClient {
         else if (bt.isPlaying()) active = SRC_BT;
         else if (online.isPlaying()) active = SRC_ONLINE;
         else if (remote.isPlaying() && s.deviceType != 0) active = s.deviceType == DEV_AAUTO ? SRC_AAUTO : SRC_CARPLAY;
+        boolean appPlaying = active == 0 && app != null && isPlaying(app);
+        if (appPlaying) {
+            if (!appWasPlaying && chosen != SRC_APP) chosen = 0;   // l'app ha appena iniziato a suonare: si mostra lei
+            active = SRC_APP;
+        }
+        appWasPlaying = appPlaying;
         Diag.put("media.attiva", sourceName(ctx, active));
         rememberSource(active);
         if (s.deviceType != 0) Diag.put("carplay.riproduzione", remote.stateName());
@@ -584,6 +605,7 @@ public final class MediaClient {
 
         try {
             if (shown == SRC_RADIO) fillRadio(s);
+            else if (shown == SRC_APP) fillApp(s);
             else fillSession(s, shown);
         } catch (Exception e) {
             Diag.error("media." + sourceName(ctx, shown), e.toString());
@@ -639,11 +661,8 @@ public final class MediaClient {
             }
             if (ps != null) {
                 s.playing = ps.getState() == PlaybackState.STATE_PLAYING;
-                long pos = ps.getPosition();
-                if (s.playing && ps.getLastPositionUpdateTime() > 0) {
-                    pos += (long) ((SystemClock.elapsedRealtime() - ps.getLastPositionUpdateTime()) * ps.getPlaybackSpeed());
-                }
-                s.positionMs = pos >= 0 ? Math.min(pos, s.durationMs > 0 ? s.durationMs : pos) : -1;
+                // 0.3.7 (SWI68 1.0.8, issue #46): AA manda la posizione di rado (e a volte velocità 0): avanza da sola
+                s.positionMs = position(ps, s.durationMs);
                 Diag.put("media." + b.name + ".stato", ps.getState());
             }
         } else if (b != null) {
@@ -674,6 +693,140 @@ public final class MediaClient {
     }
 
     // ---- 0.3.5 (SWI68 1.0.6, issue #28 e #30): Android Auto / CarPlay tra le sorgenti, titolo, artista, copertina ----
+
+    /**
+     * 0.3.7 (SWI68 1.0.8, issue #46): posizione attuale dallo stato della sessione: quella inviata più il tempo passato da
+     * allora (se suona), come fa Android. Mai oltre la durata. -1 se non c'è.
+     */
+    private static long position(PlaybackState ps, long durationMs) {
+        long pos = ps.getPosition();
+        if (pos < 0) return -1;
+        long at = ps.getLastPositionUpdateTime();
+        if (ps.getState() == PlaybackState.STATE_PLAYING && at > 0) {
+            long el = SystemClock.elapsedRealtime() - at;
+            if (el > 0) pos += (long) (el * (ps.getPlaybackSpeed() > 0 ? ps.getPlaybackSpeed() : 1f));
+        }
+        return durationMs > 0 ? Math.min(pos, durationMs) : pos;
+    }
+
+    // ---- 0.3.7 (SWI68 1.0.8 punto 12): sorgente "App in riproduzione" ------------------------------------------
+    private volatile MediaController appController;
+    private boolean appWasPlaying;
+    private String appLog = "";
+    private final java.util.Map<String, String> appLabels = new java.util.HashMap<>();
+
+    private static boolean isPlaying(MediaController c) {
+        try {
+            PlaybackState ps = c.getPlaybackState();
+            return ps != null && ps.getState() == PlaybackState.STATE_PLAYING;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    /** Sessione media attiva di un'app installata dall'utente (non di sistema, non AllGo/SAIC, non nostra): prima quella che suona. */
+    private MediaController appSession() {
+        try {
+            android.media.session.MediaSessionManager msm =
+                    (android.media.session.MediaSessionManager) ctx.getSystemService(Context.MEDIA_SESSION_SERVICE);
+            MediaController paused = null;
+            android.content.pm.PackageManager pm = ctx.getPackageManager();
+            for (MediaController mc : msm.getActiveSessions(null)) {
+                String p = mc.getPackageName();
+                if (p == null || p.startsWith("com.allgo.") || p.startsWith("com.saicmotor.") || p.startsWith("com.mg4.")) continue;
+                android.content.pm.ApplicationInfo ai;
+                try {
+                    ai = pm.getApplicationInfo(p, 0);
+                } catch (Exception e) {
+                    continue;
+                }
+                if ((ai.flags & (android.content.pm.ApplicationInfo.FLAG_SYSTEM | android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0) continue;
+                PlaybackState ps = mc.getPlaybackState();
+                int st = ps == null ? PlaybackState.STATE_NONE : ps.getState();
+                if (st == PlaybackState.STATE_PLAYING) return mc;
+                if (paused == null && (st == PlaybackState.STATE_PAUSED || st == PlaybackState.STATE_BUFFERING) && mc.getMetadata() != null) paused = mc;
+            }
+            return paused;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private String appLabel(String pkg) {
+        String l = appLabels.get(pkg);
+        if (l != null) return l;
+        try {
+            android.content.pm.PackageManager pm = ctx.getPackageManager();
+            l = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+        } catch (Exception e) {
+            l = pkg;
+        }
+        appLabels.put(pkg, l);
+        return l;
+    }
+
+    /** Log media.app: pacchetto e stato della sessione quando cambiano (mai i titoli). */
+    private void noteApp(MediaController app) {
+        String txt;
+        if (app == null) txt = "nessuna app in riproduzione";
+        else {
+            PlaybackState ps = app.getPlaybackState();
+            txt = app.getPackageName() + " · stato " + (ps == null ? "?" : String.valueOf(ps.getState()));
+        }
+        if (txt.equals(appLog)) return;
+        appLog = txt;
+        Diag.put("media.app", txt);
+    }
+
+    /** Titolo, artista, copertina e posizione dell'app che suona. */
+    private void fillApp(State s) {
+        MediaController c = appController;
+        if (c != null) {
+            MediaMetadata m = c.getMetadata();
+            PlaybackState ps = c.getPlaybackState();
+            if (m != null) {
+                s.title = nz(m.getString(MediaMetadata.METADATA_KEY_TITLE));
+                s.subtitle = join(m.getString(MediaMetadata.METADATA_KEY_ARTIST), m.getString(MediaMetadata.METADATA_KEY_ALBUM));
+                s.durationMs = m.getLong(MediaMetadata.METADATA_KEY_DURATION);
+                Bitmap a = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+                if (a == null) a = m.getBitmap(MediaMetadata.METADATA_KEY_ART);
+                s.logo = a;
+            }
+            if (ps != null) {
+                s.playing = ps.getState() == PlaybackState.STATE_PLAYING;
+                s.positionMs = position(ps, s.durationMs);
+            }
+        }
+        if (s.title.isEmpty()) s.title = s.appLabel;
+    }
+
+    /** Apre l'app che suona (tocco sulla copertina). */
+    public boolean openApp() {
+        String pkg = last.appPkg;
+        if (pkg.isEmpty()) return false;
+        try {
+            Intent i = ctx.getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i == null) return false;
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+            ctx.startActivity(i);
+            return true;
+        } catch (Exception e) {
+            Diag.error("media.app", "apertura: " + e.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    private MediaController.TransportControls appControls() throws RemoteException {
+        MediaController c = appController;
+        if (c == null) throw new RemoteException("nessuna app in riproduzione");
+        return c.getTransportControls();
+    }
+
+    /** 0.3.7: schermata di AllGo per CarPlay o Android Auto (stessa dell'apertura a schermo intero). */
+    public static android.content.ComponentName projectionComponent(int deviceType) {
+        return deviceType == DEV_AAUTO ? new android.content.ComponentName("com.allgo.app.androidauto", "com.allgo.app.androidauto.ProjectionActivity")
+                : new android.content.ComponentName("com.allgo.carplay.service", "com.allgo.carplay.service.CarPlayActivity");
+    }
 
     /** Sessione media dell'app AllGo (com.allgo.app.androidauto o com.allgo.carplay.service), null se non c'è. */
     private MediaController allgoSession() {
@@ -723,6 +876,11 @@ public final class MediaClient {
             s.title = nz(m.getString(MediaMetadata.METADATA_KEY_TITLE));
             s.subtitle = join(m.getString(MediaMetadata.METADATA_KEY_ARTIST), m.getString(MediaMetadata.METADATA_KEY_ALBUM));
             if (s.durationMs <= 0) s.durationMs = m.getLong(MediaMetadata.METADATA_KEY_DURATION);
+        }
+        // 0.3.7 (SWI68 1.0.8, issue #46): senza posizione da RemoteUI si prende quella della sessione AllGo
+        if (s.positionMs < 0 && a != null) {
+            PlaybackState aps = a.getPlaybackState();
+            if (aps != null) s.positionMs = position(aps, s.durationMs);
         }
         StringBuilder st = new StringBuilder(s.deviceType == DEV_AAUTO ? "AA" : "CarPlay");
         st.append(" · titolo ").append(s.title.isEmpty() ? "no" : "sì").append(" · artista ").append(s.subtitle.isEmpty() ? "no" : "sì");
@@ -968,11 +1126,43 @@ public final class MediaClient {
         st.band = p.readInt();
         String cls = p.readString();               // writeParcelable: nome della classe, null se assente
         if (cls != null) {
-            st.name = nz(p.readString());          // programService (nome RDS)
+            st.name = rdsName(nz(p.readString()));   // programService (nome RDS); 0.3.7: byte RDS letti come UTF-16
+
             p.readString();                        // artista
             p.readString();                        // titolo
         }
         return st;
+    }
+
+    /**
+     * 0.3.7 (SWI68 1.0.8 punto 16): nomi RDS illeggibili come "〱‶䵋䱅": il servizio radio ha letto i byte RDS come UTF-16.
+     * Si ricostruiscono i byte (prima il byte basso, poi l'alto: "〱‶䵋䱅" → "106 KMEL") e si leggono come Latin-1. Se il
+     * risultato non è testo leggibile il nome resta vuoto: si mostra la frequenza e non si cerca il logo con quel nome.
+     */
+    static String rdsName(String name) {
+        if (name == null || name.isEmpty()) return "";
+        boolean wide = false;
+        for (int i = 0; i < name.length(); i++) if (name.charAt(i) >= 0x2000) wide = true;
+        if (!wide) return name;
+        StringBuilder sb = new StringBuilder(name.length() * 2);
+        for (int i = 0; i < name.length(); i++) {
+            char ch = name.charAt(i);
+            if (ch < 0x2000 && ch >= 0x20) {   // carattere già normale in mezzo al nome
+                sb.append(ch);
+                continue;
+            }
+            int lo = ch & 0xFF, hi = (ch >> 8) & 0xFF;
+            if (lo != 0) sb.append((char) lo);
+            if (hi != 0) sb.append((char) hi);
+        }
+        String out = sb.toString().replaceAll("^ +| +$", "");
+        if (out.isEmpty()) return "";
+        for (int i = 0; i < out.length(); i++) {
+            char ch = out.charAt(i);
+            boolean ok = ch >= 0x20 && ch <= 0x7E || ch >= 0xC0 && ch <= 0xFF;
+            if (!ok) return "";
+        }
+        return out;
     }
 
     /** RadioDabStation (ordine di writeToParcel). */
@@ -1173,6 +1363,8 @@ public final class MediaClient {
                     startRadio("scelta Radio", 0);
                 } else if (src == SRC_CARPLAY || src == SRC_AAUTO) {
                     remotePlay(true);
+                } else if (src == SRC_APP) {
+                    appControls().play();
                 } else {
                     Browser b = browserFor(src);
                     MediaController.TransportControls tc = b == null ? null : b.controls();
@@ -1279,8 +1471,12 @@ public final class MediaClient {
 
     private static final long[] RADIO_RETRY_MS = {1000, 2000, 4000};
     /** 0.3.3 (SWI68 1.0.4 punto C1): all'accensione controlli per circa 49 s (1+2+3+5+8+10+10+10). */
-    private static final long[] RADIO_RESUME_MS = {1000, 2000, 3000, 5000, 8000, 10_000, 10_000, 10_000};
-    private static final long RADIO_READY_MAX_MS = 20_000;
+    /**
+     * 0.3.7 (SWI68 1.0.8 punto 10): invece di 8 controlli a tempo fisso, 2 vicini e poi si aspetta che la radio sia
+     * pronta (servizio collegato, sessione pronta e stazione corrente o elenco delle stazioni arrivato), fino a 4 giri.
+     */
+    private static final long[] RADIO_RESUME_MS = {2000, 3000};
+    private static final long RADIO_READY_MAX_MS = 60_000;
     private volatile int radioRun;   // il tentativo più recente vince sui precedenti
     private volatile boolean radioPowerOn;
     private long[] radioWaits = RADIO_RETRY_MS;
@@ -1291,7 +1487,7 @@ public final class MediaClient {
      * collegato e la sua sessione pronta (fino a 20 s, controllo ogni secondo), poi si avvia con i controlli lunghi.
      * Se nel frattempo l'utente sceglie un'altra sorgente la ripresa si ferma. Log radio.pronta e radio.tentativi.
      */
-    private static final int RADIO_EXTRA_ROUNDS = 2;
+    private static final int RADIO_EXTRA_ROUNDS = 4;
     private static final long RADIO_ROUND_MAX_WAIT_MS = 60_000;
     private int radioRound;
 
@@ -1303,7 +1499,7 @@ public final class MediaClient {
             return;
         }
         long waited = SystemClock.uptimeMillis() - since;
-        boolean ready = radio.binder() != null && radioMbs.ready();
+        boolean ready = waited >= 3000 && radioReady();   // almeno 3 s tra due giri
         if (ready || waited >= RADIO_ROUND_MAX_WAIT_MS) {
             radioWaits = RADIO_RESUME_MS;
             startRadio(why, 0, true);
@@ -1312,13 +1508,18 @@ public final class MediaClient {
         bg.postDelayed(() -> waitRadioRound(since, run, why), 2000);
     }
 
+    /** Radio pronta: servizio collegato, sessione pronta e una stazione corrente oppure l'elenco delle stazioni arrivato. */
+    private boolean radioReady() {
+        return radio.binder() != null && radioMbs.ready() && (fmCurrent != null || dabCurrent != null || !fmList.isEmpty());
+    }
+
     private void waitRadioReady(String why, int run) {
         if (run != radioRun || chosen != SRC_RADIO) {
             Diag.put("radio.tentativi", "avvio RADIO: annullato, l'utente ha scelto un'altra sorgente");
             return;
         }
         long waited = SystemClock.uptimeMillis() - radioStartAt;
-        boolean ready = radio.binder() != null && radioMbs.ready();
+        boolean ready = radioReady();
         if (ready || waited >= RADIO_READY_MAX_MS) {
             radioReadyWaited = waited;
             Diag.put("radio.pronta", (ready ? "pronta" : "non ancora pronta, provo lo stesso") + " dopo " + Math.round(waited / 1000.0)
@@ -1401,6 +1602,7 @@ public final class MediaClient {
 
     /** Una sorgente che suona per almeno 5 s diventa "l'ultima usata" (salvata, vale anche dopo lo spegnimento). */
     private void rememberSource(int active) {
+        if (active == SRC_APP) return;   // 0.3.7: l'app che suona non si riprende all'accensione (la apre l'utente)
         long now = android.os.SystemClock.uptimeMillis();
         if (active == 0) {
             rememberCandidate = 0;
@@ -1529,13 +1731,20 @@ public final class MediaClient {
                 break;
             case SRC_CARPLAY:
             case SRC_AAUTO:
-                if (last.deviceType != 0) target = last.deviceType == DEV_AAUTO ? SRC_AAUTO : SRC_CARPLAY;
-                else if (waited < 30000) {
-                    bg.postDelayed(() -> resumeLastSource(why, waited + 5000), 5000);
+                // 0.3.7 (SWI68 1.0.8 punto 10, issue #43): all'accensione il telefono non è ancora collegato. Si aspetta
+                // fino a circa 90 s SENZA accendere la radio; la radio parte solo se il telefono non arriva (e se arriva
+                // dopo, la radio si ferma: phoneArrivedLate). Se intanto l'utente sceglie o fa suonare altro, ci si ferma
+                // (controllo all'inizio di resumeLastSource).
+                if (last.deviceType != 0) {
+                    target = last.deviceType == DEV_AAUTO ? SRC_AAUTO : SRC_CARPLAY;
+                    if (waited > 0) note = " (telefono arrivato dopo " + waited / 1000 + " s)";
+                } else if (waited < PHONE_WAIT_MS) {
+                    bg.postDelayed(() -> resumeLastSource(why, waited + 2000), 2000);
                     return;
                 } else {
                     target = SRC_RADIO;
-                    note = " (telefono non collegato)";
+                    note = " (scaduti i 90 s senza telefono)";
+                    radioInsteadOfPhoneAt = android.os.SystemClock.uptimeMillis();
                 }
                 break;
             case SRC_ONLINE:
@@ -1553,6 +1762,30 @@ public final class MediaClient {
         boolean opened = radioOpenedFlag;
         selectSource(target);
         radioOpenedFlag = opened;   // la ripresa automatica non conta come "Radio aperta" (Controllo funzioni, punto 4)
+    }
+
+    private static final long PHONE_WAIT_MS = 90_000, PHONE_LATE_MS = 5 * 60_000L;
+    /** Radio partita perché il telefono (AA/CarPlay) non era arrivato: se arriva dopo, la radio si ferma (0 = no). */
+    private volatile long radioInsteadOfPhoneAt;
+
+    /** 0.3.7 (SWI68 1.0.8 punto 10): AA/CarPlay arrivato dopo che la radio è partita al suo posto → la radio si ferma. */
+    private void phoneArrivedLate(State s) {
+        long at = radioInsteadOfPhoneAt;
+        if (at == 0 || s.deviceType == 0) return;
+        radioInsteadOfPhoneAt = 0;
+        long late = android.os.SystemClock.uptimeMillis() - at;
+        if (late > PHONE_LATE_MS || chosen != SRC_RADIO) return;   // troppo tardi o l'utente ha già scelto altro
+        try {
+            radioRun++;   // eventuali tentativi di avvio della radio ancora in corso si fermano
+            MediaController.TransportControls tc = radioMbs.controls();
+            if (tc != null && radioMbs.isPlaying()) tc.pause();
+            chosen = s.deviceType == DEV_AAUTO ? SRC_AAUTO : SRC_CARPLAY;
+            remotePlay(true);
+            Diag.put("media.avvio", "radio fermata perché " + (s.deviceType == DEV_AAUTO ? "Android Auto" : "CarPlay")
+                    + " è arrivato dopo (" + late / 1000 + " s dopo la radio) · " + clock());
+        } catch (Exception e) {
+            Diag.error("media.avvio", "radio da fermare: " + e.getClass().getSimpleName());
+        }
     }
 
     // ---- 0.3.2 (punto 4): attesa del Bluetooth all'accensione -------------------------------------
@@ -2206,6 +2439,9 @@ public final class MediaClient {
             try {
                 if (s.source == SRC_CARPLAY || s.source == SRC_AAUTO) {
                     remotePlay(!remote.isPlaying());
+                } else if (s.source == SRC_APP) {
+                    if (s.playing) appControls().pause();
+                    else appControls().play();
                 } else if (s.source == SRC_RADIO && !s.playing) {
                     // 0.3.1: Play sulla radio = avvio vero della radio, come la scelta della sorgente
                     chosen = SRC_RADIO;
@@ -2264,6 +2500,9 @@ public final class MediaClient {
                             Diag.put("carplay.tasto", (forward ? "avanti" : "indietro") + " · RemoteUI non collegato: MediaController");
                         }
                     }
+                } else if (s.source == SRC_APP) {
+                    if (forward) appControls().skipToNext();
+                    else appControls().skipToPrevious();
                 } else {
                     Browser b = browserFor(s.source);
                     MediaController.TransportControls tc = b == null ? null : b.controls();

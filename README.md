@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI132-0.3.6.apk"><img alt="Scarica / Download 0.3.6" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.3.6-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI132-0.3.7.apk"><img alt="Scarica / Download 0.3.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.3.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -188,7 +188,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI132-0.3.6.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI132-0.3.7.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -205,7 +205,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.3.6.apk
+   adb install -r -f MG4Launcher-SWI132-0.3.7.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -294,6 +294,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.3.7
+- Impostazioni in 8 sezioni (Auto, Home, Barra in basso, Ricarica, Media e navigazione, Gesti, Aspetto e lingua, Sistema), con Prove e diagnostica in un menu a parte; gesti dal bordo, tendina con la luminosità dello schermo e menu rapido dal bordo sinistro (spenti di serie); LKA e One Pedal si cambiano anche in marcia, come nell'app originale; riscaldamento intelligente della batteria acceso e spento dalle impostazioni (solo ad auto ferma); il tema del launcher vale anche per il sistema e torna da solo se un'altra app lo cambia; niente più domanda "Sempre / Solo questa volta" dopo l'installazione di altre app; all'accensione con Android Auto o CarPlay si aspetta il telefono invece di far partire la radio; nuova sorgente App in riproduzione; barra di avanzamento di Android Auto che scorre da sola; animazione di ricarica con il flusso solo quando passa corrente e "Ricarica programmata alle hh:mm"; frecce della temperatura colorate; nomi RDS illeggibili sistemati; la telecamera 360 originale torna sempre disponibile se un'altra app l'aveva spenta.
 
 #### 0.3.6
 - Invio dei log più sicuro (tramite server ponte); Diagnostica completa in Impostazioni → Sistema, anche automatica dopo ogni aggiornamento; Controllo funzioni che aspetta rete e servizi dopo l'accensione; barre di sistema ferme durante le chiamate (grazie a lukeet332); copertina con CarPlay cercata anche nelle altre sessioni; consumo istantaneo accanto alla batteria (a scelta).
@@ -641,7 +644,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI132-0.3.6.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI132-0.3.7.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -657,7 +660,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.3.6.apk
+   adb install -r -f MG4Launcher-SWI132-0.3.7.apk
    ```
 2. Make it the default home:
    ```bash
@@ -744,6 +747,9 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.3.7
+- Settings in 8 sections (Car, Home, Bottom bar, Charging, Media and navigation, Gestures, Look and language, System), with Tests and diagnostics in a separate menu; edge gestures, a quick panel with screen brightness and a quick menu from the left edge (off by default); LKA and One Pedal can be changed while driving too, as in the original app; intelligent battery heating switched on and off from the settings (car stopped only); the launcher theme also applies to the system and comes back by itself if another app changes it; no more "Always / Just once" question after installing other apps; at start-up with Android Auto or CarPlay the phone is awaited instead of starting the radio; new Playing app source; Android Auto progress bar that moves by itself; charging animation with the flow only when current is really flowing and "Charging scheduled at hh:mm"; coloured temperature arrows; unreadable RDS names fixed; the original 360 camera is always restored if another app had disabled it.
 
 #### 0.3.6
 - Safer log upload (through a relay server); Full diagnostics in Settings → System, also automatic after each update; the function check waits for network and services after start-up; system bars stay still during calls (thanks to lukeet332); CarPlay cover also looked for in the other sessions; instant consumption next to the battery (optional).

@@ -195,6 +195,17 @@ public final class BootAccessibility extends AccessibilityService {
             registerReceiver(screenOn, new IntentFilter(Intent.ACTION_SCREEN_ON));
         } catch (Throwable ignored) {
         }
+        // 0.3.7 (SWI68 1.0.8 punto 1): app installate/aggiornate/cambiate → home predefinita riconfermata subito
+        try {
+            IntentFilter pf = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
+            pf.addAction(Intent.ACTION_PACKAGE_REPLACED);
+            pf.addAction(Intent.ACTION_PACKAGE_CHANGED);
+            pf.addAction(Intent.ACTION_PACKAGE_REMOVED);   // 0.3.7: telecamera originale (MG4 360 tolta)
+            pf.addDataScheme("package");
+            registerReceiver(packages, pf);
+            packagesRegistered = true;
+        } catch (Throwable ignored) {
+        }
         h.postDelayed(expiry, EXPIRY_CHECK_MS);
         // 0.9.6: avvio sicuro riconfermato a ogni accensione; se la home MG non compare, si apre comunque il launcher
         new Thread(() -> HomeLock.apply(this, "accensione"), "mg4-homelock").start();
@@ -221,6 +232,12 @@ public final class BootAccessibility extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent e) {
+        // 0.3.7 (SWI68 1.0.8): tastiera aperta/chiusa → i gesti si nascondono/ricompaiono. Prima del controllo sul
+        // pacchetto: l'evento "finestre cambiate" di Android arriva senza nome del pacchetto.
+        if (e != null && e.getEventType() == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            if (started && StartGuard.a11yConnected) EdgeGestures.onWindowsChanged(this);
+            return;
+        }
         if (e == null || e.getPackageName() == null) return;
         if (!started || !StartGuard.a11yConnected) return;   // firmware sbagliato o utente non ancora sbloccato
         String pkg = e.getPackageName().toString();
@@ -243,10 +260,11 @@ public final class BootAccessibility extends AccessibilityService {
         }
 
         if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
+        if ("android".equals(pkg)) onResolver(e);   // 0.3.7 (SWI68 1.0.8): finestra "Sempre / Solo questa volta"
         if (StartGuard.otherDisplay(pkg)) return;   // 0.3.5 (SWI68 1.0.6): proiezione sul quadro (display 1), non è "davanti"
         guardAndroidSettings(pkg);
-        SwipeBack.onForeground(this, pkg);   // 0.3.5 (SWI68 1.0.6): "Scorri in su per tornare" (opzione)
-        TopSwipe.onForeground(this, pkg);    // 0.3.5 (SWI68 issue #42): tendina dall'alto a schermo intero (opzione)   // 0.4.4 (issue #29): impostazioni di Android aperte → home MG riaccesa in anticipo
+        EdgeGestures.onForeground(this, pkg);   // 0.3.7 (SWI68 1.0.8): gesti dal bordo (bordo basso a due zone, Indietro, menu rapido)
+        TopSwipe.onForeground(this, pkg);    // 0.3.5 (SWI68 issue #42): tendina dall'alto a schermo intero (opzione)
         StartGuard.onForeground(this, pkg, e.getClassName() == null ? null : e.getClassName().toString(), true);
         if (getPackageName().equals(pkg)) probeSystemButton();
         // il nostro launcher deve restare in primo piano 5 s: si ricontrolla senza aspettare un altro evento
@@ -272,10 +290,116 @@ public final class BootAccessibility extends AccessibilityService {
         long now = SystemClock.uptimeMillis();
         if (now - settingsGuardAt < 3000) return;
         settingsGuardAt = now;
+        // 0.3.7 (SWI68 1.0.8 punto 1): l'installatore che riguarda un'altra app non riaccende la home MG (con due home attive
+        // Android dimentica quella predefinita e chiede "Sempre / Solo questa volta"). Per il launcher stesso, o se la
+        // finestra non si legge ancora, la protezione resta quella di prima.
+        String other = !"com.android.settings".equals(pkg) && !HomeLock.uninstalling(this) ? installerForOtherApp() : null;
+        if (other != null) {
+            Diag.putQuiet("home.avvioSicuro", "installatore aperto per un'altra app: home MG lasciata spenta (" + other + ")");
+            return;
+        }
         new Thread(() -> {
             if (HomeLock.mgDisabled(this)) HomeLock.release(this, "impostazioni di Android aperte (" + pkg + ")");
         }, "mg4-homelock").start();
     }
+
+    /**
+     * Legge la finestra dell'installatore: se c'è scritto il nome del launcher riguarda noi (null). Se la finestra c'è e
+     * il nome non compare, riguarda un'altra app: restituisce un motivo breve per il log (mai il nome dell'altra app).
+     */
+    private String installerForOtherApp() {
+        android.view.accessibility.AccessibilityNodeInfo root = null;
+        try {
+            root = getRootInActiveWindow();
+            if (root == null || root.getPackageName() == null || !ANDROID_SETTINGS.contains(root.getPackageName().toString())) return null;
+            for (String label : ourLabels()) {
+                java.util.List<android.view.accessibility.AccessibilityNodeInfo> hit = root.findAccessibilityNodeInfosByText(label);
+                boolean found = hit != null && !hit.isEmpty();
+                if (hit != null) for (android.view.accessibility.AccessibilityNodeInfo n : hit) n.recycle();
+                if (found) return null;
+            }
+            return root.getChildCount() > 0 ? "nome del launcher non presente nella finestra" : null;
+        } catch (Throwable e) {
+            return null;
+        } finally {
+            if (root != null) root.recycle();
+        }
+    }
+
+    /** Nomi con cui Android mostra il launcher (etichetta dell'app e della schermata home). */
+    private java.util.List<String> ourLabels() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            String app = String.valueOf(pm.getApplicationLabel(getApplicationInfo()));
+            if (!app.isEmpty()) out.add(app);
+            String act = String.valueOf(pm.getActivityInfo(HomeDefault.ours(this), 0).loadLabel(pm));
+            if (!act.isEmpty() && !out.contains(act)) out.add(act);
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    // ---- 0.3.7 (SWI68 1.0.8) (punto 1): finestra "Sempre / Solo questa volta" -------------------------------------------------
+    //
+    // Se la domanda della home compare lo stesso (ResolverActivity del pacchetto android con il launcher tra le
+    // scelte), si rimette la nostra home predefinita, si chiude la finestra e si preme Home: torna il launcher.
+    private long resolverAt;
+
+    private void onResolver(AccessibilityEvent e) {
+        CharSequence cls = e.getClassName();
+        if (cls == null || !cls.toString().contains("ResolverActivity")) return;
+        long now = SystemClock.uptimeMillis();
+        if (now - resolverAt < 5000) return;
+        if (!HomeMode.active(this)) return;
+        boolean ours = false;
+        android.view.accessibility.AccessibilityNodeInfo root = null;
+        try {
+            root = getRootInActiveWindow();
+            if (root != null) for (String label : ourLabels()) {
+                java.util.List<android.view.accessibility.AccessibilityNodeInfo> hit = root.findAccessibilityNodeInfosByText(label);
+                if (hit != null && !hit.isEmpty()) ours = true;
+                if (hit != null) for (android.view.accessibility.AccessibilityNodeInfo n : hit) n.recycle();
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            if (root != null) root.recycle();
+        }
+        if (!ours) return;   // un'altra scelta ("Apri con…"): non è la home, non si tocca
+        resolverAt = now;
+        String cause = HomeDefault.lastCause();
+        new Thread(() -> {
+            HomeDefault.ensure(this, "finestra di scelta della home");
+            h.post(() -> {
+                boolean back = performGlobalAction(GLOBAL_ACTION_BACK);
+                h.postDelayed(() -> {
+                    boolean home = performGlobalAction(GLOBAL_ACTION_HOME);
+                    Diag.put("home.scelta", "comparsa la domanda della home · causa: " + cause
+                            + " · scelta rimessa, finestra " + (back ? "chiusa" : "non chiusa") + ", Home " + (home ? "premuto" : "non riuscito"));
+                }, 300);
+            });
+        }, "mg4-home").start();
+    }
+
+    // ---- 0.3.7 (SWI68 1.0.8) (punto 1): app installate o aggiornate → home predefinita riconfermata subito ----------------------
+    private boolean packagesRegistered;
+    private final BroadcastReceiver packages = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            String a = i.getAction() == null ? "" : i.getAction();
+            Context app = c.getApplicationContext();
+            boolean replacing = i.getBooleanExtra(Intent.EXTRA_REPLACING, false);
+            // 0.3.7: app tolta o cambiata (anche spenta/accesa) → controllo della telecamera originale
+            if (Intent.ACTION_PACKAGE_REMOVED.equals(a) || Intent.ACTION_PACKAGE_CHANGED.equals(a)) {
+                if (!replacing) CameraGuard.checkAsync(app, Intent.ACTION_PACKAGE_REMOVED.equals(a) ? "app tolta" : "app cambiata");
+                if (Intent.ACTION_PACKAGE_REMOVED.equals(a)) return;
+            }
+            String what = Intent.ACTION_PACKAGE_ADDED.equals(a) ? "app installata"
+                    : Intent.ACTION_PACKAGE_REPLACED.equals(a) ? "app aggiornata" : "app cambiata";
+            HomeDefault.noteCause(what);
+            new Thread(() -> HomeDefault.ensure(app, what), "mg4-home").start();
+        }
+    };
 
     /**
      * 0.4.0 (punto 12, SOLO verifica): registra nella diagnostica se la finestra di SystemUI (barra con i
@@ -344,6 +468,12 @@ public final class BootAccessibility extends AccessibilityService {
         if (started) {
             try {
                 unregisterReceiver(screenOn);
+            } catch (Throwable ignored) {
+            }
+        }
+        if (packagesRegistered) {
+            try {
+                unregisterReceiver(packages);
             } catch (Throwable ignored) {
             }
         }

@@ -57,7 +57,8 @@ public final class Cam360 {
 
     static boolean installed(Context c, String pkg) {
         try {
-            c.getPackageManager().getPackageInfo(pkg, 0);
+            // 0.3.7: anche se un'altra app l'ha spenta (si riaccende con CameraGuard)
+            c.getPackageManager().getPackageInfo(pkg, PackageManager.MATCH_DISABLED_COMPONENTS);
             return true;
         } catch (Exception e) {
             return false;
@@ -112,8 +113,8 @@ public final class Cam360 {
         }
         String kind = t.kind == ORIGINAL ? "360 originale" : t.kind == MG4 ? "MG4 360 " + t.pkg
                 : t.kind == APP ? "app " + t.pkg : "nascosto";
-        String d = "scelta " + (v.isEmpty() ? "predefinita" : v) + " → " + kind + note + " · telecamera originale "
-                + (orig ? "presente" : "assente") + " · MG4 360 " + (mg4Package(c) != null ? "installata" : "assente");
+        String d = "scelta " + (v.isEmpty() ? "predefinita" : v) + " → " + kind + note + " · "
+                + (orig ? com.mg4.launcher.svc.CameraGuard.state(c) : "telecamera originale assente") + " · MG4 360 " + (mg4Package(c) != null ? "installata" : "assente");
         if (!d.equals(lastDiag)) {
             lastDiag = d;
             Diag.put("barra.tasto360", d);

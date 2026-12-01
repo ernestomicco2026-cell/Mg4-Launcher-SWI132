@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Controllo funzioni in Impostazioni → Sistema: prova cosa funziona sull\'auto, solo leggendo</string>
     <string name="news_v032_5" formatted="false">Correzioni: tema giorno/notte, temperatura interna, Bluetooth all\'accensione, invio dei log, elenco stazioni</string>
     <string name="set_heat" formatted="false">Riscaldamento sedili e volante</string>
-    <string name="set_heat_sub" formatted="false">Automatico: secondo l\'equipaggiamento dell\'auto. Se ce l\'hai e non compare, scegli Mostra</string>
+    <string name="set_heat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia solo ad auto ferma.</string>
     <string name="set_retro" formatted="false">Dopo la retromarcia torna all\'app di prima</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (anche da box), navigatore o l\'app che era aperta</string>
     <string name="set_quick" formatted="false">Pulsante in alto a destra</string>
@@ -567,7 +567,7 @@
     <string name="car_panel_hide" formatted="false">Nascondi</string>
     <string name="car_panel_show" formatted="false">Mostra</string>
     <string name="cb_heat" formatted="false">Riscald. batteria</string>
-    <string name="cb_heat_msg" formatted="false">Per ora il launcher legge solo lo stato e non manda comandi all\'auto. Si cambia dall\'app Energia dell\'auto.</string>
+    <string name="cb_heat_msg" formatted="false">Si cambia in Impostazioni → Ricarica (solo ad auto ferma), oppure dall\'app Energia dell\'auto.</string>
     <string name="cb_heat_title" formatted="false">Riscaldamento intelligente della batteria</string>
     <string name="cb_reserve" formatted="false">Programmata</string>
     <string name="chk_batt_heat" formatted="false">Riscaldamento batteria</string>
@@ -640,4 +640,72 @@
     <string name="news_v036_2" formatted="false">Diagnostica completa in Impostazioni → Sistema, anche automatica dopo ogni aggiornamento</string>
     <string name="news_v036_3" formatted="false">Barre di sistema ferme durante le chiamate (grazie a lukeet332); Controllo funzioni che aspetta rete e servizi dopo l\'accensione</string>
     <string name="news_v036_4" formatted="false">Consumo istantaneo accanto alla batteria (a scelta); copertina con CarPlay cercata anche in altre sessioni</string>
+    <string name="aa_window_test" formatted="false">Prova: Android Auto / CarPlay in finestra</string>
+    <string name="aa_window_test_sub" formatted="false">Sperimentale, spenta di serie: con il telefono collegato prova a mettere AA/CarPlay nel riquadro mappe. Mai in chiamata o in retromarcia.</string>
+    <string name="back_floating" formatted="false">Indietro</string>
+    <string name="charge_scheduled_at">Ricarica programmata alle %1$s</string>
+    <string name="chk_lights_not_tested" formatted="false">Non provato (fari non accesi)</string>
+    <string name="deep_ask_msg" formatted="false">«Invio automatico dei log» è spento. Vuoi inviare lo stesso questo rapporto? Contiene solo dati tecnici, nessun dato personale.</string>
+    <string name="deep_ask_no" formatted="false">Non inviare</string>
+    <string name="deep_ask_title" formatted="false">Inviare la diagnostica?</string>
+    <string name="deep_ask_yes" formatted="false">Invia</string>
+    <string name="deep_not_sent" formatted="false">Diagnostica fatta, non inviata</string>
+    <string name="gest_back" formatted="false">Indietro galleggiante</string>
+    <string name="gest_back_sub" formatted="false">Un pulsante Indietro sopra le altre app: trascinalo dove vuoi, la posizione resta</string>
+    <string name="gest_bottom" formatted="false">Gesti dal bordo basso</string>
+    <string name="gest_bottom_card" formatted="false">BORDO BASSO</string>
+    <string name="gest_bottom_sub" formatted="false">Dentro le altre app, scorri in su dal bordo basso: a sinistra torni indietro, a destra torni al launcher</string>
+    <string name="gest_bottom_sub_rhd" formatted="false">Dentro le altre app, scorri in su dal bordo basso: a destra torni indietro, a sinistra torni al launcher (guida a destra)</string>
+    <string name="gest_other_card" formatted="false">ALTRI GESTI</string>
+    <string name="gest_projection" formatted="false">Anche sopra Android Auto e CarPlay</string>
+    <string name="gest_projection_sub" formatted="false">Spento di serie: sopra il telefono il bordo basso resta libero</string>
+    <string name="gest_quick_sub" formatted="false">Scorri dal bordo sinistro: tasti grandi per launcher come home, tema, LKA, One Pedal e Spegni la vettura</string>
+    <string name="gest_right" formatted="false">Zona del launcher apre</string>
+    <string name="gest_right_app" formatted="false">Apertura…</string>
+    <string name="gest_right_launcher" formatted="false">MG4 Launcher</string>
+    <string name="gest_right_pick_sub" formatted="false">App da riportare davanti con la zona del launcher</string>
+    <string name="gest_right_sub" formatted="false">Il launcher, oppure un\'app scelta se è già aperta (riportata davanti, mai avviata da zero)</string>
+    <string name="gest_swipe_sub" formatted="false">Finché MG4 Swipe è attivo i gesti del launcher restano spenti, così i due non si pestano i piedi. Il suo servizio non viene toccato.</string>
+    <string name="gest_swipe_title" formatted="false">MG4 Swipe è attivo</string>
+    <string name="gest_top" formatted="false">Tendina dall\'alto</string>
+    <string name="gest_top_sub" formatted="false">Scorri in giù dal bordo alto: si apre la tendina del launcher con la luminosità dello schermo</string>
+    <string name="heat_not_changed" formatted="false">Riscaldamento della batteria non cambiato (serve l\'auto ferma)</string>
+    <string name="qm_title" formatted="false">Menu rapido</string>
+    <string name="sec_bar2" formatted="false">Barra in basso</string>
+    <string name="sec_bar_sub2" formatted="false">Pulsanti, LKA e OPD, tasto 360</string>
+    <string name="sec_car_sub2" formatted="false">Colore, cerchi, tetto, guida, spegnimento</string>
+    <string name="sec_charge" formatted="false">Ricarica</string>
+    <string name="sec_charge_sub" formatted="false">Animazione, limite, pulsanti, batteria</string>
+    <string name="sec_gestures" formatted="false">Gesti</string>
+    <string name="sec_gestures_sub" formatted="false">Bordo basso, tendina, menu rapido, Indietro</string>
+    <string name="sec_home_sub2" formatted="false">Riquadri, informazioni, pneumatici</string>
+    <string name="sec_look2" formatted="false">Aspetto e lingua</string>
+    <string name="sec_look_sub2" formatted="false">Tema, dimensioni, lingua, unità</string>
+    <string name="sec_media" formatted="false">Media e navigazione</string>
+    <string name="sec_media_sub" formatted="false">Sorgenti, navigatore, loghi radio, CarPlay/AA</string>
+    <string name="sec_system_sub2" formatted="false">Aggiornamenti, avvio, prove e diagnostica</string>
+    <string name="set_battery_card" formatted="false">BATTERIA</string>
+    <string name="set_charge_card" formatted="false">RICARICA</string>
+    <string name="set_home_info" formatted="false">INFORMAZIONI</string>
+    <string name="set_home_panels" formatted="false">RIQUADRI</string>
+    <string name="set_home_tyres" formatted="false">PNEUMATICI</string>
+    <string name="set_launch_more" formatted="false">Altre opzioni di avvio</string>
+    <string name="set_launch_more_sub" formatted="false">Premi Home da solo, home originale, dopo la retromarcia</string>
+    <string name="set_log_card" formatted="false">LOG</string>
+    <string name="set_retro_label" formatted="false">RETROMARCIA</string>
+    <string name="set_temp_arrows" formatted="false">Frecce della temperatura colorate</string>
+    <string name="set_temp_arrows_sub" formatted="false">Freccia per alzare in arancione (caldo), per abbassare in blu (freddo)</string>
+    <string name="set_tests" formatted="false">Prove e diagnostica</string>
+    <string name="set_tests_card" formatted="false">PROVE</string>
+    <string name="set_tests_sub" formatted="false">Controllo funzioni, simulazioni, diagnostica, log</string>
+    <string name="set_units" formatted="false">UNITÀ</string>
+    <string name="src_app" formatted="false">App in riproduzione</string>
+    <string name="tp_auto_brightness" formatted="false">Luminosità automatica</string>
+    <string name="tp_brightness" formatted="false">Luminosità dello schermo</string>
+    <string name="tp_title" formatted="false">Tendina</string>
+    <string name="news_v037_1" formatted="false">Impostazioni in 8 sezioni, con Prove e diagnostica in un menu a parte</string>
+    <string name="news_v037_2" formatted="false">Gesti dal bordo, tendina con la luminosità e menu rapido dal bordo sinistro</string>
+    <string name="news_v037_3" formatted="false">LKA e One Pedal si cambiano anche in marcia; riscaldamento intelligente della batteria dalle impostazioni (ad auto ferma)</string>
+    <string name="news_v037_4" formatted="false">Il tema del launcher vale anche per il sistema e torna se un\'altra app lo cambia; frecce della temperatura colorate</string>
+    <string name="news_v037_5" formatted="false">Nuova sorgente App in riproduzione; all\'accensione si aspetta il telefono per AA/CarPlay; la telecamera 360 originale torna sempre disponibile se un\'altra app l\'aveva spenta</string>
 </resources>

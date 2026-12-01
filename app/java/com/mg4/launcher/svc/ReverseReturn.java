@@ -65,7 +65,7 @@ public final class ReverseReturn {
         return app != null && app.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean("retroRitorno", true);
     }
 
-    private static boolean isCamera(String pkg) {
+    static boolean isCamera(String pkg) {
         return EVS.equals(pkg);
     }
 

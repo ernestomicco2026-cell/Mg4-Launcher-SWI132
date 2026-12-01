@@ -39,6 +39,8 @@ public final class SelfCheck {
         public String detail = "";
         /** Dettaglio senza parole (numeri, °C, porte) mostrato a schermo accanto alla frase tradotta. */
         public String shown = "";
+        /** 1.0.8: frase a schermo al posto di quella dello stato (0 = quella dello stato), es. "Non provato". */
+        public int phrase;
 
         Item(String key, int label) {
             this.key = key;
@@ -84,7 +86,7 @@ public final class SelfCheck {
         logs = l;
     }
 
-    static VehicleClient vehicle() {
+    public static VehicleClient vehicle() {
         return vehicle;
     }
 
@@ -314,19 +316,24 @@ public final class SelfCheck {
                     seenOn = VehicleClient.lights() == 1;
                 }
                 if (p != null) main.post(() -> p.onLightsCountdown(0));
-                // 0.3.5 (punto 16): ✗ solo se la lettura non riesce; spenti per 10 s = lettura valida "spenti"
-                int lv = VehicleClient.lights();
-                if (lv < 0) set(it, FAIL, "fari non leggibili · " + VehicleClient.lightsDescription(), "");
-                else set(it, OK, (seenOn ? "accensione vista" : "spenti (accensione non vista in 10 s)") + " · "
+                // 0.3.7 (SWI68 1.0.8 punto 15): fari non accesi nei 10 s = prova non fatta, non un errore (non conta nel
+                // riepilogo). ✗ solo se la lettura non riesce (0.3.5 punto 16).
+                if (VehicleClient.lights() < 0) {
+                    set(it, FAIL, "fari non leggibili · " + VehicleClient.lightsDescription(), "");
+                    break;
+                }
+                if (!seenOn) it.phrase = R.string.chk_lights_not_tested;
+                set(it, seenOn ? OK : SKIPPED, (seenOn ? "accensione vista" : "non provato (fari non accesi in 10 s)") + " · "
                         + VehicleClient.lightsDescription(), "");
                 break;
             }
             case "riscaldamentoBatteria": {
-                // 0.3.5 (punto 11): SOLA LETTURA, nessun comando (ICarEvService.getDrivingBatteryHeatStatus, codice 14)
+                // 0.3.5 (punto 11): qui SOLA LETTURA (ICarEvService.getDrivingBatteryHeatStatus, codice 14). Dalla 0.3.7 il
+                // comando (setDrivingBatteryHeatStatus, codice 13) parte solo dall'interruttore in Impostazioni → Ricarica
                 int bh = v == null ? Integer.MIN_VALUE : v.batteryHeat();
                 if (bh == Integer.MIN_VALUE) set(it, ABSENT, "getDrivingBatteryHeatStatus non leggibile (disponibile: no)", "");
                 else set(it, OK, "disponibile: sì · getDrivingBatteryHeatStatus " + bh + (bh == 1 ? " (acceso)" : bh == 2 || bh == 0 ? " (spento)"
-                        : " (valore sconosciuto)") + " · comando setDrivingBatteryHeatStatus non usato", String.valueOf(bh));
+                        : " (valore sconosciuto)") + " · comando setDrivingBatteryHeatStatus solo dall'interruttore in Impostazioni → Ricarica", String.valueOf(bh));
                 break;
             }
             case "spegnimento": {
