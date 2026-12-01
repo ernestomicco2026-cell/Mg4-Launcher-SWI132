@@ -1,6 +1,6 @@
 # MG4 Launcher — SWI132 (MG4 MY24)
 
-<p align="center"><img src="screenshots/MG4Launcher-SWI132-0.3.4-ricarica.gif" alt="Home di MG4 Launcher SWI132 con l'animazione di ricarica (simulazione) · MG4 Launcher SWI132 home with the charging animation (mock-up)" width="100%"></p>
+<p align="center"><img src="screenshots/hero.png" alt="MG4 Launcher per l'infotainment SWI132 (MG4 MY24), tema notte e giorno (simulazione) · MG4 Launcher for the SWI132 (MG4 MY24) infotainment, night and day theme (mock-up)" width="100%"></p>
 
 <p align="center">
 <b>Launcher in stile Tesla per l'infotainment MG4 SWI132</b><br>
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI132-0.3.7.apk"><img alt="Scarica / Download 0.3.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.3.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI132-0.3.8.apk"><img alt="Scarica / Download 0.3.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.3.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -42,6 +42,12 @@
 ## Schermate / Screenshots
 
 <table>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.4-ricarica.gif" alt="Animazione di ricarica (simulazione)" width="100%"><br>
+<sub><b>Animazione di ricarica</b>: l'auto si gira, il cavo si aggancia e la carica scorre · <i><b>Charging animation</b>: the car turns, the cable plugs in and the charge flows</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.8-impostazioni-media-notte.png" alt="Impostazioni, Android Auto nel riquadro mappe (simulazione)" width="100%"><br>
+<sub><b>Android Auto nel riquadro mappe</b>: Spento, dal launcher o con MG4Link · <i><b>Android Auto in the map panel</b>: Off, from the launcher or with MG4Link</i></sub></td>
+</tr>
 <tr>
 <td width="50%" valign="top"><img src="screenshots/guida.png" alt="Gruppo Guida: corsia, One Pedal, assistente, pedale del freno" width="100%"><br>
 <sub>Gruppo <b>Guida</b>: corsia, One Pedal, assistente, pedale del freno · <i><b>Driving</b> group: lane, One Pedal, assistant, brake pedal</i></sub></td>
@@ -188,7 +194,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI132-0.3.7.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI132-0.3.8.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -205,7 +211,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.3.7.apk
+   adb install -r -f MG4Launcher-SWI132-0.3.8.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -294,6 +300,21 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.3.8
+- **Riscaldamento intelligente della batteria**: prima il launcher lo mostrava al contrario (risultava attivo quando era
+  spento). Ora si legge come l'app di ricarica originale e lo stato è giusto. Il launcher non lo accende mai da solo:
+  solo quando lo chiedi tu, ad auto ferma. Nuovo pulsante "Riscald. batteria" tra i pulsanti di ricarica della home.
+- **Tema automatico deciso dal sole**: di giorno resta chiaro anche con i fari accesi; col sole basso i fari accesi
+  anticipano la notte; dopo il tramonto è scuro. In galleria diventa scuro e torna chiaro all'uscita.
+- **Android Auto nel riquadro mappe** (Media e navigazione): Spento, dal launcher, oppure con **MG4Link** (grazie a
+  **lukeet332**). Un tocco lo apre a tutto schermo; mai durante una chiamata o in retromarcia.
+- **Tendina dall'alto**: Wi-Fi, Bluetooth, hotspot, dati mobili e volume della voce del navigatore, se l'auto li lascia comandare.
+- **Telecamera 360**: se c'è un'altra app 360 (MG4 360, MG4 Camera Mod) il launcher non tocca più la telecamera originale.
+- **Navigatore in finestra**: se esce dal riquadro e va a tutto schermo da solo, il launcher lo spegne per quell'app e lo dice.
+- **Controllo funzioni**: temperatura interna e fari che l'auto non fornisce, e l'assenza di internet, non contano più come errori.
+- Barra del tempo che avanza anche con **Spotify**; **MG4Link** nell'elenco delle app quando è installato; invio dei log
+  più paziente con la connessione lenta; radio all'accensione che aspetta davvero il sintonizzatore pronto.
 
 #### 0.3.7
 - Impostazioni in 8 sezioni (Auto, Home, Barra in basso, Ricarica, Media e navigazione, Gesti, Aspetto e lingua, Sistema), con Prove e diagnostica in un menu a parte; gesti dal bordo, tendina con la luminosità dello schermo e menu rapido dal bordo sinistro (spenti di serie); LKA e One Pedal si cambiano anche in marcia, come nell'app originale; riscaldamento intelligente della batteria acceso e spento dalle impostazioni (solo ad auto ferma); il tema del launcher vale anche per il sistema e torna da solo se un'altra app lo cambia; niente più domanda "Sempre / Solo questa volta" dopo l'installazione di altre app; all'accensione con Android Auto o CarPlay si aspetta il telefono invece di far partire la radio; nuova sorgente App in riproduzione; barra di avanzamento di Android Auto che scorre da sola; animazione di ricarica con il flusso solo quando passa corrente e "Ricarica programmata alle hh:mm"; frecce della temperatura colorate; nomi RDS illeggibili sistemati; la telecamera 360 originale torna sempre disponibile se un'altra app l'aveva spenta.
@@ -644,7 +665,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI132-0.3.7.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI132-0.3.8.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -660,7 +681,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.3.7.apk
+   adb install -r -f MG4Launcher-SWI132-0.3.8.apk
    ```
 2. Make it the default home:
    ```bash
@@ -747,6 +768,21 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.3.8
+- **Intelligent battery heating**: before, the launcher showed it the wrong way round (it looked on when it was off).
+  It is now read like the original charging app and the state is right. The launcher never turns it on by itself: only
+  when you ask, with the car stopped. New "Battery heating" button among the home charging buttons.
+- **Automatic theme decided by the sun**: in daytime it stays light even with the headlights on; with the sun low the
+  headlights bring the night forward; after sunset it is dark. In a tunnel it turns dark and goes back to light at the exit.
+- **Android Auto in the map panel** (Media and navigation): Off, from the launcher, or with **MG4Link** (thanks to
+  **lukeet332**). One tap opens it full screen; never during a call or in reverse.
+- **Panel from the top**: Wi-Fi, Bluetooth, hotspot, mobile data and navigation voice volume, if the car lets them be controlled.
+- **360 camera**: if another 360 app is installed (MG4 360, MG4 Camera Mod) the launcher no longer touches the original camera.
+- **Navigator in a window**: if it leaves the panel and goes full screen by itself, the launcher turns it off for that app and tells you.
+- **Function check**: inside temperature and headlights that the car does not provide, and no internet, no longer count as errors.
+- Progress bar that moves with **Spotify** too; **MG4Link** in the app list when it is installed; more patient log
+  upload on a slow connection; radio at start-up that really waits for the tuner to be ready.
 
 #### 0.3.7
 - Settings in 8 sections (Car, Home, Bottom bar, Charging, Media and navigation, Gestures, Look and language, System), with Tests and diagnostics in a separate menu; edge gestures, a quick panel with screen brightness and a quick menu from the left edge (off by default); LKA and One Pedal can be changed while driving too, as in the original app; intelligent battery heating switched on and off from the settings (car stopped only); the launcher theme also applies to the system and comes back by itself if another app changes it; no more "Always / Just once" question after installing other apps; at start-up with Android Auto or CarPlay the phone is awaited instead of starting the radio; new Playing app source; Android Auto progress bar that moves by itself; charging animation with the flow only when current is really flowing and "Charging scheduled at hh:mm"; coloured temperature arrows; unreadable RDS names fixed; the original 360 camera is always restored if another app had disabled it.

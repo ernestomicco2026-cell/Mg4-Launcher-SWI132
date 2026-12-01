@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Funktionsprüfung unter Einstellungen → System: prüft nur lesend, was im Auto funktioniert</string>
     <string name="news_v032_5" formatted="false">Korrekturen: Tag/Nacht-Design, Innentemperatur, Bluetooth beim Start, Log-Versand, Senderliste</string>
     <string name="set_heat" formatted="false">Sitz- und Lenkradheizung</string>
-    <string name="set_heat_sub" formatted="false">Wie in der Original-App: Wenn aktiv, heizt das Auto die Batterie bei Bedarf selbst. Nur bei stehendem Auto änderbar.</string>
+    <string name="set_heat_sub" formatted="false">Wie in der Original-App: Wenn aktiv, heizt das Auto die Batterie bei Bedarf selbst. Nur bei stehendem Auto änderbar; der Launcher schaltet es nie von selbst ein.</string>
     <string name="set_retro" formatted="false">Nach dem Rückwärtsgang zur vorherigen App zurück</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (auch per Box), Navigation oder die zuvor geöffnete App</string>
     <string name="set_quick" formatted="false">Taste oben rechts</string>
@@ -610,7 +610,7 @@
     <string name="theme_src" formatted="false">Automatisches Design</string>
     <string name="theme_src_lights" formatted="false">Nur Scheinwerfer</string>
     <string name="theme_src_lights_time" formatted="false">Licht und Uhrzeit</string>
-    <string name="theme_src_sub" formatted="false">Nur Scheinwerfer: dunkel, sobald das Licht an ist, zu jeder Uhrzeit</string>
+    <string name="theme_src_sub" formatted="false">Die Sonne entscheidet: Tagsüber bleibt es hell, auch mit eingeschaltetem Licht; bei tiefer Sonne zieht eingeschaltetes Licht die Nacht vor; nach Sonnenuntergang ist es dunkel. Im Tunnel wird es nur dunkel, wenn der Lichtsensor des Autos zuverlässig ist.</string>
     <string name="check_press_next">Drücke WEITER am Lenkrad (%1$s s)</string>
     <string name="check_press_prev">Drücke ZURÜCK am Lenkrad (%1$s s)</string>
     <string name="news_v035_1" formatted="false">Gleichmäßigerer Start: Android Auto, USB-Stick und Radio; der Dongle-Neustart greift nur bei einem echten Dongle</string>
@@ -708,4 +708,20 @@
     <string name="news_v037_3" formatted="false">LKA und One Pedal lassen sich auch während der Fahrt ändern; intelligente Batterieheizung in den Einstellungen (nur im Stand)</string>
     <string name="news_v037_4" formatted="false">Das Launcher-Design gilt auch für das System und kehrt zurück, wenn eine andere App es ändert; farbige Temperaturpfeile</string>
     <string name="news_v037_5" formatted="false">Neue Quelle „Spielende App“; beim Start wird auf das Telefon für AA/CarPlay gewartet; die originale 360-Kamera kommt immer zurück, wenn eine andere App sie deaktiviert hatte</string>
+    <string name="aa_panel" formatted="false">Android Auto im Kartenfeld</string>
+    <string name="aa_panel_launcher" formatted="false">Vom Launcher</string>
+    <string name="aa_panel_sub" formatted="false">Bei verbundenem Telefon zeigt es Android Auto (oder CarPlay) im Kartenfeld; ein Tippen öffnet es im Vollbild. Nie während eines Anrufs oder im Rückwärtsgang.</string>
+    <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto oder CarPlay im Feld, vom Launcher. MG4Link: die Android-Auto-Karte von MG4Link. Ein Tippen öffnet das Vollbild; nie während eines Anrufs oder im Rückwärtsgang.</string>
+    <string name="aa_tile_label" formatted="false">Android Auto</string>
+    <string name="heat_refused" formatted="false">Das Auto hat den Befehl nicht angenommen: du kannst es in der Original-App ändern</string>
+    <string name="pip_jumped" formatted="false">Das Navi hat das Fenster verlassen und ist in den Vollbildmodus gewechselt: das Navi im Fenster wurde für diese App ausgeschaltet</string>
+    <string name="tp_bluetooth" formatted="false">Bluetooth</string>
+    <string name="tp_data" formatted="false">Mobile Daten</string>
+    <string name="tp_hotspot" formatted="false">WLAN-Hotspot</string>
+    <string name="tp_nav_voice" formatted="false">Lautstärke der Navigationsansage</string>
+    <string name="tp_wifi" formatted="false">WLAN</string>
+    <string name="news_v038_1" formatted="false">Intelligente Batterieheizung: Sie wurde als aktiv angezeigt, obwohl sie aus war. Jetzt stimmt der Zustand und der Launcher schaltet sie nie von selbst ein</string>
+    <string name="news_v038_2" formatted="false">Automatisches Design nach der Sonne: Tagsüber bleibt es hell, auch mit eingeschaltetem Licht</string>
+    <string name="news_v038_3" formatted="false">Android Auto im Kartenfeld, vom Launcher oder mit MG4Link: Einstellungen → Medien und Navigation</string>
+    <string name="news_v038_4" formatted="false">Pull-down-Leiste mit WLAN, Bluetooth, Hotspot und mobilen Daten, wenn das Auto sie steuern lässt</string>
 </resources>

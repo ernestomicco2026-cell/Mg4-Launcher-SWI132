@@ -28,6 +28,18 @@ import java.util.TimeZone;
  * +10°. Resta ignorato finché uiMode non cambia davvero; allora fari → alba/tramonto.
  * Il cambio si applica solo dopo che il nuovo valore resta uguale per 60 s. La scelta manuale ha sempre la precedenza
  * (la gestisce Theme).
+ * <p>
+ * 0.3.8 (SWI68 1.1.0 / SWI69 0.4.9): DECIDE IL SOLE (decisione di Ernesto: in Italia gli anabbaglianti sono obbligatori
+ * fuori città anche di giorno, e "fari accesi = notte" mandava in notte col sole alto). La catena sopra resta solo nel
+ * log ("dettagli"); uiMode non è una fonte (decide il launcher, il sistema segue: syncSystem e riallineamento).
+ * <ol>
+ *   <li>sole sopra 6°: GIORNO, anche con i fari accesi; unica eccezione la galleria (sensore di luce, sotto);</li>
+ *   <li>sole tra l'orizzonte e 6° (alba, tramonto): giorno, ma con i fari accesi NOTTE (anticipa la notte);</li>
+ *   <li>sole sotto l'orizzonte: NOTTE.</li>
+ * </ol>
+ * Galleria: col sole alto si passa a notte solo se il sensore di luce dice buio per almeno 10 s, e si torna a giorno dopo
+ * 10 s di luce. Il sensore conta solo se su questa auto ha già misurato la luce del giorno. Mai più di un cambio al minuto
+ * (tranne la galleria). Log tema.decisione quando cambia la scelta o il motivo.
  */
 public final class DayNight {
     private static final long STABLE_MS = 60_000;
@@ -168,16 +180,29 @@ public final class DayNight {
             applied = e.day;
             source = e.source;
             lastChange = stamp() + " (avvio)";
+            appliedAt = now;
             syncSystem(c, "avvio");
             startDriftWatch(appCtx);
+            startLightSensor(appCtx);
         } else if (e.day != applied) {
-            if (pending == null || pending != e.day) {
+            if (e.tunnel) {
+                // 0.3.8: galleria (o uscita): il sensore ha già i suoi 10 s di conferma, si applica subito
+                applied = e.day;
+                source = e.source;
+                lastChange = stamp() + " (galleria, sensore di luce 10 s)";
+                appliedAt = now;
+                pending = null;
+                syncSystem(c, "decisione del launcher (galleria)");
+                Runnable r = onChange;
+                if (r != null) MAIN.post(r);
+            } else if (pending == null || pending != e.day) {
                 pending = e.day;
                 pendingSince = now;
-            } else if (now - pendingSince >= STABLE_MS) {
+            } else if (now - pendingSince >= STABLE_MS && now - appliedAt >= MIN_GAP_MS) {
                 applied = e.day;
                 source = e.source;
                 lastChange = stamp();
+                appliedAt = now;
                 pending = null;
                 syncSystem(c, "decisione del launcher (" + e.source + ")");
             }
@@ -201,7 +226,7 @@ public final class DayNight {
     }
 
     private static final class Eval {
-        boolean day;
+        boolean day, tunnel;
         String source, detail;
     }
 
@@ -248,28 +273,156 @@ public final class DayNight {
                 .append(" (").append(sun.where).append(')');
         if (!Double.isNaN(elev)) d.append(" · sole a ").append(Math.round(elev)).append('°');
         d.append(" · home originale: nessun segnale (solo temi)");
-        // 0.3.3 (SWI68 1.0.4 punto A, SWI69 0.4.4): uiMode non è più una fonte, resta solo nel log. Il tema lo decide
-        // il launcher (fari → alba/tramonto) e lo scrive nel sistema (syncSystem, SKIN_THEME_CONFIG)
-        // 0.3.5 (punto 0c, come SWI68 1.0.6): "Solo fari": scuro con i fari accesi a qualunque ora, chiaro con i fari
-        // spenti. Con i fari non leggibili vale l'orario finché il servizio luci non risponde (poi si ridecide subito).
-        boolean onlyLights = "solo_fari".equals(sp.getString("temaAutoFonte", "fari_orario"));
+        // 0.3.3: uiMode non è una fonte (resta nel log). 0.3.8: decide il sole (vedi decide), i fari solo col sole basso
         int hl = headlights();
-        if (onlyLights && hl >= 0) {
-            e.day = hl != 1;
-            e.source = "solo fari (" + (hl == 1 ? "accesi" : "spenti") + ")";
-        } else if (onlyLights) {
-            e.day = sunDay;
-            e.source = "solo fari, ma fari non leggibili: orario (alba/tramonto) finché il servizio luci non risponde";
-        } else if (twilight && (lb >= 0 || pl >= 0)) {
-            e.day = !(lb == 1 || pl == 1);
-            e.source = "fari (vicino a " + (Math.abs(minNow - sun.set) <= TWILIGHT_MIN ? "tramonto" : "alba") + ")";
-        } else {
-            e.day = sunDay;
-            e.source = sun.valid ? "alba/tramonto" : "orario fisso 7-18 (posizione non disponibile)";
-            if (!twilight && lb == 1 && sunDay) d.append(" · fari accesi di giorno: ignorati");
+        double el = Double.isNaN(elev) ? (sunDay ? 30 : -30) : elev;   // senza calcolo del sole: orario
+        Decision dec = decide(el, hl, luxState(el));
+        e.day = dec.day;
+        e.tunnel = dec.tunnel;
+        e.source = "sole " + Math.round(el) + "° · fari " + (hl == 1 ? "accesi" : hl == 0 ? "spenti" : "non leggibili") + " · sensore di luce " + luxTxt();
+        reason = dec.reason;
+        tunnel = dec.tunnel;
+        String line = (dec.day ? "giorno" : "notte") + " · " + dec.reason;
+        if (!line.equals(lastDecision)) {
+            lastDecision = line;   // una riga solo quando cambia la scelta o il motivo, non a ogni giro
+            Diag.put("tema.decisione", "sole " + String.format(Locale.US, "%.1f", el) + "° · fari "
+                    + (hl == 1 ? "accesi" : hl == 0 ? "spenti" : "non leggibili") + " · sensore di luce " + luxTxt() + " → " + line);
         }
+        if (twilight || lb >= 0) d.append(" · (vicino ad alba/tramonto: ").append(twilight ? "sì" : "no").append(')');
         e.detail = d.toString();
         return e;
+    }
+
+    // ---- 0.3.8 (SWI68 1.1.0 / SWI69 0.4.9): decide il sole ------------------------------------------------------
+    /** Soglie del sole (gradi): sopra SUN_HIGH giorno; sotto l'orizzonte (rifrazione compresa) notte. */
+    public static final double SUN_HIGH = 6, HORIZON = -0.833;
+    /** Non più di un cambio al minuto (tranne la galleria); galleria: 10 s di buio o di luce. */
+    private static final long MIN_GAP_MS = 60_000, TUNNEL_MS = 10_000;
+    /** Sensore di luce: buio sotto LUX_DARK, luce sopra LUX_LIGHT; affidabile dopo averne visto almeno LUX_DAY col sole alto. */
+    static final float LUX_DARK = 30, LUX_LIGHT = 100, LUX_DAY = 300;
+    private static final String K_LUX_OK = "temaSensoreLuceAffidabile";
+    private static long appliedAt;
+    private static volatile boolean tunnel;
+    private static volatile String reason = "—";
+    private static String lastDecision = "";
+
+    /** La decisione di adesso viene dal sensore di luce (galleria). */
+    public static boolean tunnelNow() {
+        return tunnel;
+    }
+
+    /** Motivo della decisione di adesso (Controllo funzioni). */
+    public static String reason() {
+        return reason;
+    }
+
+    static final class Decision {
+        final boolean day, tunnel;
+        final String reason;
+
+        Decision(boolean day, boolean tunnel, String reason) {
+            this.day = day;
+            this.tunnel = tunnel;
+            this.reason = reason;
+        }
+    }
+
+    /** Stato del sensore per la galleria: 1 buio da almeno 10 s, 0 luce da almeno 10 s, -1 non usabile / in mezzo. */
+    static final int LUX_NONE = -1, LUX_BRIGHT = 0, LUX_TUNNEL = 1;
+
+    /** La regola (pura). elevation: gradi del sole; lights: 1 accesi, 0 spenti, -1 non leggibili; lux: LUX_*. */
+    static Decision decide(double elevation, int lights, int lux) {
+        if (elevation > SUN_HIGH) {
+            if (lux == LUX_TUNNEL) return new Decision(false, true, "galleria: sensore di luce al buio da 10 s col sole alto");
+            // con 10 s di luce misurata (uscita dalla galleria) il giorno torna subito, senza i 60 s
+            if (lux == LUX_BRIGHT) return new Decision(true, true, "sole alto, sensore di luce in luce da 10 s");
+            return new Decision(true, false, lights == 1 ? "sole alto: giorno anche con i fari accesi" : "sole alto");
+        }
+        if (elevation < HORIZON) return new Decision(false, false, "sole sotto l'orizzonte");
+        if (lights == 1) return new Decision(false, false, "sole basso e fari accesi: notte anticipata");
+        return new Decision(true, false, "sole basso, fari " + (lights == 0 ? "spenti" : "non leggibili"));
+    }
+
+    private static android.hardware.SensorManager luxSm;
+    private static android.hardware.SensorEventListener luxListener;
+    private static volatile float lux = Float.NaN;
+    /** Inizio del buio / della luce attuali (elapsedRealtime), 0 = non in quello stato. Solo sul thread principale. */
+    private static volatile long darkSince, brightSince;
+    private static boolean luxPosted;
+
+    /** Una volta sola, sul thread principale: il sensore di luce per la galleria (un evento al secondo). */
+    private static void startLightSensor(Context c) {
+        MAIN.post(() -> {
+            if (luxListener != null) return;
+            try {
+                luxSm = (android.hardware.SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
+                android.hardware.Sensor light = luxSm == null ? null : luxSm.getDefaultSensor(android.hardware.Sensor.TYPE_LIGHT);
+                if (light == null) return;
+                luxListener = new android.hardware.SensorEventListener() {
+                    @Override
+                    public void onSensorChanged(android.hardware.SensorEvent ev) {
+                        if (ev.values == null || ev.values.length == 0) return;
+                        onLux(c, ev.values[0]);
+                    }
+
+                    @Override
+                    public void onAccuracyChanged(android.hardware.Sensor sn, int a) {
+                    }
+                };
+                luxSm.registerListener(luxListener, light, 1_000_000, MAIN);
+            } catch (Throwable e) {
+                luxListener = null;
+                Diag.error("tema.decisione", "sensore di luce: " + e.getClass().getSimpleName());
+            }
+        });
+    }
+
+    private static void onLux(Context c, float v) {
+        lux = v;
+        long now = SystemClock.elapsedRealtime();
+        SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
+        boolean okSensor = sp.getBoolean(K_LUX_OK, false);
+        if (v >= LUX_DAY && lastSunElevation > SUN_HIGH && !okSensor) {
+            sp.edit().putBoolean(K_LUX_OK, true).apply();
+            okSensor = true;
+            Diag.put("tema.decisione", "sensore di luce affidabile: " + Math.round(v) + " lux col sole a " + Math.round(lastSunElevation)
+                    + "° (da ora vale per la galleria)");
+        }
+        if (v < LUX_DARK) {
+            brightSince = 0;
+            if (darkSince == 0) darkSince = now;
+        } else if (v >= LUX_LIGHT) {
+            darkSince = 0;
+            if (brightSince == 0) brightSince = now;
+        } else {
+            darkSince = 0;
+            brightSince = 0;
+        }
+        // rivalutazione quando uno dei due stati compie 10 s (una volta, non a ogni evento)
+        long since = darkSince != 0 ? darkSince : brightSince;
+        if (since != 0 && now - since >= TUNNEL_MS && !luxPosted && okSensor && lastSunElevation > SUN_HIGH) {
+            luxPosted = true;
+            isDay(c);   // la galleria si applica subito (isDay avvisa la home con onChange)
+        }
+        if (since == 0 || now - since < TUNNEL_MS) luxPosted = false;
+    }
+
+    private static int luxState(double elevation) {
+        Context c = appCtx;
+        if (c == null || elevation <= SUN_HIGH) return LUX_NONE;
+        if (!c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean(K_LUX_OK, false)) return LUX_NONE;
+        long now = SystemClock.elapsedRealtime();
+        if (darkSince != 0 && now - darkSince >= TUNNEL_MS) return LUX_TUNNEL;
+        if (brightSince != 0 && now - brightSince >= TUNNEL_MS) return LUX_BRIGHT;
+        return LUX_NONE;
+    }
+
+    private static String luxTxt() {
+        if (luxListener == null) return "assente";
+        float v = lux;
+        Context c = appCtx;
+        boolean ok = c != null && c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean(K_LUX_OK, false);
+        return (Float.isNaN(v) ? "in lettura" : Math.round(v) + " lux") + (ok ? "" : " (non usato: non ha mai misurato la luce del giorno)");
     }
 
     // ---- 0.3.3 (da SWI69 0.4.4, EH32): il tema si scrive nel sistema come fanno le app SAIC ----------------

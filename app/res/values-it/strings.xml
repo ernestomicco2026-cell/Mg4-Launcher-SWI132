@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Controllo funzioni in Impostazioni → Sistema: prova cosa funziona sull\'auto, solo leggendo</string>
     <string name="news_v032_5" formatted="false">Correzioni: tema giorno/notte, temperatura interna, Bluetooth all\'accensione, invio dei log, elenco stazioni</string>
     <string name="set_heat" formatted="false">Riscaldamento sedili e volante</string>
-    <string name="set_heat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia solo ad auto ferma.</string>
+    <string name="set_heat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia solo ad auto ferma; il launcher non lo accende mai da solo.</string>
     <string name="set_retro" formatted="false">Dopo la retromarcia torna all\'app di prima</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (anche da box), navigatore o l\'app che era aperta</string>
     <string name="set_quick" formatted="false">Pulsante in alto a destra</string>
@@ -610,7 +610,7 @@
     <string name="theme_src" formatted="false">Tema automatico</string>
     <string name="theme_src_lights" formatted="false">Solo fari</string>
     <string name="theme_src_lights_time" formatted="false">Fari e orario</string>
-    <string name="theme_src_sub" formatted="false">Solo fari: scuro quando i fari sono accesi, a qualunque ora</string>
+    <string name="theme_src_sub" formatted="false">Lo decide il sole: di giorno resta chiaro anche con i fari accesi; con il sole basso i fari accesi anticipano la notte; dopo il tramonto è scuro. In galleria diventa scuro solo se il sensore di luce dell\'auto è affidabile.</string>
     <string name="check_press_next">Premi AVANTI sul volante (%1$s s)</string>
     <string name="check_press_prev">Premi INDIETRO sul volante (%1$s s)</string>
     <string name="news_v035_1" formatted="false">Accensione più regolare: Android Auto, chiavetta USB e radio; il riavvio del dongle interviene solo con un dongle vero</string>
@@ -708,4 +708,20 @@
     <string name="news_v037_3" formatted="false">LKA e One Pedal si cambiano anche in marcia; riscaldamento intelligente della batteria dalle impostazioni (ad auto ferma)</string>
     <string name="news_v037_4" formatted="false">Il tema del launcher vale anche per il sistema e torna se un\'altra app lo cambia; frecce della temperatura colorate</string>
     <string name="news_v037_5" formatted="false">Nuova sorgente App in riproduzione; all\'accensione si aspetta il telefono per AA/CarPlay; la telecamera 360 originale torna sempre disponibile se un\'altra app l\'aveva spenta</string>
+    <string name="aa_panel" formatted="false">Android Auto nel riquadro mappe</string>
+    <string name="aa_panel_launcher" formatted="false">Dal launcher</string>
+    <string name="aa_panel_sub" formatted="false">Con il telefono collegato mostra Android Auto (o CarPlay) nel riquadro mappe; un tocco lo apre a tutto schermo. Mai durante una chiamata o in retromarcia.</string>
+    <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto o CarPlay nel riquadro, dal launcher. MG4Link: la mappa di Android Auto fornita da MG4Link. Un tocco apre a tutto schermo; mai durante una chiamata o in retromarcia.</string>
+    <string name="aa_tile_label" formatted="false">Android Auto</string>
+    <string name="heat_refused" formatted="false">L\'auto non ha accettato il comando: puoi cambiarlo dall\'app originale</string>
+    <string name="pip_jumped" formatted="false">Il navigatore è uscito dal riquadro ed è andato a tutto schermo: il navigatore in finestra è stato spento per questa app</string>
+    <string name="tp_bluetooth" formatted="false">Bluetooth</string>
+    <string name="tp_data" formatted="false">Dati mobili</string>
+    <string name="tp_hotspot" formatted="false">Hotspot Wi-Fi</string>
+    <string name="tp_nav_voice" formatted="false">Volume della voce del navigatore</string>
+    <string name="tp_wifi" formatted="false">Wi-Fi</string>
+    <string name="news_v038_1" formatted="false">Riscaldamento intelligente della batteria: prima risultava attivo quando era spento. Ora lo stato è giusto e il launcher non lo accende mai da solo</string>
+    <string name="news_v038_2" formatted="false">Tema automatico deciso dal sole: di giorno resta chiaro anche con i fari accesi</string>
+    <string name="news_v038_3" formatted="false">Android Auto nel riquadro mappe, dal launcher o con MG4Link: Impostazioni → Media e navigazione</string>
+    <string name="news_v038_4" formatted="false">Tendina dall\'alto con Wi-Fi, Bluetooth, hotspot e dati mobili, se l\'auto li lascia comandare</string>
 </resources>

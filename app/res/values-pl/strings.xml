@@ -58,7 +58,7 @@
     <string name="set_diag_sub" formatted="false">Wartości odczytane z samochodu i ostatnie błędy</string>
     <string name="set_diag_title" formatted="false">Diagnostyka usług samochodu</string>
     <string name="set_home_card" formatted="false">PANEL SAMOCHODU</string>
-    <string name="set_inside_sub" formatted="false">Pod zewnętrzną · «— °», jeśli samochód jej nie podaje</string>
+    <string name="set_inside_sub" formatted="false">Pod zewnętrzną, tylko jeśli samochód naprawdę ją podaje (wiele nie podaje)</string>
     <string name="set_language" formatted="false">JĘZYK</string>
     <string name="set_menu_title" formatted="false">Ustawienia</string>
     <string name="set_open_original" formatted="false">Otwórz oryginalny ekran MG</string>
@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Sprawdzanie funkcji w Ustawienia → System: sprawdza, co działa w samochodzie, tylko odczytując</string>
     <string name="news_v032_5" formatted="false">Poprawki: motyw dzień/noc, temperatura wewnątrz, Bluetooth przy uruchomieniu, wysyłanie logów, lista stacji</string>
     <string name="set_heat" formatted="false">Podgrzewane fotele i kierownica</string>
-    <string name="set_heat_sub" formatted="false">Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Zmiana tylko na postoju.</string>
+    <string name="set_heat_sub" formatted="false">Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Zmiana tylko na postoju; launcher nigdy nie włącza go sam.</string>
     <string name="set_retro" formatted="false">Po cofaniu wróć do poprzedniej aplikacji</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (także przez box), nawigacja lub aplikacja, która była otwarta</string>
     <string name="set_quick" formatted="false">Przycisk w prawym górnym rogu</string>
@@ -610,7 +610,7 @@
     <string name="theme_src" formatted="false">Motyw automatyczny</string>
     <string name="theme_src_lights" formatted="false">Tylko światła</string>
     <string name="theme_src_lights_time" formatted="false">Światła i pora dnia</string>
-    <string name="theme_src_sub" formatted="false">Tylko światła: ciemny, gdy światła są włączone, o każdej porze</string>
+    <string name="theme_src_sub" formatted="false">Decyduje słońce: w dzień pozostaje jasno nawet przy włączonych światłach; przy nisko położonym słońcu włączone światła przyspieszają noc; po zachodzie słońca jest ciemno. W tunelu ciemnieje tylko wtedy, gdy czujnik światła samochodu jest wiarygodny.</string>
     <string name="check_press_next">Naciśnij DALEJ na kierownicy (%1$s s)</string>
     <string name="check_press_prev">Naciśnij WSTECZ na kierownicy (%1$s s)</string>
     <string name="news_v035_1" formatted="false">Płynniejszy start: Android Auto, pamięć USB i radio; restart dongla działa tylko z prawdziwym donglem</string>
@@ -708,4 +708,20 @@
     <string name="news_v037_3" formatted="false">LKA i One Pedal można zmieniać także w czasie jazdy; inteligentne grzanie baterii w ustawieniach (gdy samochód stoi)</string>
     <string name="news_v037_4" formatted="false">Motyw launchera obowiązuje też w systemie i wraca, gdy inna aplikacja go zmieni; kolorowe strzałki temperatury</string>
     <string name="news_v037_5" formatted="false">Nowe źródło Odtwarzana aplikacja; przy starcie czeka się na telefon dla AA/CarPlay; oryginalna kamera 360 zawsze wraca, jeśli inna aplikacja ją wyłączyła</string>
+    <string name="aa_panel" formatted="false">Android Auto w panelu mapy</string>
+    <string name="aa_panel_launcher" formatted="false">Z launchera</string>
+    <string name="aa_panel_sub" formatted="false">Przy podłączonym telefonie pokazuje Android Auto (lub CarPlay) w panelu mapy; dotknięcie otwiera go na pełnym ekranie. Nigdy podczas rozmowy ani na biegu wstecznym.</string>
+    <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto lub CarPlay w panelu, z launchera. MG4Link: mapa Android Auto dostarczana przez MG4Link. Dotknięcie otwiera pełny ekran; nigdy podczas rozmowy ani na biegu wstecznym.</string>
+    <string name="aa_tile_label" formatted="false">Android Auto</string>
+    <string name="heat_refused" formatted="false">Samochód nie przyjął polecenia: możesz to zmienić w oryginalnej aplikacji</string>
+    <string name="pip_jumped" formatted="false">Nawigacja wyszła z panelu i przeszła na pełny ekran: nawigacja w oknie została wyłączona dla tej aplikacji</string>
+    <string name="tp_bluetooth" formatted="false">Bluetooth</string>
+    <string name="tp_data" formatted="false">Dane mobilne</string>
+    <string name="tp_hotspot" formatted="false">Hotspot Wi-Fi</string>
+    <string name="tp_nav_voice" formatted="false">Głośność głosu nawigacji</string>
+    <string name="tp_wifi" formatted="false">Wi-Fi</string>
+    <string name="news_v038_1" formatted="false">Inteligentne grzanie baterii: wcześniej wyglądało na włączone, gdy było wyłączone. Teraz stan jest poprawny, a launcher nigdy nie włącza go sam</string>
+    <string name="news_v038_2" formatted="false">Motyw automatyczny według słońca: w dzień pozostaje jasny nawet przy włączonych światłach</string>
+    <string name="news_v038_3" formatted="false">Android Auto w panelu mapy, z launchera lub przez MG4Link: Ustawienia → Multimedia i nawigacja</string>
+    <string name="news_v038_4" formatted="false">Panel z góry z Wi-Fi, Bluetooth, hotspotem i danymi mobilnymi, jeśli samochód pozwala nimi sterować</string>
 </resources>

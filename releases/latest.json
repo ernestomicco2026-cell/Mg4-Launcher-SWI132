@@ -1,6 +1,6 @@
 {
-  "version": "0.3.7",
-  "apk": "releases/MG4Launcher-SWI132-0.3.7.apk",
-  "size": 1374343,
-  "notes": "Impostazioni in 8 sezioni con Prove e diagnostica a parte; gesti dal bordo, tendina con la luminosità e menu rapido (spenti di serie); LKA e One Pedal anche in marcia; riscaldamento intelligente della batteria dalle impostazioni (ad auto ferma); tema del launcher anche nel sistema; niente più domanda \"Sempre / Solo questa volta\"; all'accensione con AA/CarPlay si aspetta il telefono; nuova sorgente App in riproduzione; frecce della temperatura colorate; la telecamera 360 originale torna sempre disponibile se un'altra app l'aveva spenta."
+  "version": "0.3.8",
+  "apk": "releases/MG4Launcher-SWI132-0.3.8.apk",
+  "size": 1407111,
+  "notes": "Riscaldamento intelligente della batteria: prima risultava attivo quando era spento; ora lo stato è giusto e il launcher non lo accende mai da solo. Tema automatico deciso dal sole; Android Auto nel riquadro mappe (dal launcher o con MG4Link); tendina con Wi-Fi, Bluetooth, hotspot, dati mobili e voce del navigatore; con un'altra app 360 la telecamera originale non si tocca; Controllo funzioni senza falsi errori; barra del tempo con Spotify; log più pazienti; radio che aspetta il sintonizzatore."
 }

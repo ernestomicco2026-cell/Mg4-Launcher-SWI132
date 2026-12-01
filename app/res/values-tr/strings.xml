@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Ayarlar → Sistem\'de işlev kontrolü: araçta neyin çalıştığını yalnızca okuyarak dener</string>
     <string name="news_v032_5" formatted="false">Düzeltmeler: gündüz/gece teması, iç sıcaklık, açılışta Bluetooth, günlük gönderimi, istasyon listesi</string>
     <string name="set_heat" formatted="false">Koltuk ve direksiyon ısıtma</string>
-    <string name="set_heat_sub" formatted="false">Orijinal uygulamadaki gibi: açıksa araç gerektiğinde bataryayı kendisi ısıtır. Yalnızca araç dururken değiştirilir.</string>
+    <string name="set_heat_sub" formatted="false">Orijinal uygulamadaki gibi: açıksa araç gerektiğinde bataryayı kendisi ısıtır. Yalnızca araç dururken değiştirilir; launcher onu asla kendiliğinden açmaz.</string>
     <string name="set_retro" formatted="false">Geri vitesten sonra önceki uygulamaya dön</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (kutu ile de), navigasyon veya açık olan uygulama</string>
     <string name="set_quick" formatted="false">Sağ üstteki düğme</string>
@@ -610,7 +610,7 @@
     <string name="theme_src" formatted="false">Otomatik tema</string>
     <string name="theme_src_lights" formatted="false">Yalnızca farlar</string>
     <string name="theme_src_lights_time" formatted="false">Farlar ve saat</string>
-    <string name="theme_src_sub" formatted="false">Yalnızca farlar: farlar açıkken her saatte koyu</string>
+    <string name="theme_src_sub" formatted="false">Güneş karar verir: gündüz farlar açık olsa da açık kalır; güneş alçakken açık farlar geceyi öne alır; gün batımından sonra koyu olur. Tünelde yalnızca aracın ışık sensörü güvenilirse koyulaşır.</string>
     <string name="check_press_next">Direksiyonda İLERİ tuşuna bas (%1$s sn)</string>
     <string name="check_press_prev">Direksiyonda GERİ tuşuna bas (%1$s sn)</string>
     <string name="news_v035_1" formatted="false">Daha düzenli açılış: Android Auto, USB bellek ve radyo; dongle yeniden başlatma yalnızca gerçek bir dongle ile çalışır</string>
@@ -708,4 +708,20 @@
     <string name="news_v037_3" formatted="false">LKA ve One Pedal sürüş sırasında da değiştirilebilir; akıllı batarya ısıtma ayarlardan (araç dururken)</string>
     <string name="news_v037_4" formatted="false">Launcher teması sisteme de uygulanır ve başka bir uygulama değiştirirse geri gelir; renkli sıcaklık okları</string>
     <string name="news_v037_5" formatted="false">Yeni kaynak: Çalan uygulama; açılışta AA/CarPlay için telefon beklenir; başka bir uygulama kapattıysa orijinal 360 kamera her zaman geri gelir</string>
+    <string name="aa_panel" formatted="false">Harita panelinde Android Auto</string>
+    <string name="aa_panel_launcher" formatted="false">Launcher\'dan</string>
+    <string name="aa_panel_sub" formatted="false">Telefon bağlıyken Android Auto\'yu (veya CarPlay\'i) harita panelinde gösterir; bir dokunuş tam ekran açar. Arama sırasında veya geri viteste asla.</string>
+    <string name="aa_panel_sub_tile" formatted="false">Launcher: panelde Android Auto veya CarPlay, launcher\'dan. MG4Link: MG4Link\'in sağladığı Android Auto haritası. Bir dokunuş tam ekran açar; arama sırasında veya geri viteste asla.</string>
+    <string name="aa_tile_label" formatted="false">Android Auto</string>
+    <string name="heat_refused" formatted="false">Araç komutu kabul etmedi: orijinal uygulamadan değiştirebilirsin</string>
+    <string name="pip_jumped" formatted="false">Navigasyon panelden çıkıp tam ekrana geçti: bu uygulama için pencerede navigasyon kapatıldı</string>
+    <string name="tp_bluetooth" formatted="false">Bluetooth</string>
+    <string name="tp_data" formatted="false">Mobil veri</string>
+    <string name="tp_hotspot" formatted="false">Kişisel erişim noktası</string>
+    <string name="tp_nav_voice" formatted="false">Navigasyon sesi seviyesi</string>
+    <string name="tp_wifi" formatted="false">Wi-Fi</string>
+    <string name="news_v038_1" formatted="false">Akıllı batarya ısıtma: kapalıyken açık görünüyordu. Artık durum doğru ve launcher onu asla kendiliğinden açmaz</string>
+    <string name="news_v038_2" formatted="false">Otomatik temaya güneş karar verir: gündüz farlar açık olsa da açık kalır</string>
+    <string name="news_v038_3" formatted="false">Harita panelinde Android Auto, launcher\'dan veya MG4Link ile: Ayarlar → Medya ve navigasyon</string>
+    <string name="news_v038_4" formatted="false">Üstten açılan panelde Wi-Fi, Bluetooth, erişim noktası ve mobil veri; araç izin verirse</string>
 </resources>

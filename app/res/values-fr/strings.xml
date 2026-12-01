@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Vérification des fonctions dans Réglages → Système : teste ce qui fonctionne sur la voiture, en lecture seule</string>
     <string name="news_v032_5" formatted="false">Corrections : thème jour/nuit, température intérieure, Bluetooth au démarrage, envoi des journaux, liste des stations</string>
     <string name="set_heat" formatted="false">Sièges et volant chauffants</string>
-    <string name="set_heat_sub" formatted="false">Comme dans l\'appli d\'origine : si actif, la voiture chauffe la batterie toute seule quand il le faut. Modifiable uniquement à l\'arrêt.</string>
+    <string name="set_heat_sub" formatted="false">Comme dans l\'appli d\'origine : si actif, la voiture chauffe la batterie toute seule quand il le faut. Modifiable uniquement à l\'arrêt ; le launcher ne l\'active jamais tout seul.</string>
     <string name="set_retro" formatted="false">Après la marche arrière, revenir à l\'appli précédente</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (aussi via box), navigation ou l\'appli qui était ouverte</string>
     <string name="set_quick" formatted="false">Bouton en haut à droite</string>
@@ -610,7 +610,7 @@
     <string name="theme_src" formatted="false">Thème automatique</string>
     <string name="theme_src_lights" formatted="false">Phares seuls</string>
     <string name="theme_src_lights_time" formatted="false">Phares et heure</string>
-    <string name="theme_src_sub" formatted="false">Phares seuls : sombre dès que les phares sont allumés, à toute heure</string>
+    <string name="theme_src_sub" formatted="false">C\'est le soleil qui décide : de jour le thème reste clair même phares allumés ; soleil bas, les phares allumés avancent la nuit ; après le coucher du soleil il est sombre. Dans un tunnel il ne s\'assombrit que si le capteur de lumière de la voiture est fiable.</string>
     <string name="check_press_next">Appuie sur SUIVANT au volant (%1$s s)</string>
     <string name="check_press_prev">Appuie sur PRÉCÉDENT au volant (%1$s s)</string>
     <string name="news_v035_1" formatted="false">Démarrage plus régulier : Android Auto, clé USB et radio ; le redémarrage du dongle n’agit qu’avec un vrai dongle</string>
@@ -708,4 +708,20 @@
     <string name="news_v037_3" formatted="false">LKA et One Pedal se changent aussi en roulant ; chauffage intelligent de la batterie dans les réglages (voiture à l\'arrêt)</string>
     <string name="news_v037_4" formatted="false">Le thème du launcher s\'applique aussi au système et revient si une autre appli le change ; flèches de température colorées</string>
     <string name="news_v037_5" formatted="false">Nouvelle source Appli en lecture ; au démarrage on attend le téléphone pour AA/CarPlay ; la caméra 360 d\'origine revient toujours si une autre appli l\'avait désactivée</string>
+    <string name="aa_panel" formatted="false">Android Auto dans le panneau carte</string>
+    <string name="aa_panel_launcher" formatted="false">Du launcher</string>
+    <string name="aa_panel_sub" formatted="false">Téléphone connecté, affiche Android Auto (ou CarPlay) dans le panneau carte ; un appui l\'ouvre en plein écran. Jamais pendant un appel ni en marche arrière.</string>
+    <string name="aa_panel_sub_tile" formatted="false">Launcher : Android Auto ou CarPlay dans le panneau, depuis le launcher. MG4Link : la carte Android Auto fournie par MG4Link. Un appui ouvre en plein écran ; jamais pendant un appel ni en marche arrière.</string>
+    <string name="aa_tile_label" formatted="false">Android Auto</string>
+    <string name="heat_refused" formatted="false">La voiture n\'a pas accepté la commande : vous pouvez le modifier dans l\'appli d\'origine</string>
+    <string name="pip_jumped" formatted="false">Le navigateur est sorti du panneau et est passé en plein écran : le navigateur en fenêtre a été désactivé pour cette appli</string>
+    <string name="tp_bluetooth" formatted="false">Bluetooth</string>
+    <string name="tp_data" formatted="false">Données mobiles</string>
+    <string name="tp_hotspot" formatted="false">Point d\'accès Wi-Fi</string>
+    <string name="tp_nav_voice" formatted="false">Volume de la voix du navigateur</string>
+    <string name="tp_wifi" formatted="false">Wi-Fi</string>
+    <string name="news_v038_1" formatted="false">Chauffage intelligent de la batterie : il paraissait actif alors qu\'il était éteint. L\'état est maintenant correct et le launcher ne l\'active jamais tout seul</string>
+    <string name="news_v038_2" formatted="false">Thème automatique décidé par le soleil : de jour il reste clair même phares allumés</string>
+    <string name="news_v038_3" formatted="false">Android Auto dans le panneau carte, depuis le launcher ou avec MG4Link : Réglages → Médias et navigation</string>
+    <string name="news_v038_4" formatted="false">Volet du haut avec Wi-Fi, Bluetooth, point d\'accès et données mobiles, si la voiture les laisse commander</string>
 </resources>

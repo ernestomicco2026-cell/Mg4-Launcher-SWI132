@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Feature check in Settings → System: tests what works on the car, by reading only</string>
     <string name="news_v032_5" formatted="false">Fixes: day/night theme, inside temperature, Bluetooth at start, log upload, station list</string>
     <string name="set_heat" formatted="false">Heated seats and steering wheel</string>
-    <string name="set_heat_sub" formatted="false">As in the original app: when on, the car warms the battery by itself when needed. Can only be changed when the car is stopped.</string>
+    <string name="set_heat_sub" formatted="false">As in the original app: when on, the car warms the battery by itself when needed. Can only be changed when the car is stopped; the launcher never turns it on by itself.</string>
     <string name="set_retro" formatted="false">After reversing, go back to the previous app</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (also via box), navigation or the app that was open</string>
     <string name="set_quick" formatted="false">Top-right button</string>
@@ -610,7 +610,7 @@
     <string name="theme_src" formatted="false">Automatic theme</string>
     <string name="theme_src_lights" formatted="false">Headlights only</string>
     <string name="theme_src_lights_time" formatted="false">Headlights and time</string>
-    <string name="theme_src_sub" formatted="false">Headlights only: dark whenever the headlights are on</string>
+    <string name="theme_src_sub" formatted="false">The sun decides: in daytime it stays light even with the headlights on; with the sun low, headlights on bring night forward; after sunset it is dark. In a tunnel it goes dark only if the car\'s light sensor is reliable.</string>
     <string name="check_press_next">Press NEXT on the steering wheel (%1$s s)</string>
     <string name="check_press_prev">Press PREVIOUS on the steering wheel (%1$s s)</string>
     <string name="news_v035_1" formatted="false">Smoother start-up: Android Auto, USB stick and radio; the dongle restart only acts with a real dongle</string>
@@ -708,4 +708,20 @@
     <string name="news_v037_3" formatted="false">LKA and One Pedal can be changed while driving too; intelligent battery heating from the settings (car stopped)</string>
     <string name="news_v037_4" formatted="false">The launcher theme also applies to the system and comes back if another app changes it; coloured temperature arrows</string>
     <string name="news_v037_5" formatted="false">New Playing app source; at start-up the phone is awaited for AA/CarPlay; the original 360 camera is always restored if another app had disabled it</string>
+    <string name="aa_panel" formatted="false">Android Auto in the map panel</string>
+    <string name="aa_panel_launcher" formatted="false">Launcher</string>
+    <string name="aa_panel_sub" formatted="false">With the phone connected, shows Android Auto (or CarPlay) in the map panel; a tap opens it full screen. Never during a call or in reverse.</string>
+    <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto or CarPlay in the panel, from the launcher. MG4Link: the Android Auto map provided by MG4Link. A tap opens full screen; never during a call or in reverse.</string>
+    <string name="aa_tile_label" formatted="false">Android Auto</string>
+    <string name="heat_refused" formatted="false">The car did not accept the command: you can change it in the original app</string>
+    <string name="pip_jumped" formatted="false">The navigator left the panel and went full screen: the navigator in a window has been turned off for this app</string>
+    <string name="tp_bluetooth" formatted="false">Bluetooth</string>
+    <string name="tp_data" formatted="false">Mobile data</string>
+    <string name="tp_hotspot" formatted="false">Wi-Fi hotspot</string>
+    <string name="tp_nav_voice" formatted="false">Navigation voice volume</string>
+    <string name="tp_wifi" formatted="false">Wi-Fi</string>
+    <string name="news_v038_1" formatted="false">Intelligent battery heating: it used to look on when it was off. Now the state is right and the launcher never turns it on by itself</string>
+    <string name="news_v038_2" formatted="false">Automatic theme decided by the sun: in daytime it stays light even with the headlights on</string>
+    <string name="news_v038_3" formatted="false">Android Auto in the map panel, from the launcher or with MG4Link: Settings → Media and navigation</string>
+    <string name="news_v038_4" formatted="false">Pull-down panel with Wi-Fi, Bluetooth, hotspot and mobile data, if the car lets them be controlled</string>
 </resources>

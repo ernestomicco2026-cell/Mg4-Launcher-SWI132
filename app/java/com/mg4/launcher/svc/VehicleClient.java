@@ -39,7 +39,6 @@ public final class VehicleClient {
     private static final int EV_CHG_CTRL = 20;        // int  getChargeCtrlStatus
     private static final int EV_DISCHG_CTRL = 24;     // int  getDisChargeCtrl
     /** 0.3.5 (solo studio, sola lettura): getDrivingBatteryHeatStatus (13 = set, MAI usato). */
-    private static final int EV_GET_BATTERY_HEAT = 14;
     public static final int CTRL_START = 1, CTRL_STOP = 2, CTRL_PREPARING = 3;
     /** Correnti di ricarica AC ammesse dall'auto (codici 1..4, CarBMSManager.ALTNG_CHRG_CRNT_*). */
     public static final String[] CURRENT_LABELS = {"6 A", "8 A", "16 A", "Max"};
@@ -81,6 +80,7 @@ public final class VehicleClient {
     // getDipdBeamLghtStatus / getVehSideLightMode / getLightSwitchPosition, schermata a riposo ScreenOffView)
     private static final int LAMP_GET_DIPPED = 42, LAMP_GET_SIDE = 43, LAMP_GET_SWITCH = 44;
     private static final String CONFIG = "com.saicmotor.carapi.config.ICarConfigService";
+    private static final int CONFIG_RVC_AVM = 11;
     private static final int CONFIG_FRONT_FOG = 60;   // getFrontFrogConfigData: 0 = fendinebbia anteriori presenti
     // assistenza alla guida, come l'app Impostazioni veicolo originale (SWI69 R45, verificata identica su SWI132 R43)
     private static final int CONFIG_LKA = 20;         // getLkaConfigData: 0 = LKA presente, 1 assente
@@ -161,7 +161,7 @@ public final class VehicleClient {
         public int acOn = -1, autoOn = -1, defrostOn = -1;   // 1 acceso, 0 spento, -1 sconosciuto
         /** 0.3.5: direzione dell'aria (modi SAIC 0..6) e lunotto (1 acceso, 0 spento); -1 non disponibile. */
         public int blowerMode = -1, rearDefrostOn = -1;
-        /** 0.3.5 (solo studio): riscaldamento intelligente batteria, valore grezzo; MIN_VALUE non leggibile. */
+        /** Riscaldamento batteria DRVNG_PTC_HEAT: 0.4.9 letto 0 acceso, 1 spento, altro non disponibile (vedi heatOn); MIN_VALUE non leggibile. */
         public int batteryHeat = Integer.MIN_VALUE;
         public int seatLeft = -1, seatRight = -1;          // 0..3, -1 non disponibile (dalla configurazione dell'auto)
         /** 0.3.1: limite di ricarica supportato (lettura valida dal gestore batteria). */
@@ -176,6 +176,8 @@ public final class VehicleClient {
         public int wheelHeat = -1;                         // 1 acceso, 0 spento, -1 non disponibile
         public float[] tireBar = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};   // AS, AD, PS, PD
         public float insideTemp = Float.NaN;
+        /** 0.3.8: configurazione delle telecamere (ICarConfigService 11), MIN_VALUE non ancora letta. */
+        public int cameraConfig = Integer.MIN_VALUE;
         public int rearFog = -1, frontFog = -1;           // 1 acceso, 0 spento, -1 non disponibile
         public boolean hasFrontFog;
         public int lka = -1;              // 1 acceso, 0 spento, -1 non disponibile
@@ -204,8 +206,6 @@ public final class VehicleClient {
     private final Handler main = new Handler(Looper.getMainLooper());
     private Listener listener;
     private volatile State last = new State();
-    /** Ultima marcia letta davvero (-1 = mai): per accorgersi dell'inserimento della R anche dopo una lettura mancata. */
-    private int gearSeen = -1;
     private volatile int pendingTemp = -1, pendingFan = -1;
     private volatile int heldTemp = -1, heldFan = -1;
     private volatile long tempHoldUntil, fanHoldUntil;
@@ -465,14 +465,6 @@ public final class VehicleClient {
                     Diag.put("veicolo.minutiRicarica", s.predictMinutes);
                     Diag.put("veicolo.comandoRicarica(ev)", Rpc.callInt(e, EV, EV_CHG_CTRL));
                     Diag.put("veicolo.statoScarica(V2L)", s.dischargeStatus);
-                    if (batteryHeatReadable) {
-                        try {
-                            s.batteryHeat = Rpc.callInt(e, EV, EV_GET_BATTERY_HEAT);   // sola lettura
-                        } catch (Exception ex) {
-                            batteryHeatReadable = false;
-                            Diag.put("ricarica.riscaldamentoBatteria", "non leggibile: " + ex.getClass().getSimpleName());
-                        }
-                    }
                 }
             } catch (Exception ex) {
                 Diag.error("ricarica", ex.toString());
@@ -562,7 +554,7 @@ public final class VehicleClient {
     }
 
     private boolean loopSupported = true;
-    private boolean fanDirSupported = true, rearDefrostSupported = true, batteryHeatReadable = true;
+    private boolean fanDirSupported = true, rearDefrostSupported = true;
 
     /** Unità della pressione scelta sul quadro (per "Automatica"). */
     private void readCluster(State s) {
@@ -603,6 +595,9 @@ public final class VehicleClient {
             return;
         }
         s.bmsAvailable = true;
+        // 0.3.8 (SWI69 0.4.9, issue SWI68 #51): riscaldamento intelligente dalla proprietà BMS DRVNG_PTC_HEAT, come l'app
+        // di ricarica originale e MG4 Energia (lettura 0 = acceso, 1 = spento). Prima: ICarEvService 14, letto al contrario.
+        s.batteryHeat = batteryHeat();
         float socDsp = bms.getFloat(CarBms.PACK_SOC_DSP);
         if (ok(socDsp) && socDsp >= 0 && socDsp <= 100) s.soc = socDsp;
         int code = bms.getInt(CarBms.CHRG_TRGT_SOC);
@@ -817,12 +812,10 @@ public final class VehicleClient {
                     s.ready = r;
                     s.readySource = "SENSOR_EPTRDY";
                 } else s.readySource = "SENSOR_EPTRDY valore " + (r == Integer.MIN_VALUE ? "non letto" : String.valueOf(r));
-                if (ok != null && ok && g != Integer.MIN_VALUE && g >= 0 && g <= 11) s.gear = g;
-            }
-            // 0.3.7: R appena inserita → dopo 3 s si controlla che davanti ci sia una telecamera (retro.nessunaTelecamera)
-            if (s.gear >= 0) {
-                if (s.gear == GEAR_R && gearSeen != GEAR_R && gearSeen >= 0) CameraGuard.afterReverse(ctx);
-                gearSeen = s.gear;
+                if (ok != null && ok && g != Integer.MIN_VALUE && g >= 0 && g <= 11) {
+                    s.gear = g;
+                    gearNow = g;
+                }
             }
         } catch (Exception e) {
             s.readySource = "SENSOR_EPTRDY errore " + e.getClass().getSimpleName();
@@ -855,8 +848,6 @@ public final class VehicleClient {
     private static boolean valid(float t) {
         return !Float.isNaN(t) && t > -40 && t < 80 && t != 0f;
     }
-
-    private int rvcAvmConfig = Integer.MIN_VALUE;
 
     /**
      * Telecamere presenti secondo la configurazione dell'auto: true / false, null se non si sa ancora
@@ -906,8 +897,26 @@ public final class VehicleClient {
         }
     }
 
+    private int rvcAvmConfig = Integer.MIN_VALUE;
+
     private void readLamps(State s) {
         if (!s.connected) return;
+        // 0.3.8 (come la SWI69): telecamere secondo la configurazione dell'auto (ICarConfigService.getRvcAvmConfigData,
+        // codice 11, uguale nel firmware SWI132 R43): serve per nascondere il tasto "360 originale" sulle auto senza
+        try {
+            if (rvcAvmConfig < 0) {
+                IBinder cfg = sub(BIND_CONFIG);
+                if (cfg != null) {
+                    rvcAvmConfig = Rpc.callInt(cfg, CONFIG, CONFIG_RVC_AVM);
+                    Diag.put("telecamere.config", rvcAvmConfig + " (" + (rvcAvmConfig == 0 ? "nessuna telecamera"
+                            : rvcAvmConfig == 3 ? "360° AVM" : rvcAvmConfig == 5 ? "360° AVM quadro"
+                            : rvcAvmConfig >= 1 && rvcAvmConfig <= 5 ? "retrocamera / 360° EVS" : rvcAvmConfig < 0 ? "non ancora nota" : "sconosciuta: nessuna telecamera") + ")");
+                }
+            }
+        } catch (Exception e) {
+            Diag.error("telecamere.config", e.toString());
+        }
+        s.cameraConfig = rvcAvmConfig;
         try {
             if (frontFogConfig == Integer.MIN_VALUE) {
                 IBinder cfg = sub(BIND_CONFIG);
@@ -1189,74 +1198,6 @@ public final class VehicleClient {
 
     private int frontFogConfig = Integer.MIN_VALUE;
 
-    /** ICarEvService.setDrivingBatteryHeatStatus (firmware SWI132 R43, transazione 13); la lettura è la 14. */
-    private static final int EV_SET_BATTERY_HEAT = 13;
-
-    /** Esito del comando del riscaldamento: valore riletto (1 acceso, 0/2 spento, MIN_VALUE non letto) e se è cambiato. */
-    public interface HeatDone {
-        void done(int value, boolean changed);
-    }
-
-    private volatile boolean heatBusy;
-
-    /**
-     * 0.3.7 (SWI68 1.0.8 punto 9, issue #37): "Riscaldamento intelligente della batteria" come interruttore, uguale alla
-     * SWI68 ma con il servizio EH32 della SWI132: ICarEvService getDrivingBatteryHeatStatus (14) per leggere e
-     * setDrivingBatteryHeatStatus (13) per il comando, 1 accende e 2 spegne come sulla SWI68. Solo ad auto FERMA: velocità
-     * riletta qui subito prima del comando (se non si legge non si invia). Rilettura dopo 2 s; se non è cambiato
-     * l'interruttore torna com'era. done sul thread principale. Log ricarica.riscaldamento.
-     */
-    public void setBatteryHeat(boolean on, HeatDone done) {
-        Handler main = new Handler(Looper.getMainLooper());
-        if (bg == null || heatBusy) {
-            main.post(() -> done.done(last.batteryHeat, false));
-            return;
-        }
-        heatBusy = true;
-        bg.post(() -> {
-            int before = Integer.MIN_VALUE;
-            float speed = Float.NaN;
-            String res;
-            try {
-                IBinder e = sub(BIND_EV);
-                if (e == null) throw new RemoteException("servizio EV assente");
-                before = Rpc.callInt(e, EV, EV_GET_BATTERY_HEAT);
-                speed = speedKmh();
-                if (before != 0 && before != 1 && before != 2) res = "valore non valido: nessun comando";
-                else if (Float.isNaN(speed) || Math.abs(speed) >= 1f) res = "auto non ferma: nessun comando";
-                else if ((before == 1) == on) res = "già così: nessun comando";
-                else {
-                    final int cmd = on ? 1 : 2;
-                    Rpc.call(e, EV, EV_SET_BATTERY_HEAT, p -> p.writeInt(cmd));
-                    final int b = before;
-                    final float sp = speed;
-                    bg.postDelayed(() -> {
-                        int after = Integer.MIN_VALUE;
-                        try {
-                            after = Rpc.callInt(e, EV, EV_GET_BATTERY_HEAT);
-                        } catch (Exception ignored) {
-                        }
-                        boolean ok = after != Integer.MIN_VALUE && (after == 1) == on;
-                        Diag.put("ricarica.riscaldamento", "prima " + b + " · comando setDrivingBatteryHeatStatus " + cmd + " · dopo "
-                                + (after == Integer.MIN_VALUE ? "non letto" : String.valueOf(after)) + " · velocità "
-                                + String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h · " + (ok ? "ok" : "NON cambiato: interruttore rimesso"));
-                        last.batteryHeat = after == Integer.MIN_VALUE ? b : after;
-                        final int a = last.batteryHeat;
-                        heatBusy = false;
-                        main.post(() -> done.done(a, ok));
-                    }, 2000);
-                    return;
-                }
-            } catch (Exception ex) {
-                res = "errore " + ex.getClass().getSimpleName();
-            }
-            Diag.put("ricarica.riscaldamento", "prima " + (before == Integer.MIN_VALUE ? "non letto" : String.valueOf(before))
-                    + " · richiesto " + (on ? "acceso" : "spento") + " · " + res);
-            final int v = before;
-            heatBusy = false;
-            main.post(() -> done.done(v, false));
-        });
-    }
 
     /** Stati di ricarica (stessi codici della SWI68): in carica / bilanciamento / rapida / wireless. */
     public static boolean isCharging(int st) {
@@ -1327,6 +1268,14 @@ public final class VehicleClient {
     public static final int GEAR_P = 1;
     /** Retromarcia (CarState.getGearState = 2 sulla SWI132). */
     public static final int GEAR_R = 2;
+    /** 0.3.8: stesso nome della SWI69 (OrigCamera). Sulla SWI132 la marcia viene da CarState: R = 2. */
+    public static final int GEAR_REVERSE = GEAR_R;
+    private static volatile int gearNow = Integer.MIN_VALUE;
+
+    /** 0.3.8: ultima marcia letta da CarState (P 1, R 2), Integer.MIN_VALUE se non ancora letta. */
+    public static int gear() {
+        return gearNow;
+    }
     /**
      * Comando: servizio comfort SAIC dal "hub" (CarAdapterClient.queryClient(0xf), BIND_CODE_CAR_CARFORTABLET),
      * ICarComfortabletService.setPowerModeSwitch(int) = transazione 8, valore 2 come il riquadro "Spegni" del SystemUI
@@ -1385,15 +1334,6 @@ public final class VehicleClient {
         }
     }
 
-    /** Riscaldamento intelligente batteria (solo studio, sola lettura, da un thread di lavoro). MIN_VALUE non leggibile. */
-    public int batteryHeat() {
-        try {
-            IBinder e = sub(BIND_EV);
-            return e == null ? Integer.MIN_VALUE : Rpc.callInt(e, EV, EV_GET_BATTERY_HEAT);
-        } catch (Exception ex) {
-            return Integer.MIN_VALUE;
-        }
-    }
 
     /**
      * Spegne la vettura. Solo in P (1) e ferma (sotto 1 km/h): marcia e velocità si RILEGGONO qui, subito prima del
@@ -1544,6 +1484,123 @@ public final class VehicleClient {
 
     public void toggleFrontFog() {
         press(BIND_LAMP, LAMP, LAMP_SET_FRONT_FOG, true, LAMP_GET_FRONT_FOG, last.frontFog, "luci.fendinebbia");
+    }
+
+    // ---- riscaldamento intelligente della batteria (0.4.6 studio, 0.4.8 interruttore) ---------------------------
+    /**
+     * Come l'app di ricarica originale EH32 (ChargeSettingFragment, "batteria in salute"): proprietà BMS
+     * DRVNG_PTC_HEAT 557904937. 0.4.9 (issue SWI68 #51): LETTURA 0 = acceso, 1 = spento, altri valori = non
+     * disponibile (vedi heatOn/heatValid); COMANDO 1 accende, 2 spegne. Fino alla 0.4.8 la lettura era scritta al
+     * contrario. ICarEvService getDrivingBatteryHeatStatus (codice 14, set 13) non si usa. Lettura qui; comando in
+     * setBatteryHeat. MIN_VALUE = non leggibile.
+     */
+    public static final int BMS_DRVNG_PTC_HEAT = 557904937;
+    private static final int EV_GET_BATT_HEAT = 14;
+
+    public int batteryHeat() {
+        int v = bms.isReady() && bms.supported(BMS_DRVNG_PTC_HEAT) ? bms.getInt(BMS_DRVNG_PTC_HEAT) : Integer.MIN_VALUE;
+        return v == 1 || v == 2 || v == 0 ? v : Integer.MIN_VALUE;
+    }
+
+    /** 1.1.0: valore letto valido: 0 acceso, 1 spento; ogni altro valore (anche 2, valore iniziale del servizio) = non disponibile. */
+    public static boolean heatValid(int v) {
+        return v == 0 || v == 1;
+    }
+
+    /** 1.1.0: acceso solo con il valore letto 0 (vedi batteryHeat()). */
+    public static boolean heatOn(int v) {
+        return v == 0;
+    }
+
+    /** Esito del comando del riscaldamento: nessun cambio perché l'auto era in movimento (velocità letta, non zero). */
+    public static final int HEAT_NOT_STOPPED = 1;
+    /** Esito: comando inviato ma il valore riletto non è cambiato (l'auto non l'ha accettato). */
+    public static final int HEAT_REFUSED = 2;
+    /** Esito: altro (servizio assente, valore non valido, già così, errore). */
+    public static final int HEAT_OTHER = 3;
+
+    /** Esito del comando del riscaldamento: valore riletto (0 acceso, 1/2 spento, MIN_VALUE non letto), se è cambiato e perché no. */
+    public interface HeatDone {
+        void done(int value, boolean changed, int why);
+    }
+
+    private volatile boolean heatBusy;
+
+    /**
+     * 0.4.8 (punto 11, issue SWI68 #37): "Riscaldamento intelligente della batteria", come la Gestione ricarica SWI69
+     * (EvCharge: ChargeSettingFragment → CarBMSManager.setGlobalProperty(ID_DRVNG_PTC_HEAT 557904937, 1 accende, 2 spegne)).
+     * 0.4.9 (issue SWI68 #51): il valore LETTO vale 0 = acceso, 1 = spento (vedi heatOn), come MG4 Energia (CarBackend,
+     * stessa proprietà) la cui prova dei comandi riesce sulla SWI69. Fino alla 0.4.8 il launcher leggeva al contrario.
+     * Solo ad auto FERMA: velocità riletta qui, subito prima del comando (se non si legge non si invia). Rilettura dopo
+     * 2 s: se non è cambiato l'interruttore torna com'era. done sul thread principale. Il launcher non lo accende mai da
+     * solo: solo quando lo chiede l'utente. Log ricarica.riscaldamento.
+     */
+    public void setBatteryHeat(boolean on, HeatDone done) {
+        Handler main = new Handler(Looper.getMainLooper());
+        if (bg == null || heatBusy) {
+            main.post(() -> done.done(last.batteryHeat, false, HEAT_OTHER));
+            return;
+        }
+        heatBusy = true;
+        bg.post(() -> {
+            int before = Integer.MIN_VALUE;
+            float speed = Float.NaN;
+            String res;
+            int why = HEAT_OTHER;
+            try {
+                before = batteryHeat();
+                speed = speedKmh();
+                if (!heatValid(before)) res = "valore non valido: nessun comando";
+                else if (Float.isNaN(speed)) res = "velocità non leggibile: nessun comando";   // 0.4.9: non si dice "serve l'auto ferma"
+                else if (Math.abs(speed) >= 1f) {
+                    res = "auto in movimento (" + String.format(java.util.Locale.US, "%.0f", Math.abs(speed)) + " km/h): nessun comando";
+                    why = HEAT_NOT_STOPPED;
+                } else if (heatOn(before) == on) res = "già così: nessun comando";
+                else {
+                    final int cmd = on ? 1 : 2;
+                    boolean sent = bms.setInt(BMS_DRVNG_PTC_HEAT, cmd);
+                    final int b = before;
+                    final float sp = speed;
+                    bg.postDelayed(() -> {
+                        int after = batteryHeat();
+                        boolean ok = heatValid(after) && heatOn(after) == on;
+                        Diag.put("ricarica.riscaldamento", "prima " + b + " (" + (heatOn(b) ? "acceso" : "spento") + ") · metodo "
+                                + "BMS DRVNG_PTC_HEAT 557904937 valore " + cmd + " (" + (on ? "accendi" : "spegni") + ")" + (sent ? "" : " (invio non riuscito)")
+                                + " · dopo " + (after == Integer.MIN_VALUE ? "non letto" : after + " (" + (!heatValid(after) ? "non disponibile" : heatOn(after) ? "acceso" : "spento") + ")")
+                                + " · velocità " + String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h · "
+                                + (ok ? "ok" : "NON accettato dall'auto: interruttore rimesso"));
+                        last.batteryHeat = after == Integer.MIN_VALUE ? b : after;
+                        final int a = last.batteryHeat;
+                        heatBusy = false;
+                        main.post(() -> done.done(a, ok, ok ? HEAT_OTHER : HEAT_REFUSED));
+                    }, 2000);
+                    return;
+                }
+            } catch (Throwable e) {
+                res = "errore " + e.getClass().getSimpleName();
+            }
+            Diag.put("ricarica.riscaldamento", "prima " + (before == Integer.MIN_VALUE ? "non letto" : before + " ("
+                    + (!heatValid(before) ? "non disponibile" : heatOn(before) ? "acceso" : "spento") + ")")
+                    + " · richiesto " + (on ? "acceso" : "spento") + " · " + res);
+            final int v = before;
+            final int w = why;
+            heatBusy = false;
+            main.post(() -> done.done(v, false, w));
+        });
+    }
+
+    /** Studio per il Controllo funzioni: le due fonti, sola lettura. */
+    public String batteryHeatStudy() {
+        int b = bms.isReady() ? bms.getInt(BMS_DRVNG_PTC_HEAT) : Integer.MIN_VALUE;
+        String ev;
+        try {
+            IBinder e = sub(BIND_EV);
+            ev = e == null ? "servizio assente" : String.valueOf(Rpc.callInt(e, EV, EV_GET_BATT_HEAT));
+        } catch (Exception ex) {
+            ev = "errore " + ex.getClass().getSimpleName();
+        }
+        return "BMS DRVNG_PTC_HEAT " + (b == Integer.MIN_VALUE ? "non leggibile" : b + " (" + (!heatValid(b) ? "non disponibile" : heatOn(b) ? "acceso" : "spento") + ")")
+                + " · ICarEvService.getDrivingBatteryHeatStatus " + ev + " (solo studio, non usato)";
     }
 
     // ---- sedili e volante riscaldati (SWI132) ------------------------------------------------------

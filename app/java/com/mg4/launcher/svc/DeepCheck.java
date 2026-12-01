@@ -71,7 +71,7 @@ public final class DeepCheck {
     private static final String[] STEPS = {"controllo funzioni", "sistema", "schermi e app davanti", "permessi",
             "pacchetti", "servizi attivi", "servizi di sistema", "USB e dongle", "media", "servizi veicolo",
             "riscaldamento batteria", "proprietà CarService", "tema e fari", "impostazioni di sistema", "video (MediaCodec)",
-            "navigatore in finestra", "rete", "preferenze del launcher"};
+            "navigatore in finestra", "rete", "preferenze del launcher", "telecamera originale"};
 
     public static void run(Context ctx, Listener l) {
         run(ctx, l, "a mano", false);
@@ -332,8 +332,17 @@ public final class DeepCheck {
             case 15: pip(c, r); break;
             case 16: network(c, r); break;
             case 17: prefs(c, r); break;
+            case 18: origCamera(c, r); break;
             default:
         }
+    }
+
+    // ---- 18. 1.0.9: telecamera 360 originale (app e tutti i componenti) ---------------------------------------------
+    private static void origCamera(Context c, StringBuilder r) {
+        OrigCamera.State st = OrigCamera.ensure(c, "diagnostica completa", false);   // solo lettura
+        String sub = OrigCamera.substitute(c);
+        r.append("telecamera originale ").append(st.text()).append(" · app 360 sostitutiva ").append(sub == null ? "nessuna" : sub).append('\n');
+        r.append(OrigCamera.report(c));
     }
 
     // ---- 0. Controllo funzioni (quello di sempre, senza le prove con i tasti) ----------------------------------
@@ -455,9 +464,6 @@ public final class DeepCheck {
         }
         for (Map.Entry<String, String> e : m.entrySet()) r.append(e.getKey()).append(' ').append(e.getValue()).append('\n');
         r.append(m.size()).append(" pacchetti di sistema/auto (le app installate dall'utente non si elencano)\n");
-        // 0.3.7: stato della telecamera originale (app e componenti spenti da altre app) e MG4 360
-        String mg4 = com.mg4.launcher.ui.Cam360.mg4Package(c);
-        r.append(CameraGuard.state(c, true)).append(" · MG4 360 ").append(mg4 == null ? "assente" : "installata (" + mg4 + ")").append('\n');
     }
 
     // ---- 5. Servizi attivi (solo auto e sistema) ------------------------------------------------------------------
@@ -602,20 +608,20 @@ public final class DeepCheck {
         VehicleClient v = SelfCheck.vehicle();
         CarProps cp = VehicleClient.carProps();
         StringBuilder sb = new StringBuilder();
-        // le stesse 10 letture della SWI68: servizio EV (getDrivingBatteryHeatStatus, 14) e proprietà ID_DRVNG_PTC_HEAT
-        // 0x2140f429 (la legge anche l'app Energia della SWI132)
+        // 0.3.8: 10 letture della proprietà BMS DRVNG_PTC_HEAT 0x2140f429 (quella che usa il launcher, come l'app di
+        // ricarica originale e MG4 Energia); il servizio EV (getDrivingBatteryHeatStatus, 14) solo come studio, alla fine
         for (int i = 0; i < 10; i++) {
             int a = v == null ? Integer.MIN_VALUE : v.batteryHeat();
-            int p = cp == null ? Integer.MIN_VALUE : cp.getIntQuiet(0x2140f429);
-            sb.append(i == 0 ? "" : " · ").append(a == Integer.MIN_VALUE ? "—" : String.valueOf(a)).append('/').append(p == Integer.MIN_VALUE ? "—" : String.valueOf(p));
+            sb.append(i == 0 ? "" : " · ").append(a == Integer.MIN_VALUE ? "—" : a + (VehicleClient.heatValid(a) ? (VehicleClient.heatOn(a) ? " acceso" : " spento") : " n.d."));
             Thread.sleep(1000);
         }
-        r.append("getDrivingBatteryHeatStatus (ICarEvService 14) / proprietà 0x2140f429, una lettura al secondo per 10 s: ").append(sb).append('\n');
+        r.append("proprietà BMS 0x2140f429, una lettura al secondo per 10 s: ").append(sb).append('\n');
+        if (v != null) r.append(v.batteryHeatStudy()).append('\n');
         r.append("proprietà 0x2140f429 nell'elenco del CarService: ").append(cp == null ? "?" : cp.available(0x2140f429)).append('\n');
         VehicleClient.State s = v == null ? null : v.last();
         if (s != null) r.append("contesto: READY ").append(s.ready).append(" · marcia ").append(VehicleClient.gearName(s.gear))
                 .append(" · carica ").append(Math.round(s.soc)).append("% · temperatura esterna ").append(s.outsideTemp).append('\n');
-        r.append("comando setDrivingBatteryHeatStatus (ICarEvService 13) NON inviato (solo studio)\n");
+        r.append("lettura BMS DRVNG_PTC_HEAT: 0 = acceso, 1 = spento, altri valori = non disponibile · comando: 1 accendi, 2 spegni · NON inviato qui\n");
     }
 
     // ---- 11. Proprietà del CarService -----------------------------------------------------------------------------

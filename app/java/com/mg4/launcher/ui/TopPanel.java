@@ -24,12 +24,17 @@ import com.mg4.launcher.svc.SysSettings;
  * launcher. Voci solo se l'auto le lascia comandare davvero (lette prima e rilette dopo il comando); una voce che non
  * risponde resta nascosta e finisce nel log (tendina.voci):
  * <ul>
- * <li>luminosità dello schermo (SettingsService SAIC, come la tendina di sistema);</li>
+ * <li>luminosità dello schermo (SWI69: Settings.System, come la tendina di sistema R45);</li>
  * <li>luminosità automatica (stesso servizio).</li>
+ * <li>0.4.8 (SWI69): volume della voce del navigatore, come la tendina SWI69 (CarAudioManager, uso 11).</li>
  * </ul>
- * Le altre scorciatoie della tendina SAIC (Wi-Fi, Bluetooth, hotspot, dati, spegni schermo) chiedono permessi o servizi
- * che il launcher non ha: restano fuori e lo dice il log. Volume della voce del navigatore: nel firmware R69 non c'è un
- * comando pubblico, quindi non c'è. Un tocco fuori dalla tendina la chiude.
+ * SWI69 e SWI132 (R43, verificato: stessa SystemUI DisplayController/ApController/BluetoothController/WiFiController):
+ * luminosità da Settings.System, rete con le stesse API (vedi {@link SysSettings} e {@link com.mg4.launcher.svc.NetToggles}).
+ * 0.4.9 (porting SWI68 1.1.0 punto 7): Wi-Fi, Bluetooth, hotspot e dati mobili con lo stato (NetToggles): solo le voci
+ * che si leggono e che hanno risposto ai comandi; quella che non cambia resta nascosta fino al prossimo avvio
+ * (log tendina.rete). Spegni schermo: resta fuori. Aprire la tendina toccando le icone di stato in alto a destra non si
+ * fa: quella zona è della barra di sistema SAIC e per sentirne i tocchi bisognerebbe coprirla (si ruberebbero i tocchi
+ * al sistema). Un tocco fuori dalla tendina la chiude.
  */
 public final class TopPanel {
     private static FrameLayout root;
@@ -37,7 +42,7 @@ public final class TopPanel {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static boolean othersLogged;
     /** Voce che non ha risposto al comando (rilettura diversa): dalla prossima apertura resta nascosta. */
-    private static volatile boolean brightDead, autoDead;
+    private static volatile boolean brightDead, autoDead, navDead;
 
     private TopPanel() {}
 
@@ -51,11 +56,17 @@ public final class TopPanel {
         SysSettings.start(c);
         new Thread(() -> {
             int bright = SysSettings.brightness(), auto = SysSettings.autoBrightness();
-            MAIN.post(() -> show(svc, bright, auto));
+            SysSettings.waitAudio(1500);
+            int[] nav = navDead ? null : SysSettings.navVoice();
+            int[] net = new int[4];
+            for (int k = 0; k < 4; k++) net[k] = com.mg4.launcher.svc.NetToggles.dead(k) ? -1 : com.mg4.launcher.svc.NetToggles.state(c, k);
+            MAIN.post(() -> show(svc, bright, auto, nav, net));
         }, "mg4-tendina").start();
     }
 
-    private static void show(AccessibilityService svc, int bright, int auto) {
+    private static final int[] NET_LABELS = {R.string.tp_wifi, R.string.tp_bluetooth, R.string.tp_hotspot, R.string.tp_data};
+
+    private static void show(AccessibilityService svc, int bright, int auto, int[] nav, int[] net) {
         if (root != null) return;
         Context c = svc.getApplicationContext();
         Prefs p = new Prefs(c);
@@ -101,7 +112,7 @@ public final class TopPanel {
             panel.addView(sb, Ui.margins(new LinearLayout.LayoutParams(-1, Ui.tp(svc, 56)), 0, Ui.dp(svc, 6), 0, 0));
             log.append("luminosità sì (").append(bright).append("/255)");
         } else {
-            if (!brightDead) log.append("luminosità no (impostazione di sistema non leggibile)");
+            if (!brightDead) log.append("luminosità no (servizio impostazioni non risponde)");
         }
         if (auto >= 0) {
             boolean[] on = {auto == 1};
@@ -116,10 +127,56 @@ public final class TopPanel {
         } else {
             log.append(" · luminosità automatica no");
         }
+        if (nav != null) {
+            panel.addView(Ui.text(svc, L.s(R.string.tp_nav_voice), 18, t.sub, Ui.REGULAR), top(svc, 18));
+            SeekBar nb = new SeekBar(svc);
+            nb.setMax(nav[2] - nav[1]);
+            nb.setProgress(nav[0] - nav[1]);
+            nb.setProgressTintList(android.content.res.ColorStateList.valueOf(t.text));
+            nb.setThumbTintList(android.content.res.ColorStateList.valueOf(t.text));
+            nb.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(t.track));
+            final int min = nav[1];
+            nb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar s, int v, boolean fromUser) {
+                }
+
+                @Override
+                public void onStartTrackingTouch(SeekBar s) {
+                }
+
+                @Override
+                public void onStopTrackingTouch(SeekBar s) {
+                    setNavVoice(min + s.getProgress());
+                }
+            });
+            panel.addView(nb, Ui.margins(new LinearLayout.LayoutParams(-1, Ui.tp(svc, 56)), 0, Ui.dp(svc, 6), 0, 0));
+            log.append(" · volume voce del navigatore sì (").append(nav[0]).append(" su ").append(nav[1]).append("-").append(nav[2]).append(")");
+        } else {
+            log.append(" · volume voce del navigatore no").append(navDead ? " (non ha risposto al comando)" : " (CarAudioManager non risponde)");
+        }
+        // 1.1.0 (punto 7): rete, pulsanti a due per riga (con i testi grandi quattro non stanno in una); solo le voci leggibili
+        LinearLayout netRow = null;
+        for (int k = 0; k < 4; k++) {
+            log.append(" · ").append(com.mg4.launcher.svc.NetToggles.name(k)).append(net[k] < 0 ? " no" : " sì");
+            if (net[k] < 0) continue;
+            final int kind = k;
+            boolean[] on = {net[k] == 1};
+            TextView b = Ui.text(svc, netText(kind, on[0]), 20, t.text, Ui.MEDIUM);
+            b.setGravity(Gravity.CENTER);
+            b.setPadding(Ui.dp(svc, 20), 0, Ui.dp(svc, 20), 0);
+            b.setBackground(Ui.pressable(svc, t.chip, 18, t));
+            b.setClickable(true);
+            b.setOnClickListener(v -> toggleNet(svc, b, kind, on));
+            if (netRow == null || netRow.getChildCount() == 2) {
+                netRow = Ui.row(svc);
+                panel.addView(netRow, Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, Ui.dp(svc, 14), 0, 0));
+            }
+            netRow.addView(b, Ui.margins(new LinearLayout.LayoutParams(-2, Ui.tp(svc, 60)), netRow.getChildCount() == 0 ? 0 : Ui.dp(svc, 10), 0, 0, 0));
+        }
         if (!othersLogged) {
             othersLogged = true;
-            log.append(" · fuori: Wi-Fi, Bluetooth, hotspot, dati, spegni schermo (permessi/servizi che il launcher non ha),"
-                    + " volume voce del navigatore (nessun comando nel firmware R69)");
+            log.append(" · fuori: spegni schermo (nessun comando che il launcher possa usare)");
         }
         Diag.put("tendina.voci", log.toString());
         FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(Ui.dp(svc, 900), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
@@ -161,6 +218,23 @@ public final class TopPanel {
         }, "mg4-luminosita").start();
     }
 
+    /** Volume della voce del navigatore: un comando al rilascio della barra, rilettura dopo 500 ms. */
+    private static void setNavVoice(int v) {
+        new Thread(() -> {
+            try {
+                SysSettings.setNavVoice(v);
+                Thread.sleep(500);
+                int[] after = SysSettings.navVoice();
+                boolean ok = after != null && after[0] == v;
+                if (!ok) navDead = true;
+                Diag.put("tendina.gesto", "volume voce del navigatore " + v + " · riletto " + (after == null ? "—" : String.valueOf(after[0]))
+                        + (ok ? " · ok" : " · NON cambiato: voce nascosta"));
+            } catch (Exception e) {
+                Diag.put("tendina.gesto", "volume voce del navigatore non impostato: " + e.getClass().getSimpleName());
+            }
+        }, "mg4-volume-voce").start();
+    }
+
     private static void toggleAuto(AccessibilityService svc, TextView a, boolean[] on) {
         boolean want = !on[0];
         new Thread(() -> {
@@ -182,6 +256,33 @@ public final class TopPanel {
                 a.setText(L.s(R.string.tp_auto_brightness) + " · " + L.s(on[0] ? R.string.on : R.string.off));
             });
         }, "mg4-luminosita").start();
+    }
+
+    private static String netText(int kind, boolean on) {
+        return L.s(NET_LABELS[kind]) + " · " + L.s(on ? R.string.on : R.string.off);
+    }
+
+    /** 1.1.0: comando con rilettura (NetToggles); se non cambia la voce sparisce. Un comando alla volta per voce. */
+    private static void toggleNet(AccessibilityService svc, TextView b, int kind, boolean[] on) {
+        if (!b.isEnabled()) return;
+        b.setEnabled(false);
+        b.setAlpha(0.5f);
+        boolean want = !on[0];
+        Context c = svc.getApplicationContext();
+        new Thread(() -> {
+            boolean ok = com.mg4.launcher.svc.NetToggles.set(c, kind, want);
+            int now = com.mg4.launcher.svc.NetToggles.state(c, kind);
+            MAIN.post(() -> {
+                if (!ok) {
+                    b.setVisibility(View.GONE);
+                    return;
+                }
+                if (now >= 0) on[0] = now == 1;
+                b.setText(netText(kind, on[0]));
+                b.setEnabled(true);
+                b.setAlpha(1f);
+            });
+        }, "mg4-tendina-rete").start();
     }
 
     private static LinearLayout.LayoutParams top(Context c, int dp) {
