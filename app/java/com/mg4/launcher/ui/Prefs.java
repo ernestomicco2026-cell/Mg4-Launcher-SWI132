@@ -468,6 +468,15 @@ public final class Prefs {
         sp.edit().putBoolean("pannelloMappeFinestra", b).apply();
     }
 
+    /** 0.3.9 (SWI68 1.2.0, issue SWI69 #2): tocco nel riquadro dell'app: true = comanda l'app (di serie), false = tutto schermo. */
+    public boolean pipTouchControl() {
+        return sp.getBoolean("riquadroToccoComanda", true);
+    }
+
+    public void setPipTouchControl(boolean b) {
+        sp.edit().putBoolean("riquadroToccoComanda", b).apply();
+    }
+
     /** 1.1.0: mappa Android Auto di MG4Link (tile) scelta nel riquadro mappe (prima "Android Auto map", PR #52). */
     public boolean aaMap() {
         return AA_PANEL_MG4LINK.equals(aaPanel());
@@ -678,6 +687,15 @@ public final class Prefs {
     /** Riquadro in basso accanto al clima: "media" (come prima, predefinito), "telefono" (preferiti), "app" (scorciatoie). */
     // ---- 0.3.3 (issue SWI132 #4) → 0.3.5: riquadro auto come la SWI68 1.0.5 (carPanel / sideWidget) -------------
     public static final String WIDGET_CLOCK = SIDE_CLOCK, WIDGET_MAP = SIDE_MAP, WIDGET_MEDIA = SIDE_MEDIA, WIDGET_PHONE = SIDE_PHONE;
+
+    /** 0.3.9 (SWI68 1.2.0, issue #55): "Riprendi l'audio all'accensione" (Sì di serie). Letta anche da MediaClient. */
+    public boolean resumeAudio() {
+        return sp.getBoolean("riprendiAudio", true);
+    }
+
+    public void setResumeAudio(boolean b) {
+        sp.edit().putBoolean("riprendiAudio", b).apply();
+    }
 
     /** Nome vecchio (0.3.3–0.3.4), stessa chiave "riquadroAuto". */
     public boolean carPanelShown() {

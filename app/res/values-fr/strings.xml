@@ -724,4 +724,16 @@
     <string name="news_v038_2" formatted="false">Thème automatique décidé par le soleil : de jour il reste clair même phares allumés</string>
     <string name="news_v038_3" formatted="false">Android Auto dans le panneau carte, depuis le launcher ou avec MG4Link : Réglages → Médias et navigation</string>
     <string name="news_v038_4" formatted="false">Volet du haut avec Wi-Fi, Bluetooth, point d\'accès et données mobiles, si la voiture les laisse commander</string>
+    <string name="set_resume_audio" formatted="false">Reprendre l\'audio au démarrage</string>
+    <string name="set_resume_audio_sub" formatted="false">Uniquement quand la voiture est vraiment allumée, une fois par trajet. Si l\'écran se réveille tout seul voiture éteinte, rien ne démarre.</string>
+    <string name="chk_resume" formatted="false">Reprise de l\'audio</string>
+    <string name="pip_touch" formatted="false">Appui dans le panneau</string>
+    <string name="pip_touch_sub" formatted="false">Commander l\'appli : les appuis vont à l\'appli du panneau et le bouton dans le coin l\'ouvre en plein écran. Ouvrir en plein écran : un appui l\'ouvre.</string>
+    <string name="pip_touch_control" formatted="false">Commander l\'appli</string>
+    <string name="pip_touch_full" formatted="false">Ouvre en plein écran</string>
+    <string name="pip_full" formatted="false">Ouvrir en plein écran</string>
+    <string name="news_v039_1" formatted="false">Voiture éteinte (par exemple en charge), la radio ne démarre plus : le son ne reprend qu\'avec la voiture allumée, une fois par trajet</string>
+    <string name="news_v039_2" formatted="false">Nouvelle option « Reprendre le son au démarrage » dans Médias et navigation ; jamais par-dessus CarPlay ou Android Auto</string>
+    <string name="news_v039_3" formatted="false">Le bouton CarPlay/Android Auto parmi les sources ne change que le son, sans ouvrir l\'écran</string>
+    <string name="news_v039_4" formatted="false">Applis dans le panneau cartes : les touches commandent l\'appli et elle reste active ; marche arrière avec 6 s pour la caméra ; ligne Log de la vérification des fonctions corrigée</string>
 </resources>

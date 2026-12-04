@@ -21,6 +21,8 @@
     <uses-permission android:name="android.car.permission.CAR_EXTERIOR_LIGHTS" />
     <!-- 1.0.4: riportare davanti la finestra già aperta dopo la retromarcia -->
     <uses-permission android:name="android.permission.REORDER_TASKS" />
+    <!-- 0.3.9 (SWI68 1.2.0, issue SWI69 #2): tocchi inoltrati all'app nel riquadro (InputForwarder, firma platform) -->
+    <uses-permission android:name="android.permission.INJECT_EVENTS" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- 0.3.1: posizione approssimata (solo sull'auto) per calcolare alba e tramonto del tema automatico -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />

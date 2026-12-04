@@ -381,6 +381,11 @@ public final class MediaClient {
         else if (android.os.SystemClock.elapsedRealtime() < 5 * 60_000L) onPowerOn("avvio del launcher all'accensione");
         else powerOnSkipped("launcher avviato " + android.os.SystemClock.elapsedRealtime() / 60_000
                 + " min dopo l'accensione (aggiornamento o riavvio a metà viaggio)");
+        // 0.3.9 (SWI68 1.2.0, issue #55): il controllo del viaggio gira sempre; la ripresa la decide lui (auto accesa)
+        if (pw == null && android.os.SystemClock.elapsedRealtime() >= 5 * 60_000L) {
+            bg.removeCallbacks(powerWatch);
+            bg.postDelayed(powerWatch, 1000);
+        }
         try {
             IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON);
             f.addAction(Intent.ACTION_SCREEN_OFF);
@@ -428,7 +433,10 @@ public final class MediaClient {
             ctx.unregisterReceiver(screen);
         } catch (Exception ignored) {
         }
-        if (bg != null) bg.removeCallbacks(loop);
+        if (bg != null) {
+            bg.removeCallbacks(loop);
+            bg.removeCallbacks(powerWatch);
+        }
         radio.stop();
         rui.stop();
         usb.disconnect();
@@ -842,21 +850,45 @@ public final class MediaClient {
         return null;
     }
 
-    /** Tocco sul pulsante CarPlay/AA tra le sorgenti: play alla sessione AllGo, altrimenti il tasto del servizio. */
-    public void playProjection() {
+    /**
+     * 0.3.9 (SWI68 1.2.0, issue #28): chip AA/CarPlay tra le sorgenti = solo l'audio, nessuna schermata a tutto schermo.
+     * Play alla sessione AllGo (o tasto del servizio RemoteUI); dopo 3 s, se non suona, un secondo tentativo con il tasto
+     * del servizio. Log media.sorgente con chip ed esito.
+     */
+    public void projectionAudio(int src) {
+        chosen = src;
+        String name = sourceName(ctx, src);
         post(() -> {
-            MediaController a = allgoSession();
+            String how;
             try {
+                MediaController a = allgoSession();
                 if (a != null) {
                     a.getTransportControls().play();
-                    Diag.put("carplay.tasto", "play alla sessione " + a.getPackageName());
+                    how = "play alla sessione " + a.getPackageName();
                 } else {
                     remotePlay(true);
-                    Diag.put("carplay.tasto", "play al servizio RemoteUI (nessuna sessione AllGo)");
+                    how = "tasto play del servizio RemoteUI";
                 }
             } catch (Exception e) {
-                Diag.error("carplay.play", e.toString());
+                how = "errore " + e.getClass().getSimpleName();
             }
+            final String h = how;
+            if (bg != null) bg.postDelayed(() -> {
+                poll();
+                MediaController ag = allgoSession();
+                boolean ok = remote.isPlaying() || (ag != null && isPlaying(ag));
+                String extra = "";
+                if (!ok) {
+                    try {
+                        remotePlay(true);
+                        extra = " · secondo tentativo con il tasto del servizio";
+                    } catch (Exception e) {
+                        extra = " · secondo tentativo non riuscito: " + e.getClass().getSimpleName();
+                    }
+                }
+                Diag.put("media.sorgente", "chip " + name + " toccato · solo audio (nessuna schermata aperta) · " + h + " · "
+                        + (ok ? "suona dopo 3 s" : "non suona dopo 3 s") + extra);
+            }, 3000);
         });
     }
 
@@ -1734,17 +1766,204 @@ public final class MediaClient {
             pendingPowerOn = why;
             return;
         }
-        Diag.put("media.avvio", why + " · ripresa tra 9 s · " + clock());
-        bg.postDelayed(() -> resumeLastSource(why, 0), 9000);
+        // 0.3.9 (SWI68 1.2.0, issue #55): si segna l'accensione; la ripresa parte solo se l'auto è davvero accesa
+        String w = why;
+        bg.post(() -> {
+            wakeWhy = w;
+            wakeAt = android.os.SystemClock.uptimeMillis();
+        });
+        bg.removeCallbacks(powerWatch);
+        bg.postDelayed(powerWatch, 9000);
+    }
+
+    // ---- 0.3.9 (SWI68 1.2.0, issue #55, SWI69 #7/#8, #43): ripresa solo ad auto accesa, una volta per viaggio ---------
+
+    private volatile VehicleClient vehicle;
+    /** Accensione vista (avvio di Android, del launcher, risveglio dello schermo) in attesa dell'auto accesa. Solo su bg. */
+    private String wakeWhy;
+    private long wakeAt;
+    /** Stato del viaggio, solo sul thread bg: -1 non ancora letto, 0 auto spenta, 1 auto accesa. */
+    private int tripState = -1;
+    private int tripNo, tripResumes;
+    private boolean offLogged, unknownLogged;
+    /** Sorgente avviata dal launcher in questo viaggio (0 = nessuna): allo spegnimento dell'auto si ferma. */
+    private volatile int launcherStartedSrc;
+    /** Per il Controllo funzioni: riprese nel viaggio in corso (più di 1 = errore) e ultima riga. */
+    private static volatile int tripResumesNow;
+    private static volatile String tripLast = "";
+    private static final String K_TRIP = "viaggioNumero";
+    public static final String K_RESUME_AUDIO = "riprendiAudio";
+    private static final long POWER_EVERY_MS = 10_000, POWER_UNKNOWN_MS = 60_000;
+
+    public void setVehicle(VehicleClient v) {
+        vehicle = v;
+    }
+
+    /** Per il Controllo funzioni: riprese nel viaggio in corso. */
+    public static int tripResumes() {
+        return tripResumesNow;
+    }
+
+    public static String tripLast() {
+        return tripLast;
+    }
+
+    private void tripLog(String line) {
+        tripLast = line;
+        Diag.put("media.ripresa", line + " · " + clock());
+    }
+
+    /**
+     * Ogni 10 s, sul thread bg (anche con il launcher dietro): legge se l'auto è accesa e segue il viaggio.
+     * spenta → accesa = nuovo viaggio (la ripresa può partire una volta); accesa → spenta = fine del viaggio (quello che
+     * ha avviato il launcher si ferma). Alla prima lettura dopo l'avvio del processo, "accesa" conta come inizio del
+     * viaggio solo se c'è un'accensione segnata (wakeWhy): un riavvio del launcher a metà viaggio non riprende niente.
+     */
+    private final Runnable powerWatch = new Runnable() {
+        @Override
+        public void run() {
+            try {
+                watchPower();
+            } catch (Throwable e) {
+                Diag.error("media.ripresa", e.getClass().getSimpleName());
+            }
+            if (bg != null && instanceNow == MediaClient.this) {
+                bg.removeCallbacks(this);
+                bg.postDelayed(this, POWER_EVERY_MS);
+            }
+        }
+    };
+
+    private void watchPower() {
+        VehicleClient v = vehicle;
+        int on = v == null ? -1 : v.carOnNow();
+        if (on < 0) {
+            // stato dell'auto non leggibile: dopo 60 s dall'accensione si riprende come prima (scritto nel log), per non
+            // lasciare l'utente senza audio se il servizio dell'auto non risponde
+            if (wakeWhy == null || android.os.SystemClock.uptimeMillis() - wakeAt < POWER_UNKNOWN_MS) return;
+            if (!unknownLogged) {
+                unknownLogged = true;
+                Diag.put("media.avvio", "stato dell'auto non leggibile dopo 60 s (" + VehicleClient.powerText() + ") · " + wakeWhy + " · " + clock());
+            }
+            on = 1;
+        }
+        if (on == 1 && tripState != 1) {
+            boolean fresh = tripState == 0 || wakeWhy != null;
+            tripState = 1;
+            offLogged = false;
+            if (fresh) {
+                tripNo = sp.getInt(K_TRIP, 0) + 1;
+                sp.edit().putInt(K_TRIP, tripNo).apply();
+                notifyTrip(tripNo, true);
+                tripResumes = 0;
+                tripResumesNow = 0;
+                launcherStartedSrc = 0;
+                String why = wakeWhy != null ? wakeWhy : "auto riaccesa";
+                wakeWhy = null;
+                if (!sp.getBoolean(K_RESUME_AUDIO, true)) {
+                    tripLog("viaggio " + tripNo + " · auto accesa (" + VehicleClient.powerText() + ") · " + why
+                            + " · saltata: \"Riprendi l'audio all'accensione\" spento");
+                    Diag.put("media.avvio", "auto accesa (" + VehicleClient.powerText() + ") · niente avviato: opzione spenta · " + clock());
+                    return;
+                }
+                tripLog("viaggio " + tripNo + " · auto accesa (" + VehicleClient.powerText() + ") · " + why + " · ripresa");
+                tripResumes++;
+                tripResumesNow = tripResumes;
+                resumeLastSource("viaggio " + tripNo + " · auto accesa (" + VehicleClient.powerText() + ") · " + why, 0);
+            } else {
+                // primo controllo dopo un riavvio del launcher a metà viaggio: niente ripresa
+                tripNo = sp.getInt(K_TRIP, 0);
+                notifyTrip(tripNo, false);
+                tripLog("viaggio " + tripNo + " in corso (launcher riavviato) · saltata: ripresa già fatta all'accensione");
+            }
+        } else if (on == 0 && tripState != 0) {
+            boolean wasOn = tripState == 1;
+            tripState = 0;
+            unknownLogged = false;
+            if (wakeWhy != null && !offLogged) {
+                // accensione dell'infotainment con l'auto spenta (risveglio notturno, ricarica): non si avvia niente
+                offLogged = true;
+                Diag.put("media.avvio", "auto spenta (" + VehicleClient.powerText() + ") · niente avviato · " + wakeWhy + " · " + clock());
+                BootLog.mark(ctx, "ripresa", "auto spenta: niente avviato");
+            }
+            if (wasOn) stopLauncherAudio();
+        }
+    }
+
+    /** 0.3.9 (per i profili di guida): chi vuole sapere dell'accensione. fresh = viaggio nuovo, false = già in corso. */
+    public interface TripHook {
+        void trip(int tripNo, boolean fresh);
+    }
+
+    private static volatile TripHook tripHook;
+
+    public static void setTripHook(TripHook h) {
+        tripHook = h;
+    }
+
+    private static void notifyTrip(int no, boolean fresh) {
+        TripHook h = tripHook;
+        if (h == null) return;
+        try {
+            h.trip(no, fresh);
+        } catch (Throwable e) {
+            Diag.error("profilo.viaggio", e.getClass().getSimpleName());
+        }
+    }
+
+    /** Fine del viaggio: se suona ancora la sorgente avviata dal launcher, la si ferma. */
+    private void stopLauncherAudio() {
+        int src = launcherStartedSrc;
+        launcherStartedSrc = 0;
+        if (src == 0) {
+            tripLog("viaggio " + tripNo + " finito (auto spenta) · niente da fermare");
+            return;
+        }
+        boolean playing;
+        if (src == SRC_RADIO) playing = radioMbs.isPlaying();
+        else if (src == SRC_CARPLAY || src == SRC_AAUTO) playing = remote.isPlaying();
+        else {
+            Browser b = browserFor(src);
+            playing = b != null && b.isPlaying();
+        }
+        if (!playing) {
+            tripLog("viaggio " + tripNo + " finito (auto spenta) · " + sourceName(ctx, src) + " già ferma");
+            return;
+        }
+        String res = "fermata";
+        try {
+            if (src == SRC_CARPLAY || src == SRC_AAUTO) remotePlay(false);
+            else {
+                if (src == SRC_RADIO) radioRun++;   // eventuali tentativi di avvio della radio ancora in corso si fermano
+                Browser b = browserFor(src);
+                MediaController.TransportControls tc = b == null ? null : b.controls();
+                if (tc != null) tc.pause();
+                else res = "non fermata (sessione non collegata)";
+            }
+        } catch (Exception e) {
+            res = "non fermata: " + e.getClass().getSimpleName();
+        }
+        tripLog("viaggio " + tripNo + " finito (auto spenta) · " + sourceName(ctx, src) + " avviata dal launcher " + res);
     }
 
     private void resumeLastSource(String why, int waited) {
         int saved = sp.getInt("mediaUltimaSorgente", 0);
+        if (tripState == 0) {   // 0.3.9: l'auto si è spenta durante l'attesa del telefono
+            Diag.put("media.avvio", why + " · salvata " + sourceName(ctx, saved) + " · auto spenta durante l'attesa: niente avviato · " + clock());
+            return;
+        }
         int active = prevActive;
         if (active != 0) {
             if (chosen == 0) chosen = active;
             Diag.put("media.avvio", why + " · salvata " + sourceName(ctx, saved) + " · già in riproduzione " + sourceName(ctx, active) + ": lasciata · " + clock());
             BootLog.mark(ctx, "ripresa", "già in riproduzione");
+            return;
+        }
+        // 0.3.9 (SWI68 1.2.0, SWI69 #7/#8): mai sopra CarPlay / Android Auto già collegato, anche se in pausa
+        if (last.deviceType != 0 && saved != SRC_CARPLAY && saved != SRC_AAUTO && saved != SRC_BT) {
+            Diag.put("media.avvio", why + " · salvata " + sourceName(ctx, saved) + " · ripresa saltata: c'è già "
+                    + (last.deviceType == DEV_AAUTO ? "Android Auto" : "CarPlay") + " · " + clock());
+            BootLog.mark(ctx, "ripresa", "saltata: telefono già attivo");
             return;
         }
         if (chosen != 0) {
@@ -1797,6 +2016,7 @@ public final class MediaClient {
                 + sourceName(ctx, target) + note + " · attesa " + (waited / 1000) + " s · " + clock());
         BootLog.mark(ctx, "ripresa", sourceName(ctx, target));
         if (target == SRC_RADIO) radioPowerOn = true;
+        launcherStartedSrc = target;
         boolean opened = radioOpenedFlag;
         selectSource(target);
         radioOpenedFlag = opened;   // la ripresa automatica non conta come "Radio aperta" (Controllo funzioni, punto 4)
@@ -1918,6 +2138,7 @@ public final class MediaClient {
                 bg.postDelayed(() -> {
                     if (chosen == 0 && prevActive == 0) {
                         if (target == SRC_RADIO) radioPowerOn = true;
+                        launcherStartedSrc = target;
                         selectSource(target);
                     }
                 }, target == SRC_BT && !bt.ready() ? 1500 : 0);

@@ -724,4 +724,16 @@
     <string name="news_v038_2" formatted="false">Motyw automatyczny według słońca: w dzień pozostaje jasny nawet przy włączonych światłach</string>
     <string name="news_v038_3" formatted="false">Android Auto w panelu mapy, z launchera lub przez MG4Link: Ustawienia → Multimedia i nawigacja</string>
     <string name="news_v038_4" formatted="false">Panel z góry z Wi-Fi, Bluetooth, hotspotem i danymi mobilnymi, jeśli samochód pozwala nimi sterować</string>
+    <string name="set_resume_audio" formatted="false">Wznów dźwięk po uruchomieniu</string>
+    <string name="set_resume_audio_sub" formatted="false">Tylko gdy samochód jest naprawdę włączony, raz na podróż. Jeśli system obudzi się sam przy wyłączonym samochodzie, nic się nie uruchomi.</string>
+    <string name="chk_resume" formatted="false">Wznawianie dźwięku</string>
+    <string name="pip_touch" formatted="false">Dotyk w panelu</string>
+    <string name="pip_touch_sub" formatted="false">Steruj aplikacją: dotyki trafiają do aplikacji w panelu, a przycisk w rogu otwiera ją na pełnym ekranie. Otwórz na pełnym ekranie: dotknięcie ją otwiera.</string>
+    <string name="pip_touch_control" formatted="false">Steruj aplikacją</string>
+    <string name="pip_touch_full" formatted="false">Otwiera na pełnym ekranie</string>
+    <string name="pip_full" formatted="false">Otwórz na pełnym ekranie</string>
+    <string name="news_v039_1" formatted="false">Przy wyłączonym aucie (np. podczas ładowania) radio już się nie włącza: dźwięk wraca tylko przy włączonym aucie, raz na podróż</string>
+    <string name="news_v039_2" formatted="false">Nowa opcja „Wznów dźwięk przy uruchomieniu” w Multimedia i nawigacja; nigdy ponad CarPlay lub Android Auto</string>
+    <string name="news_v039_3" formatted="false">Przycisk CarPlay/Android Auto wśród źródeł przełącza tylko dźwięk, bez otwierania ekranu</string>
+    <string name="news_v039_4" formatted="false">Aplikacje w panelu mapy: dotyk steruje aplikacją, która pozostaje aktywna; bieg wsteczny z 6 s na kamerę; poprawiony wiersz Log w sprawdzaniu funkcji</string>
 </resources>

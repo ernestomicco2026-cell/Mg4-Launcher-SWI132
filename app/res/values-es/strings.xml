@@ -724,4 +724,16 @@
     <string name="news_v038_2" formatted="false">Tema automático decidido por el sol: de día sigue claro aunque lleves los faros encendidos</string>
     <string name="news_v038_3" formatted="false">Android Auto en el panel de mapas, desde el launcher o con MG4Link: Ajustes → Multimedia y navegación</string>
     <string name="news_v038_4" formatted="false">Panel desplegable con Wi-Fi, Bluetooth, punto de acceso y datos móviles, si el coche deja controlarlos</string>
+    <string name="set_resume_audio" formatted="false">Reanudar el audio al arrancar</string>
+    <string name="set_resume_audio_sub" formatted="false">Solo con el coche realmente encendido, una vez por viaje. Si el sistema se despierta solo con el coche apagado, no arranca nada.</string>
+    <string name="chk_resume" formatted="false">Reanudación del audio</string>
+    <string name="pip_touch" formatted="false">Toque en el panel</string>
+    <string name="pip_touch_sub" formatted="false">Controlar la app: los toques van a la app del panel y el botón de la esquina la abre a pantalla completa. Abrir a pantalla completa: un toque la abre.</string>
+    <string name="pip_touch_control" formatted="false">Controlar la app</string>
+    <string name="pip_touch_full" formatted="false">Abre a pantalla completa</string>
+    <string name="pip_full" formatted="false">Abrir a pantalla completa</string>
+    <string name="news_v039_1" formatted="false">Con el coche apagado (por ejemplo cargando) la radio ya no arranca: el audio se reanuda solo con el coche encendido, una vez por viaje</string>
+    <string name="news_v039_2" formatted="false">Nueva opción \"Reanudar el audio al arrancar\" en Multimedia y navegación; nunca sobre CarPlay o Android Auto</string>
+    <string name="news_v039_3" formatted="false">El botón CarPlay/Android Auto entre las fuentes cambia solo el audio, sin abrir la pantalla</string>
+    <string name="news_v039_4" formatted="false">Apps en el recuadro de mapas: los toques controlan la app y sigue activa; marcha atrás con 6 s para la cámara; línea Log de la comprobación de funciones corregida</string>
 </resources>

@@ -117,6 +117,34 @@ public final class LogUploader {
         if (on) requestNow();
     }
 
+    /**
+     * 0.3.9 (SWI68 1.2.0, controllo "log" sbagliato visto sulla SWI132 0.3.8): esito dell'ULTIMO invio vero, cioè con una
+     * risposta del ponte. 1 riuscito (200/201/422), 0 il ponte ha risposto con un errore, -1 nessuna risposta finora.
+     * Senza rete o con un timeout non c'è risposta: l'esito resta quello di prima. Salvato (resta tra le accensioni).
+     * Prima il controllo leggeva lo stato a parole e "ultimo errore nessuno" bastava a segnare ✗.
+     */
+    private static volatile int lastSendOk = -2;
+    private static volatile String lastSendText = "";
+
+    private void lastSend(boolean ok, String what) {
+        lastSendOk = ok ? 1 : 0;
+        lastSendText = what + " alle " + now("dd/MM HH:mm");
+        sp.edit().putInt("logUltimaRisposta", lastSendOk).putString("logUltimaRispostaTesto", lastSendText).apply();
+    }
+
+    public static int lastSendOk(Context c) {
+        if (lastSendOk == -2) {
+            android.content.SharedPreferences p = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
+            lastSendText = p.getString("logUltimaRispostaTesto", "");
+            lastSendOk = p.getInt("logUltimaRisposta", -1);
+        }
+        return lastSendOk;
+    }
+
+    public static String lastSendText() {
+        return lastSendText;
+    }
+
     /** Stato da mostrare nelle impostazioni e nel Controllo funzioni (testo di log.stato). */
     public static String status() {
         LogUploader u = instance;
@@ -714,9 +742,14 @@ public final class LogUploader {
             int code = c.getResponseCode();
             if (code == 422) {
                 Diag.putQuiet("log.giàPresente", path);
+                lastSend(true, "422 già presente");
                 return 422;
             }
-            if (code != 200 && code != 201) throw new RelayError(code, code == 400 ? reason(c) : "");
+            if (code != 200 && code != 201) {
+                lastSend(false, "ponte " + code);
+                throw new RelayError(code, code == 400 ? reason(c) : "");
+            }
+            lastSend(true, String.valueOf(code));
             return code;
         } finally {
             c.disconnect();

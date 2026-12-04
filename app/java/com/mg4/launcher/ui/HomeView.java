@@ -1337,6 +1337,15 @@ public final class HomeView extends LinearLayout {
 
         // non è una mappa in miniatura ma una scorciatoia: lo dice un'etichetta in basso a destra
         f.addView(shortcutHint(c, L.s(R.string.map_shortcut_hint)), hintLp());
+        // 0.3.9 (SWI68 1.2.0, issue SWI69 #2): con un'app nel riquadro nessun elemento del launcher sopra la sua finestra
+        // (indicazioni, arrivo, etichetta "scorciatoia"): il riquadro va sopra a tutto
+        for (int i = f.getChildCount() - 1; i >= 0; i--) {
+            View ch = f.getChildAt(i);
+            if (ch instanceof NavWindow || ch instanceof AaTile) {
+                ch.bringToFront();
+                break;
+            }
+        }
         return f;
     }
 
@@ -1785,9 +1794,8 @@ public final class HomeView extends LinearLayout {
                     pendingSourceUntil = SystemClock.uptimeMillis() + 3000;
                     styleSources(src);
                     if (isProjection(src)) {
-                        // porta davanti CarPlay / Android Auto e fa ripartire il suo audio
-                        media.openProjection();
-                        media.playProjection();
+                        // 0.3.9 (SWI68 1.2.0, issue #28): solo l'audio di CarPlay / Android Auto, senza schermo intero
+                        media.projectionAudio(src);
                     } else {
                         media.selectSource(src);
                     }
@@ -3265,6 +3273,13 @@ public final class HomeView extends LinearLayout {
         }
         if (pedal) vehicle.cyclePedal();
         else vehicle.cycleAccTja();
+    }
+
+    /** 0.3.9 (SWI68 1.2.0): un tocco sulla home rimanda la ripresa dell'app nel riquadro (non si ruba il fuoco mentre la si usa). */
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) NavWindow.launcherTouched();
+        return super.dispatchTouchEvent(ev);
     }
 
     @Override

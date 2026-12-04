@@ -724,4 +724,16 @@
     <string name="news_v038_2" formatted="false">Automatisches Design nach der Sonne: Tagsüber bleibt es hell, auch mit eingeschaltetem Licht</string>
     <string name="news_v038_3" formatted="false">Android Auto im Kartenfeld, vom Launcher oder mit MG4Link: Einstellungen → Medien und Navigation</string>
     <string name="news_v038_4" formatted="false">Pull-down-Leiste mit WLAN, Bluetooth, Hotspot und mobilen Daten, wenn das Auto sie steuern lässt</string>
+    <string name="set_resume_audio" formatted="false">Audio beim Start fortsetzen</string>
+    <string name="set_resume_audio_sub" formatted="false">Nur wenn das Auto wirklich an ist, einmal pro Fahrt. Wacht das Infotainment bei ausgeschaltetem Auto von selbst auf, startet nichts.</string>
+    <string name="chk_resume" formatted="false">Audio-Fortsetzung</string>
+    <string name="pip_touch" formatted="false">Tippen im Feld</string>
+    <string name="pip_touch_sub" formatted="false">App steuern: Tippen geht an die App im Feld, die Taste in der Ecke öffnet sie im Vollbild. Im Vollbild öffnen: ein Tippen öffnet sie.</string>
+    <string name="pip_touch_control" formatted="false">App steuern</string>
+    <string name="pip_touch_full" formatted="false">Öffnet im Vollbild</string>
+    <string name="pip_full" formatted="false">Im Vollbild öffnen</string>
+    <string name="news_v039_1" formatted="false">Bei ausgeschaltetem Auto (zum Beispiel beim Laden) startet das Radio nicht mehr: der Ton läuft nur bei eingeschaltetem Auto weiter, einmal pro Fahrt</string>
+    <string name="news_v039_2" formatted="false">Neue Option „Audio beim Start fortsetzen“ unter Medien und Navigation; nie über CarPlay oder Android Auto</string>
+    <string name="news_v039_3" formatted="false">Die CarPlay/Android-Auto-Taste bei den Quellen wechselt nur den Ton, ohne den Bildschirm zu öffnen</string>
+    <string name="news_v039_4" formatted="false">Apps im Kartenfeld: Tippen steuert die App und sie bleibt aktiv; Rückwärtsgang mit 6 s für die Kamera; Log-Zeile der Funktionsprüfung korrigiert</string>
 </resources>

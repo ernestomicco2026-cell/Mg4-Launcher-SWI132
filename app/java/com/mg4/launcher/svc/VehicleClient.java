@@ -1322,6 +1322,30 @@ public final class VehicleClient {
         return v == null ? Integer.MIN_VALUE : v;
     }
 
+    /** 0.3.9 (SWI68 1.2.0, issue #55): ultimo stato letto da carOnNow(), per i log (accensione / ready). */
+    private static volatile int powerIgn = Integer.MIN_VALUE, powerRdy = Integer.MIN_VALUE;
+
+    /**
+     * 0.3.9 (SWI68 1.2.0, issue #55): auto davvero accesa? Letto adesso dal servizio dell'auto (da un thread di lavoro).
+     * SWI132: READY da SENSOR_EPTRDY (servizio stato auto, 1 = READY) e IGNITION_STATE di Android (0 non definito,
+     * 1 bloccata, 2 spenta, 3 accessori, 4 on, 5 avviamento). 1 = accesa (READY oppure accensione 4/5), 0 = spenta
+     * (accensione 1, 2 o 3 e non READY), -1 = non si sa (servizio non pronto o valore non definito).
+     */
+    public int carOnNow() {
+        int ign = ignitionNow(), rdy = readyNow();
+        powerIgn = ign;
+        powerRdy = rdy;
+        if (rdy == 1 || ign == 4 || ign == 5) return 1;
+        if (ign >= 1 && ign <= 3 && rdy != 1) return 0;
+        return -1;
+    }
+
+    /** 0.3.9: "accensione 4 · ready 1" dell'ultima lettura di carOnNow() (per i log). */
+    public static String powerText() {
+        int i = powerIgn, r = powerRdy;
+        return "accensione " + (i == Integer.MIN_VALUE ? "non letta" : String.valueOf(i)) + " · ready " + (r == Integer.MIN_VALUE ? "non letto" : String.valueOf(r));
+    }
+
     /** Controllo funzioni (sola lettura): il servizio comfort risponde con l'interfaccia giusta? null = non si sa. */
     public Boolean powerOffAvailable() {
         try {

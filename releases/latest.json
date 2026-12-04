@@ -1,6 +1,6 @@
 {
-  "version": "0.3.8",
-  "apk": "releases/MG4Launcher-SWI132-0.3.8.apk",
-  "size": 1407111,
-  "notes": "Riscaldamento intelligente della batteria: prima risultava attivo quando era spento; ora lo stato è giusto e il launcher non lo accende mai da solo. Tema automatico deciso dal sole; Android Auto nel riquadro mappe (dal launcher o con MG4Link); tendina con Wi-Fi, Bluetooth, hotspot, dati mobili e voce del navigatore; con un'altra app 360 la telecamera originale non si tocca; Controllo funzioni senza falsi errori; barra del tempo con Spotify; log più pazienti; radio che aspetta il sintonizzatore."
+  "version": "0.3.9",
+  "apk": "releases/MG4Launcher-SWI132-0.3.9.apk",
+  "size": 1423495,
+  "notes": "Con l'auto spenta (per esempio in carica) la radio non parte più: la sorgente salvata riparte solo con l'auto accesa, una volta per viaggio, mai sopra CarPlay o Android Auto; nuova opzione \"Riprendi l'audio all'accensione\". Il chip CarPlay/Android Auto passa solo l'audio. App nel riquadro mappe: i tocchi comandano l'app e resta viva. Retromarcia: 6 s per la telecamera, DriveHub Kamera conta come app 360. Controllo funzioni: la riga Log guarda l'ultimo invio vero."
 }

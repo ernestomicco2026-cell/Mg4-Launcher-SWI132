@@ -724,4 +724,16 @@
     <string name="news_v038_2" formatted="false">Tema automatico deciso dal sole: di giorno resta chiaro anche con i fari accesi</string>
     <string name="news_v038_3" formatted="false">Android Auto nel riquadro mappe, dal launcher o con MG4Link: Impostazioni → Media e navigazione</string>
     <string name="news_v038_4" formatted="false">Tendina dall\'alto con Wi-Fi, Bluetooth, hotspot e dati mobili, se l\'auto li lascia comandare</string>
+    <string name="set_resume_audio" formatted="false">Riprendi l\'audio all\'accensione</string>
+    <string name="set_resume_audio_sub" formatted="false">Solo con l\'auto accesa davvero, una volta per viaggio. Se l\'infotainment si sveglia da solo con l\'auto spenta non parte niente.</string>
+    <string name="chk_resume" formatted="false">Ripresa dell\'audio</string>
+    <string name="pip_touch" formatted="false">Tocco nel riquadro</string>
+    <string name="pip_touch_sub" formatted="false">Comanda l\'app: i tocchi vanno all\'app nel riquadro e il pulsante nell\'angolo la apre a tutto schermo. Apre a tutto schermo: un tocco la apre.</string>
+    <string name="pip_touch_control" formatted="false">Comanda l\'app</string>
+    <string name="pip_touch_full" formatted="false">Apre a tutto schermo</string>
+    <string name="pip_full" formatted="false">Apri a tutto schermo</string>
+    <string name="news_v039_1" formatted="false">Con l\'auto spenta (per esempio in carica) la radio non parte più: l\'audio riparte solo con l\'auto accesa, una volta per viaggio</string>
+    <string name="news_v039_2" formatted="false">Nuova opzione \"Riprendi l\'audio all\'accensione\" in Media e navigazione; mai sopra CarPlay o Android Auto</string>
+    <string name="news_v039_3" formatted="false">Il pulsante CarPlay/Android Auto tra le sorgenti passa solo l\'audio, senza aprire la schermata</string>
+    <string name="news_v039_4" formatted="false">App nel riquadro mappe: i tocchi comandano l\'app e resta attiva; retromarcia con 6 s per la telecamera; riga Log del Controllo funzioni corretta</string>
 </resources>

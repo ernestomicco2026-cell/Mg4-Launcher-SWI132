@@ -795,4 +795,18 @@ PL = {
     "news_v038_2": "Motyw automatyczny według słońca: w dzień pozostaje jasny nawet przy włączonych światłach",
     "news_v038_3": "Android Auto w panelu mapy, z launchera lub przez MG4Link: Ustawienia → Multimedia i nawigacja",
     "news_v038_4": "Panel z góry z Wi-Fi, Bluetooth, hotspotem i danymi mobilnymi, jeśli samochód pozwala nimi sterować",
+    # --- 0.3.9 (dalla SWI68 1.2.0): ripresa dell'audio, app nel riquadro ---
+    "set_resume_audio": "Wznów dźwięk po uruchomieniu",
+    "set_resume_audio_sub": "Tylko gdy samochód jest naprawdę włączony, raz na podróż. Jeśli system obudzi się sam przy wyłączonym samochodzie, nic się nie uruchomi.",
+    "chk_resume": "Wznawianie dźwięku",
+    "pip_touch": "Dotyk w panelu",
+    "pip_touch_sub": "Steruj aplikacją: dotyki trafiają do aplikacji w panelu, a przycisk w rogu otwiera ją na pełnym ekranie. Otwórz na pełnym ekranie: dotknięcie ją otwiera.",
+    "pip_touch_control": "Steruj aplikacją",
+    "pip_touch_full": "Otwiera na pełnym ekranie",
+    "pip_full": "Otwórz na pełnym ekranie",
+    # --- 0.3.9: novità ---
+    "news_v039_1": "Przy wyłączonym aucie (np. podczas ładowania) radio już się nie włącza: dźwięk wraca tylko przy włączonym aucie, raz na podróż",
+    "news_v039_2": "Nowa opcja „Wznów dźwięk przy uruchomieniu” w Multimedia i nawigacja; nigdy ponad CarPlay lub Android Auto",
+    "news_v039_3": "Przycisk CarPlay/Android Auto wśród źródeł przełącza tylko dźwięk, bez otwierania ekranu",
+    "news_v039_4": "Aplikacje w panelu mapy: dotyk steruje aplikacją, która pozostaje aktywna; bieg wsteczny z 6 s na kamerę; poprawiony wiersz Log w sprawdzaniu funkcji",
 }

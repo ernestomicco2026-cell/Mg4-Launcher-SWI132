@@ -532,7 +532,17 @@ public final class SettingsView extends FrameLayout {
                         prefs.setMapPanelWindow(i == 1);
                         com.mg4.launcher.svc.Diag.put("pip.stato", "opzione " + (i == 1 ? "accesa" : "spenta"));
                         host.settingsChanged(true);
+                        reshow();
                     }), false));
+            // 0.3.9 (SWI68 1.2.0, issue SWI69 #2): tocco nel riquadro: comanda l'app (di serie) / apre a tutto schermo
+            if (prefs.mapPanelWindow()) {
+                card.addView(row(c, L.s(R.string.pip_touch), L.s(R.string.pip_touch_sub),
+                        choices(c, new String[]{L.s(R.string.pip_touch_control), L.s(R.string.pip_touch_full)}, prefs.pipTouchControl() ? 0 : 1, i -> {
+                            prefs.setPipTouchControl(i == 0);
+                            com.mg4.launcher.svc.Diag.put("riquadro.app", "tocco nel riquadro: " + (i == 0 ? "comanda l'app" : "apre a tutto schermo"));
+                            host.settingsChanged(true);
+                        }), false));
+            }
         }
         // 1.0.2 (issue #23): pulsante in alto a destra del riquadro: CarPlay/Android Auto (come prima), un'app, nessuno
         String top = prefs.topButton();
@@ -1165,6 +1175,11 @@ public final class SettingsView extends FrameLayout {
             srcSel.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
         card.addView(row(c, L.s(R.string.set_sources), L.s(R.string.set_sources_sub), srcSel, false));
+        // 0.3.9 (SWI68 1.2.0, issue #55): ripresa dell'audio all'accensione (solo con l'auto davvero accesa, una volta per viaggio)
+        card.addView(row(c, L.s(R.string.set_resume_audio), L.s(R.string.set_resume_audio_sub), toggle(c, prefs.resumeAudio(), on -> {
+            prefs.setResumeAudio(on);
+            com.mg4.launcher.svc.Diag.put("media.ripresa", "opzione \"Riprendi l'audio all'accensione\" " + (on ? "accesa" : "spenta"));
+        }), false));
         // 1.1.0 (punto 6): Android Auto nel riquadro mappe: Spento / Launcher / MG4Link (solo se MG4Link ha il servizio).
         // Una scelta sola: le due fonti non sono mai attive insieme.
         boolean tile = AaTile.available(c);

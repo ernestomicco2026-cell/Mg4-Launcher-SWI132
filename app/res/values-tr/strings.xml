@@ -724,4 +724,16 @@
     <string name="news_v038_2" formatted="false">Otomatik temaya güneş karar verir: gündüz farlar açık olsa da açık kalır</string>
     <string name="news_v038_3" formatted="false">Harita panelinde Android Auto, launcher\'dan veya MG4Link ile: Ayarlar → Medya ve navigasyon</string>
     <string name="news_v038_4" formatted="false">Üstten açılan panelde Wi-Fi, Bluetooth, erişim noktası ve mobil veri; araç izin verirse</string>
+    <string name="set_resume_audio" formatted="false">Açılışta sesi sürdür</string>
+    <string name="set_resume_audio_sub" formatted="false">Yalnızca araç gerçekten açıkken, her yolculukta bir kez. Araç kapalıyken sistem kendiliğinden uyanırsa hiçbir şey başlamaz.</string>
+    <string name="chk_resume" formatted="false">Ses sürdürme</string>
+    <string name="pip_touch" formatted="false">Paneldeki dokunuş</string>
+    <string name="pip_touch_sub" formatted="false">Uygulamayı kontrol et: dokunuşlar paneldeki uygulamaya gider, köşedeki düğme tam ekran açar. Tam ekran aç: bir dokunuş açar.</string>
+    <string name="pip_touch_control" formatted="false">Uygulamayı kontrol et</string>
+    <string name="pip_touch_full" formatted="false">Tam ekran açar</string>
+    <string name="pip_full" formatted="false">Tam ekran aç</string>
+    <string name="news_v039_1" formatted="false">Araç kapalıyken (örneğin şarjda) radyo artık başlamıyor: ses yalnızca araç açıkken, yolculuk başına bir kez devam eder</string>
+    <string name="news_v039_2" formatted="false">Medya ve navigasyon bölümünde yeni seçenek \"Açılışta sesi sürdür\"; asla CarPlay veya Android Auto\'nun üzerine değil</string>
+    <string name="news_v039_3" formatted="false">Kaynaklar arasındaki CarPlay/Android Auto düğmesi ekranı açmadan yalnızca sesi değiştirir</string>
+    <string name="news_v039_4" formatted="false">Harita alanındaki uygulamalar: dokunuşlar uygulamayı yönetir ve etkin kalır; geri viteste kamera için 6 sn; işlev kontrolündeki Log satırı düzeltildi</string>
 </resources>

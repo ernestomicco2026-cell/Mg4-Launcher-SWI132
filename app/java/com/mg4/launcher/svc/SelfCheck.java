@@ -127,6 +127,7 @@ public final class SelfCheck {
         l.add(new Item("ready", R.string.chk_ready));
         l.add(new Item("spegnimento", R.string.chk_power));
         l.add(new Item("riscaldamentoBatteria", R.string.chk_batt_heat));
+        l.add(new Item("ripresaAudio", R.string.chk_resume));
         return l;
     }
 
@@ -345,6 +346,15 @@ public final class SelfCheck {
                         + VehicleClient.lightsDescription(), "");
                 break;
             }
+            case "ripresaAudio": {
+                // 0.3.9 (SWI68 1.2.0, issue #55): ripresa solo ad auto accesa e al massimo una volta per viaggio
+                int n = MediaClient.tripResumes();
+                String last = MediaClient.tripLast();
+                if (n > 1) set(it, FAIL, "ripresa scattata " + n + " volte nello stesso viaggio · " + last, "");
+                else if (last.isEmpty()) set(it, ABSENT, "nessun viaggio seguito da quando il launcher è partito", "");
+                else set(it, OK, "riprese in questo viaggio: " + n + " · " + last + " · " + VehicleClient.powerText(), "");
+                break;
+            }
             case "riscaldamentoBatteria": {
                 // 0.3.5 (punto 11): qui SOLA LETTURA (ICarEvService.getDrivingBatteryHeatStatus, codice 14). Dalla 0.3.7 il
                 // comando (setDrivingBatteryHeatStatus, codice 13) parte solo dall'interruttore in Impostazioni → Ricarica
@@ -525,11 +535,18 @@ public final class SelfCheck {
                 boolean on = logs == null || logs.enabled();
                 String st = LogUploader.status();
                 // 1.1.0: senza internet (DNS "Unable to resolve host", nessuna rete) non è un errore del launcher
-                boolean noNet = st != null && (st.startsWith("offline") || st.contains("resolve host") || st.contains("UnknownHost"));
-                boolean bad = st != null && !noNet && (st.contains("non riuscito") || st.contains("errore") || st.contains("chiave") || st.contains("troppo"));
+                boolean noNet = st != null && (st.startsWith("offline") || st.contains("resolve host") || st.contains("UnknownHost")
+                        || st.contains("rete:") || st.contains("timeout"));
+                // 0.3.9 (SWI68 1.2.0): conta l'esito dell'ultimo invio VERO (risposta del ponte). Prima lo stato a parole
+                // conteneva sempre "ultimo errore …" e il controllo segnava ✗ anche dopo un invio riuscito.
+                int last = LogUploader.lastSendOk(c);
+                String detail = "ultimo invio: " + (last < 0 ? "nessuno ancora" : (last == 1 ? "riuscito (" : "NON riuscito (") + LogUploader.lastSendText() + ")")
+                        + " · stato: " + (st == null || st.isEmpty() ? "—" : st);
                 if (!on) set(it, ABSENT, "invio spento dall'utente", "");
-                else if (noNet) set(it, ABSENT, "senza internet: i log restano in coda · stato: " + st, "");
-                else set(it, bad ? FAIL : OK, "stato: " + (st == null || st.isEmpty() ? "—" : st), "");
+                else if (last == 1) set(it, OK, detail, "");
+                else if (noNet) set(it, ABSENT, "senza internet o connessione lenta: i log restano in coda · " + detail, "");
+                else if (last == 0) set(it, FAIL, detail, "");
+                else set(it, OK, detail, "");
                 break;
             }
             default:

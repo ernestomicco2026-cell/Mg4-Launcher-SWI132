@@ -724,4 +724,16 @@
     <string name="news_v038_2" formatted="false">Tema automático decidido pelo sol: de dia fica claro mesmo com os faróis acesos</string>
     <string name="news_v038_3" formatted="false">Android Auto no painel de mapas, a partir do launcher ou com o MG4Link: Definições → Multimédia e navegação</string>
     <string name="news_v038_4" formatted="false">Painel deslizante com Wi-Fi, Bluetooth, ponto de acesso e dados móveis, se o carro os deixar controlar</string>
+    <string name="set_resume_audio" formatted="false">Retomar o áudio ao ligar</string>
+    <string name="set_resume_audio_sub" formatted="false">Só com o carro realmente ligado, uma vez por viagem. Se o sistema acordar sozinho com o carro desligado, nada arranca.</string>
+    <string name="chk_resume" formatted="false">Retoma do áudio</string>
+    <string name="pip_touch" formatted="false">Toque no painel</string>
+    <string name="pip_touch_sub" formatted="false">Controlar a app: os toques vão para a app no painel e o botão no canto abre-a em ecrã inteiro. Abrir em ecrã inteiro: um toque abre-a.</string>
+    <string name="pip_touch_control" formatted="false">Controlar a app</string>
+    <string name="pip_touch_full" formatted="false">Abre em ecrã inteiro</string>
+    <string name="pip_full" formatted="false">Abrir em ecrã inteiro</string>
+    <string name="news_v039_1" formatted="false">Com o carro desligado (por exemplo a carregar) o rádio já não arranca: o áudio só retoma com o carro ligado, uma vez por viagem</string>
+    <string name="news_v039_2" formatted="false">Nova opção \"Retomar o áudio ao ligar\" em Multimédia e navegação; nunca por cima do CarPlay ou Android Auto</string>
+    <string name="news_v039_3" formatted="false">O botão CarPlay/Android Auto entre as fontes muda só o áudio, sem abrir o ecrã</string>
+    <string name="news_v039_4" formatted="false">Apps no painel de mapas: os toques comandam a app e ela fica ativa; marcha-atrás com 6 s para a câmara; linha Log da verificação de funções corrigida</string>
 </resources>

@@ -84,6 +84,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (home != null) home.onConn(st);
         });
         media = new MediaClient(this);
+        media.setVehicle(vehicle);   // 0.3.9: la ripresa dell'audio parte solo con l'auto accesa
         com.mg4.launcher.svc.ReverseReturn.init(this, media);
         nav = new NavClient(this);
         updater = new Updater(this);
@@ -479,6 +480,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.3.9":
+                return new int[]{R.string.news_v039_1, R.string.news_v039_2, R.string.news_v039_3, R.string.news_v039_4};
             case "0.3.8":
                 return new int[]{R.string.news_v038_1, R.string.news_v038_2, R.string.news_v038_3, R.string.news_v038_4};
             case "0.3.7":

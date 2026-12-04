@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI132-0.3.8.apk"><img alt="Scarica / Download 0.3.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.3.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI132-0.3.9.apk"><img alt="Scarica / Download 0.3.9" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.3.9-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -194,7 +194,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI132-0.3.8.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI132-0.3.9.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -211,7 +211,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.3.8.apk
+   adb install -r -f MG4Launcher-SWI132-0.3.9.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -300,6 +300,17 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.3.9
+- **Radio con l'auto spenta**: se l'infotainment si sveglia da solo con l'auto spenta (per esempio in carica) non parte
+  più niente. La sorgente salvata riparte solo con l'auto accesa davvero, **una volta per viaggio**, mai sopra CarPlay o
+  Android Auto; il tasto Home non tocca la sorgente; se l'auto si spegne, quello che aveva avviato il launcher si ferma.
+  Nuova opzione "Riprendi l'audio all'accensione" (Media e navigazione).
+- Il chip **CarPlay/Android Auto** tra le sorgenti passa solo l'audio, senza aprire la schermata.
+- **App nel riquadro mappe** (ABRP, Waze…): i tocchi comandano l'app, un pulsante la apre a tutto schermo (opzione
+  "Tocco nel riquadro"), l'app resta viva e se salta a tutto schermo il riquadro si chiude.
+- Retromarcia: la telecamera ha 6 s per aprirsi; DriveHub Kamera conta come app 360.
+- Controllo funzioni: la riga "Log" guarda l'ultimo invio vero.
 
 #### 0.3.8
 - **Riscaldamento intelligente della batteria**: prima il launcher lo mostrava al contrario (risultava attivo quando era
@@ -665,7 +676,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI132-0.3.8.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI132-0.3.9.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -681,7 +692,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.3.8.apk
+   adb install -r -f MG4Launcher-SWI132-0.3.9.apk
    ```
 2. Make it the default home:
    ```bash
@@ -768,6 +779,17 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.3.9
+- **Radio with the car off**: if the infotainment wakes up by itself with the car off (for example while charging),
+  nothing starts any more. The saved source resumes only when the car is really on, **once per trip**, never over
+  CarPlay or Android Auto; the Home key does not touch the source; when the car turns off, what the launcher started
+  stops. New option "Resume audio at start-up" (Media and navigation).
+- The **CarPlay/Android Auto** chip among the sources switches only the audio, without opening the screen.
+- **Apps in the map panel** (ABRP, Waze…): taps control the app, a button opens it full screen ("Tap in the panel"
+  option), the app stays alive and if it jumps to full screen the panel closes.
+- Reverse: the camera gets 6 s to open; DriveHub Kamera counts as a 360 app.
+- Function check: the "Log" line looks at the last real upload.
 
 #### 0.3.8
 - **Intelligent battery heating**: before, the launcher showed it the wrong way round (it looked on when it was off).
