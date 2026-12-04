@@ -76,6 +76,24 @@ public final class ReverseReturn {
                 || pkg.equals("com.android.provision");
     }
 
+    /**
+     * 0.3.9 (punto 16): app che dopo la retromarcia non si riportano mai davanti: altri launcher (chiunque risponda a
+     * HOME), dashcam, finestre di sistema come "Grant Permissions" (programma di installazione / permessi).
+     */
+    static String notReopenable(String pkg) {
+        if (pkg == null) return "nessuna app";
+        String p = pkg.toLowerCase(java.util.Locale.ROOT);
+        if (p.contains("packageinstaller") || p.contains("permissioncontroller") || p.startsWith("com.android.")
+                || p.startsWith("com.google.android.packageinstaller")) return "app di sistema";
+        if (p.contains("dashcam") || p.contains("dvr") || p.contains("drivingrecorder")) return "dashcam";
+        try {
+            Intent h = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(pkg);
+            if (!app.getPackageManager().queryIntentActivities(h, 0).isEmpty()) return "un altro launcher";
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
     static String kind(String pkg) {
         if (pkg == null) return "nessuna";
         if (pkg.startsWith("com.allgo.carplay")) return "CarPlay";
@@ -201,27 +219,32 @@ public final class ReverseReturn {
         else if (isProjection(remembered)) {
             MediaClient m = media;
             if (m == null || m.last().deviceType == 0) why = "telefono o box non più collegato";
-        } else if (app.getPackageManager().getLaunchIntentForPackage(remembered) == null) why = "app non più presente";
+        } else if (notReopenable(remembered) != null) why = notReopenable(remembered) + " (" + remembered + "): non si riapre";
+        else if (EdgeGestures.runningTask(app, remembered) < 0) why = "finestra non più aperta: non si avvia da zero";
         if (why != null) {
             Diag.put("retro.ritorno", base + " · non riaperta: " + why);
             return false;
         }
         boolean ok;
+        String how;
         if (isProjection(remembered)) {
             ok = media.openProjection();
+            how = "schermata CarPlay/Android Auto";
         } else {
+            // 0.3.9 (punto 16): si riporta davanti la finestra che c'era (moveTaskToFront), mai un avvio da zero
             ok = false;
+            how = "finestra riportata davanti";
             try {
-                Intent i = app.getPackageManager().getLaunchIntentForPackage(remembered);
-                if (i != null) {
-                    app.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+                int task = EdgeGestures.runningTask(app, remembered);
+                if (task >= 0) {
+                    ((android.app.ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE)).moveTaskToFront(task, 0);
                     ok = true;
                 }
             } catch (Throwable e) {
                 Diag.error("retro.ritorno", e.toString());
             }
         }
-        Diag.put("retro.ritorno", base + (ok ? " · riaperta " + kind(remembered) : " · riapertura NON riuscita"));
+        Diag.put("retro.ritorno", base + (ok ? " · riaperta " + kind(remembered) + " (" + how + ")" : " · riapertura NON riuscita (" + how + ")"));
         return ok;
     }
 }

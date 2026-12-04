@@ -101,6 +101,19 @@ public final class VehicleClient {
     // assistente di guida (ACC/TJA) e pedale del freno (0.3.8 / 0.2.5): stesse proprietà dell'auto della SWI68
     private static final int VS_SET_ACC_TJA = 152, VS_GET_ACC_TJA = 153, VS_SET_PEDAL = 156, VS_GET_PEDAL = 157;
     private static final int K_ACC_TJA = 80153, K_PEDAL = 80157;
+    /**
+     * 0.3.9 (SWI68 1.2.0 punto 10, sulla SWI132): modalità di guida, recupero e voci Custom dal servizio impostazioni
+     * veicolo (CarAdapterService R43, CarAdapterSettingManager → proprietà 0x2140a17c, 0x2140a191, 0x2140a18c-e):
+     * setDrivingMode 62 / getDrivingMode 63 (0-7 passati diretti: si mostrano 2 Eco, 3 Normal, 4 Sport, 6 Snow,
+     * 7 Custom come la SWI68); setRegenerativeLevel 159 / getRegenerativeLevel 160 (0-7 grezzi, nomi della SWI68:
+     * 0 Basso, 1 Medio, 2 Alto, 3 Adattivo, decisione di Ernesto del 04/12; il valore grezzo va nel log);
+     * getRegenerativeLevelEnable 161 solo nel log (significato non noto); Custom: potenza setDrivingPowerTrainMode 82 /
+     * get 83 con 2/3/4 (scala delle modalità, come dice MG4 Control per A9), sterzo setSteeringMode 154 / get 155,
+     * pedale del freno 156/157 (gli stessi del "Pedale freno" di prima).
+     */
+    private static final int VS_SET_DRIVE_MODE = 62, VS_GET_DRIVE_MODE = 63, VS_SET_REGEN = 159, VS_GET_REGEN = 160,
+            VS_GET_REGEN_ENABLE = 161, VS_SET_POWERTRAIN = 82, VS_GET_POWERTRAIN = 83, VS_SET_STEERING = 154, VS_GET_STEERING = 155;
+    private static final int K_DRIVE_MODE = 80063, K_REGEN = 80160, K_POWERTRAIN = 80083, K_STEERING = 80155;
     private static final String IPK = "com.saicmotor.carapi.ipk.ICarIpkService";
     private static final int IPK_TYRE_UNIT = 29;      // 0 bar, 1 kPa, 2 psi (scelta dell'utente sul quadro)
     // 0.3.1: giorno/notte e luminosità del quadro (solo per la diagnostica tema.candidati: significato non verificato)
@@ -186,6 +199,14 @@ public final class VehicleClient {
         public int accTja = -1;
         /** Sensibilità del pedale del freno: 1 Comfort, 0 Medium, 2 Sport; -1 non disponibile. */
         public int pedal = -1;
+        /** 0.3.9: modalità di guida 2 Eco, 3 Normal, 4 Sport, 6 Snow, 7 Custom; -1 non disponibile. */
+        public int driveMode = -1;
+        /** 0.3.9: recupero 0 Basso, 1 Medio, 2 Alto, 3 Adattivo; -1 non disponibile. */
+        public int regen = -1;
+        /** 0.3.9: recupero bloccato dall'auto (sulla SWI132 non si sa leggere: sempre false, decide la rilettura). */
+        public boolean regenLocked;
+        /** 0.3.9: voci Custom potenza (2/3/4 sulla SWI132) e sterzo (1/2/3); -1 non disponibile. */
+        public int powertrain = -1, steering = -1;
         public int opd = -1;              // One Pedal Drive: 1 acceso, 0 spento, -1 non disponibile
         public int opdInhibit;            // motivo del blocco OPD (1 in carica, 2 sistema, 3 condizioni), 0 nessuno
         public int fanLevel = -1;         // 0 spenta, 1..max, 15 auto
@@ -994,6 +1015,21 @@ public final class VehicleClient {
             int bp = Rpc.callInt(v, VS, VS_GET_PEDAL);
             s.pedal = held(K_PEDAL, bp >= 0 && bp <= 2 ? bp : -1, now);
             Diag.put("assistenza.guida", "ACC/TJA " + at + ", pedale " + bp);
+            // 0.3.9: modalità, recupero e voci Custom (valori fuori scala = non disponibile)
+            int dm = Rpc.callInt(v, VS, VS_GET_DRIVE_MODE);
+            s.driveMode = held(K_DRIVE_MODE, driveValid(DRV_MODE, dm) ? dm : -1, now);
+            int rg = Rpc.callInt(v, VS, VS_GET_REGEN);
+            s.regen = held(K_REGEN, driveValid(DRV_REGEN, rg) ? rg : -1, now);
+            int re = Rpc.callInt(v, VS, VS_GET_REGEN_ENABLE);
+            int pw = Rpc.callInt(v, VS, VS_GET_POWERTRAIN), sg = Rpc.callInt(v, VS, VS_GET_STEERING);
+            s.powertrain = held(K_POWERTRAIN, driveValid(DRV_POWER, pw) ? pw : -1, now);
+            s.steering = held(K_STEERING, driveValid(DRV_STEER, sg) ? sg : -1, now);
+            String gs = "modalità " + dm + " · recupero " + rg + " (abilitazione " + re + ") · potenza " + pw + " · sterzo " + sg
+                    + " · pedale " + bp;
+            if (!gs.equals(lastDriveState)) {   // solo quando cambia
+                lastDriveState = gs;
+                Diag.put("guida.stato", gs);
+            }
         } catch (Exception e) {
             Diag.put("assistenza.guida", "non leggibile: " + e);
         }
@@ -1124,26 +1160,216 @@ public final class VehicleClient {
         return true;
     }
 
-    /** Pedale del freno: Comfort → Medium → Sport → Comfort. */
-    public boolean cyclePedal() {
-        if (bg == null || !stopped()) return false;
-        int cur = predicted(K_PEDAL, last.pedal);
-        if (cur < 0) return false;
-        int next = cur == 1 ? 0 : cur == 0 ? 2 : 1;
-        hold(K_PEDAL, next);
-        bg.post(() -> {
-            try {
-                IBinder b = vs();
-                if (b == null) return;
-                Rpc.call(b, VS, VS_SET_PEDAL, p -> p.writeInt(next));
-                Diag.put("comando.ultimo", "assistenza.pedale · " + cur + " → " + next);
-            } catch (Exception e) {
-                Diag.error("assistenza.pedale", e.toString());
-                forget(BIND_VS);
-            }
-            poll();
+    // ---- 0.3.9 (SWI68 1.2.0 punto 10): modalità di guida, recupero, voci Custom ------------------------
+
+    private volatile String lastDriveState;
+    public static final int DRV_MODE = 0, DRV_REGEN = 1, DRV_POWER = 2, DRV_STEER = 3, DRV_PEDAL = 4;
+    private static final int[] DRV_GET = {VS_GET_DRIVE_MODE, VS_GET_REGEN, VS_GET_POWERTRAIN, VS_GET_STEERING, VS_GET_PEDAL};
+    private static final int[] DRV_SET = {VS_SET_DRIVE_MODE, VS_SET_REGEN, VS_SET_POWERTRAIN, VS_SET_STEERING, VS_SET_PEDAL};
+    private static final int[] DRV_KEY = {K_DRIVE_MODE, K_REGEN, K_POWERTRAIN, K_STEERING, K_PEDAL};
+    private static final String[] DRV_LOG = {"guida.modalita", "guida.recupero", "guida.custom", "guida.custom", "guida.custom"};
+    private static final String[] DRV_NAME = {"modalità", "recupero", "potenza (Custom)", "sterzo (Custom)", "pedale del freno (Custom)"};
+    private static final String[] DRV_METHOD = {"setDrivingMode", "setRegenerativeLevel", "setDrivingPowerTrainMode", "setSteeringMode",
+            "setBrakePedalMode"};
+    /** Valori validi per ogni voce, nell'ordine in cui si mostrano. Potenza: 2/3/4 sulla SWI132 (A9). */
+    public static final int[][] DRV_VALUES = {{2, 3, 4, 6, 7}, {0, 1, 2, 3}, {2, 3, 4}, {1, 2, 3}, {1, 0, 2}};
+    /** Esiti di setDrive. */
+    public static final int DRV_OK = 0, DRV_REFUSED = 1, DRV_NOT_STOPPED = 2, DRV_LOCKED = 3, DRV_UNAVAILABLE = 4, DRV_SAME = 5,
+            DRV_NOT_CUSTOM = 6;
+    private static final long DRIVE_REREAD_MS = 1000;
+    private final java.util.concurrent.ExecutorService driveExec = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "mg4-guida");
+        t.setDaemon(true);
+        return t;
+    });
+
+    public static boolean driveValid(int kind, int v) {
+        for (int x : DRV_VALUES[kind]) if (x == v) return true;
+        return false;
+    }
+
+    /** Esito di un comando di guida (sul thread principale): valore riletto e DRV_*. */
+    public interface DriveDone {
+        void done(int value, int result);
+    }
+
+    /** Un comando di guida dal pulsante (esito sul thread principale). Vedi setDriveSync. */
+    public void setDrive(int kind, int value, String why, DriveDone done) {
+        hold(DRV_KEY[kind], value);
+        driveExec.execute(() -> {
+            int[] r = setDriveSync(kind, value, why);
+            if (r[1] != DRV_OK) unhold(DRV_KEY[kind]);
+            pollSoon();
+            if (done != null) main.post(() -> done.done(r[0], r[1]));
         });
-        return true;
+    }
+
+    /**
+     * 0.3.9: comando di guida con le regole del launcher, da un thread di lavoro (aspetta la rilettura):
+     * <ul>
+     * <li>valore attuale riletto subito prima: se non è valido non si manda niente; se è già quello, niente comando;</li>
+     * <li>modalità e recupero anche in marcia, come il tasto ★ del launcher originale SWI132 (com.saicmotor.drivemode.toggle /
+     * com.saicmotor.energy.toggle, bloccati solo in retromarcia) e come deciso da Ernesto il 04/12; qui non in R;</li>
+     * <li>voci Custom solo ad auto ferma (velocità letta, sotto 3 km/h) e solo con la modalità Custom;</li>
+     * <li>rilettura dopo 1 s: se non è cambiato, l'esito è "non accettato".</li>
+     * </ul>
+     * Ritorna {valore riletto, DRV_*}. Log guida.modalita / guida.recupero / guida.custom: prima, comando, dopo.
+     */
+    public int[] setDriveSync(int kind, int value, String why) {
+        String head = DRV_NAME[kind] + " · " + why;
+        int before = Integer.MIN_VALUE, after = Integer.MIN_VALUE, res;
+        String note;
+        try {
+            IBinder st = vs();
+            if (st == null) throw new RemoteException("servizio impostazioni veicolo assente");
+            before = Rpc.callInt(st, VS, DRV_GET[kind]);
+            float sp = speedKmh();
+            int gear = gearNow();
+            if (!driveValid(kind, before) || !driveValid(kind, value)) {
+                res = DRV_UNAVAILABLE;
+                note = "valore non valido: nessun comando";
+            } else if (before == value) {
+                res = DRV_SAME;
+                after = before;
+                note = "già così: nessun comando";
+            } else if (gear == GEAR_R) {
+                res = DRV_NOT_STOPPED;
+                note = "in retromarcia: nessun comando";
+            } else if (kind >= DRV_POWER && Rpc.callInt(st, VS, VS_GET_DRIVE_MODE) != 7) {
+                res = DRV_NOT_CUSTOM;
+                note = "modalità non Custom: nessun comando";
+            } else if (kind >= DRV_POWER && (Float.isNaN(sp) || sp >= 3f)) {
+                res = DRV_NOT_STOPPED;
+                note = "auto non ferma: nessun comando";
+            } else {
+                Rpc.call(st, VS, DRV_SET[kind], p -> p.writeInt(value));
+                try {
+                    Thread.sleep(DRIVE_REREAD_MS);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
+                after = Rpc.callInt(st, VS, DRV_GET[kind]);
+                res = after == value ? DRV_OK : DRV_REFUSED;
+                note = "comando " + DRV_METHOD[kind] + "(" + value + ") · " + speedTxt() + " · "
+                        + (res == DRV_OK ? "ok" : "NON accettato dall'auto");
+            }
+        } catch (Exception e) {
+            res = DRV_UNAVAILABLE;
+            note = "errore " + e.getClass().getSimpleName();
+            forget(BIND_VS);
+        }
+        Diag.put(DRV_LOG[kind], head + " · prima " + (before == Integer.MIN_VALUE ? "non letto" : before) + " · voluto " + value
+                + " · " + note + " · dopo " + (after == Integer.MIN_VALUE ? "—" : after));
+        return new int[]{after == Integer.MIN_VALUE ? before : after, res};
+    }
+
+    /** 0.3.9 (tasti ★): valore successivo di modalità o recupero, partendo da quello vero letto adesso. -1 = non si sa. */
+    public int nextDriveValue(int kind) {
+        try {
+            IBinder st = vs();
+            if (st == null) return -1;
+            int cur = Rpc.callInt(st, VS, DRV_GET[kind]);
+            int[] vals = DRV_VALUES[kind];
+            for (int i = 0; i < vals.length; i++) if (vals[i] == cur) return vals[(i + 1) % vals.length];
+        } catch (Exception ignored) {
+        }
+        return -1;
+    }
+
+    // ---- 0.3.9 (SWI68 1.2.0 punto 11): comandi sincroni per i profili di guida ----------------------
+
+    /** Voci dei profili oltre a DRV_*: assistenza e comfort. */
+    public static final int PRF_LKA = 10, PRF_OPD = 11, PRF_ACC = 12, PRF_HEAT = 13, PRF_TEMP = 14;
+
+    /** Nuova lettura sul thread del servizio (poll non va chiamato da altri thread). */
+    private void pollSoon() {
+        Handler h = bg;
+        if (h != null) h.post(this::poll);
+    }
+
+    /** Velocità (km/h, NaN se non leggibile). */
+    public float speedNow() {
+        return speedKmh();
+    }
+
+    /**
+     * Un comando di assistenza o comfort per i profili, da un thread di lavoro: valore riletto prima (se non valido o già
+     * quello, niente comando), comando, rilettura dopo 1 s (2 s per batteria e temperatura). Ritorna {prima, dopo, esito
+     * DRV_*}. Valori: LKA/OPD 1 acceso, 0 spento; ACC 1 ACC, 2 TJA, 4 spento; riscaldamento 1 acceso, 0 spento;
+     * temperatura 15..31. Il controllo di velocità e marcia lo fa chi chiama (DriveProfiles), subito prima.
+     */
+    public int[] setProfileItemSync(int item, int want) {
+        int before = Integer.MIN_VALUE, after = Integer.MIN_VALUE, res = DRV_UNAVAILABLE;
+        try {
+            switch (item) {
+                case PRF_LKA: {
+                    IBinder st = vs();
+                    if (st == null || lkaConfig != 0) break;
+                    before = lkaOn(Rpc.callInt(st, VS, VS_GET_LAS));
+                    if (before < 0 || (want != 0 && want != 1)) break;
+                    if (before == want) { after = before; res = DRV_SAME; break; }
+                    final int v = want == 1 ? 2 : 1;   // come l'originale SWI132: accende con 2 (LDW), spegne con 1
+                    Rpc.call(st, VS, VS_SET_LAS, p -> p.writeInt(v));
+                    Thread.sleep(ASSIST_REREAD_MS);
+                    after = lkaOn(Rpc.callInt(st, VS, VS_GET_LAS));
+                    break;
+                }
+                case PRF_OPD: {
+                    IBinder st = vs();
+                    if (st == null || onePedalConfig != 0) break;
+                    before = Rpc.callInt(st, VS, VS_GET_OPD);
+                    if ((before != 0 && before != 1) || (want != 0 && want != 1)) break;
+                    if (before == want) { after = before; res = DRV_SAME; break; }
+                    Rpc.call(st, VS, VS_SET_OPD, p -> p.writeInt(want));
+                    Thread.sleep(ASSIST_REREAD_MS);
+                    after = Rpc.callInt(st, VS, VS_GET_OPD);
+                    break;
+                }
+                case PRF_ACC: {
+                    IBinder st = vs();
+                    if (st == null) break;
+                    before = Rpc.callInt(st, VS, VS_GET_ACC_TJA);
+                    if ((before != 1 && before != 2 && before != 4) || (want != 1 && want != 2 && want != 4)) break;
+                    if (before == want) { after = before; res = DRV_SAME; break; }
+                    Rpc.call(st, VS, VS_SET_ACC_TJA, p -> p.writeInt(want));
+                    Thread.sleep(ASSIST_REREAD_MS);
+                    after = Rpc.callInt(st, VS, VS_GET_ACC_TJA);
+                    break;
+                }
+                case PRF_HEAT: {
+                    int raw = batteryHeat();
+                    if (!heatValid(raw) || (want != 0 && want != 1)) break;
+                    before = heatOn(raw) ? 1 : 0;
+                    if (before == want) { after = before; res = DRV_SAME; break; }
+                    bms.setInt(BMS_DRVNG_PTC_HEAT, want == 1 ? 1 : 2);
+                    Thread.sleep(2000);
+                    int a = batteryHeat();
+                    after = heatValid(a) ? (heatOn(a) ? 1 : 0) : Integer.MIN_VALUE;
+                    break;
+                }
+                case PRF_TEMP: {
+                    IBinder a = sub(BIND_HVAC);
+                    if (a == null) break;
+                    before = tempFromCar(Rpc.callFloat(a, AC, AC_GET_DRV_TEMP));
+                    if (before < TEMP_MIN || before > TEMP_MAX || want < TEMP_MIN || want > TEMP_MAX) break;
+                    if (before == want) { after = before; res = DRV_SAME; break; }
+                    final float f = tempToCar(want);
+                    Rpc.call(a, AC, AC_SET_DRV_TEMP, p -> p.writeFloat(f));
+                    Thread.sleep(2000);
+                    after = tempFromCar(Rpc.callFloat(a, AC, AC_GET_DRV_TEMP));
+                    break;
+                }
+                default:
+                    break;
+            }
+            if (res == DRV_UNAVAILABLE && after != Integer.MIN_VALUE) res = after == want ? DRV_OK : DRV_REFUSED;
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+        } catch (Exception e) {
+            res = DRV_UNAVAILABLE;
+        }
+        pollSoon();
+        return new int[]{before, after, res};
     }
 
     /** One Pedal Drive acceso/spento. Se l'auto lo blocca (in carica, condizioni…) lo stato letto resta com'era. */
@@ -1292,7 +1518,7 @@ public final class VehicleClient {
     }
 
     /** Marcia riletta adesso (servizio stato auto pronto), MIN_VALUE se non si legge. Da un thread di lavoro. */
-    private int gearNow() {
+    public int gearNow() {
         try {
             IBinder st = sub(BIND_STATE);
             if (st == null) return Integer.MIN_VALUE;
@@ -1575,11 +1801,8 @@ public final class VehicleClient {
                 before = batteryHeat();
                 speed = speedKmh();
                 if (!heatValid(before)) res = "valore non valido: nessun comando";
-                else if (Float.isNaN(speed)) res = "velocità non leggibile: nessun comando";   // 0.4.9: non si dice "serve l'auto ferma"
-                else if (Math.abs(speed) >= 1f) {
-                    res = "auto in movimento (" + String.format(java.util.Locale.US, "%.0f", Math.abs(speed)) + " km/h): nessun comando";
-                    why = HEAT_NOT_STOPPED;
-                } else if (heatOn(before) == on) res = "già così: nessun comando";
+                // 0.3.9 (decisione di Ernesto del 04/12): anche in marcia, come l'app di ricarica originale
+                else if (heatOn(before) == on) res = "già così: nessun comando";
                 else {
                     final int cmd = on ? 1 : 2;
                     boolean sent = bms.setInt(BMS_DRVNG_PTC_HEAT, cmd);
@@ -1591,7 +1814,7 @@ public final class VehicleClient {
                         Diag.put("ricarica.riscaldamento", "prima " + b + " (" + (heatOn(b) ? "acceso" : "spento") + ") · metodo "
                                 + "BMS DRVNG_PTC_HEAT 557904937 valore " + cmd + " (" + (on ? "accendi" : "spegni") + ")" + (sent ? "" : " (invio non riuscito)")
                                 + " · dopo " + (after == Integer.MIN_VALUE ? "non letto" : after + " (" + (!heatValid(after) ? "non disponibile" : heatOn(after) ? "acceso" : "spento") + ")")
-                                + " · velocità " + String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h · "
+                                + " · velocità " + (Float.isNaN(sp) ? "non letta" : String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h") + " · "
                                 + (ok ? "ok" : "NON accettato dall'auto: interruttore rimesso"));
                         last.batteryHeat = after == Integer.MIN_VALUE ? b : after;
                         final int a = last.batteryHeat;

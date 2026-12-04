@@ -2817,6 +2817,35 @@ public final class MediaClient {
         }
     }
 
+    // ---- 0.3.9 (tasti ★ del volante, StarKeys) -----------------------------------------------------------------
+
+    /** Tasto ★ "sorgente successiva": Radio → USB → USB 2 → Bluetooth → CarPlay/Android Auto, solo quelle disponibili. */
+    public static String keyNextSource() {
+        MediaClient m = instanceNow;
+        if (m == null) return "servizi media non pronti";
+        State s = m.last;
+        java.util.List<Integer> av = new java.util.ArrayList<>();
+        av.add(SRC_RADIO);
+        if (m.usb.ready() && m.usbPortAvailable("usb1AvailableStatus")) av.add(SRC_USB);
+        if (m.usb2.ready() && m.usbPortAvailable("usb2AvailableStatus")) av.add(SRC_USB2);
+        if (m.btState() == android.bluetooth.BluetoothProfile.STATE_CONNECTED) av.add(SRC_BT);
+        if (s.deviceType != 0) av.add(s.deviceType == DEV_AAUTO ? SRC_AAUTO : SRC_CARPLAY);
+        int cur = m.chosen != 0 ? m.chosen : s.source;
+        int i = av.indexOf(cur);
+        int next = av.get((i + 1) % av.size());
+        if (next == SRC_CARPLAY || next == SRC_AAUTO) m.projectionAudio(next);
+        else m.selectSource(next);
+        return sourceName(m.ctx, cur) + " → " + sourceName(m.ctx, next);
+    }
+
+    /** Tasto ★ "CarPlay / Android Auto": apre la proiezione se il telefono è collegato. */
+    public static String keyProjection() {
+        MediaClient m = instanceNow;
+        if (m == null) return "servizi media non pronti";
+        if (m.last.deviceType == 0) return "nessun telefono collegato";
+        return m.openProjection() ? "aperto" : "non aperto";
+    }
+
     /** Apre CarPlay o Android Auto a schermo intero. */
     public boolean openProjection() {
         // 1.1.0: se AA/CarPlay è nel riquadro mappe (schermo virtuale) lo si chiude prima, così si apre davvero a tutto

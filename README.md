@@ -43,6 +43,18 @@
 
 <table>
 <tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.9-guida-notte.png" alt="Gruppo Guida con modalità, recupero e voci Custom (simulazione)" width="100%"><br>
+<sub>Gruppo <b>Guida</b>: modalità di guida, recupero e, in Custom, potenza, sterzo e pedale del freno · <i><b>Driving</b> group: drive mode, regeneration and, in Custom, power, steering and brake pedal</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.9-impostazioni-guida-giorno.png" alt="Impostazioni, sezione Guida (simulazione)" width="100%"><br>
+<sub>Sezione <b>Guida</b> delle impostazioni, di giorno · <i><b>Driving</b> settings section, day theme</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.9-impostazioni-gesti-notte.png" alt="Impostazioni, gesti dal bordo basso (simulazione)" width="100%"><br>
+<sub><b>Gesti</b>: scorri in su dal bordo basso sopra qualunque app · <i><b>Gestures</b>: swipe up from the bottom edge over any app</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.9-impostazioni-home-giorno.png" alt="Impostazioni, app rapide (simulazione)" width="100%"><br>
+<sub>Fino a <b>3 app rapide</b> accanto a Mappa/Media · <i>Up to <b>3 quick apps</b> next to Map/Media</i></sub></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.4-ricarica.gif" alt="Animazione di ricarica (simulazione)" width="100%"><br>
 <sub><b>Animazione di ricarica</b>: l'auto si gira, il cavo si aggancia e la carica scorre · <i><b>Charging animation</b>: the car turns, the cable plugs in and the charge flows</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.8-impostazioni-media-notte.png" alt="Impostazioni, Android Auto nel riquadro mappe (simulazione)" width="100%"><br>
@@ -154,6 +166,12 @@ semplice per aiutarmi a migliorarlo.
   oppure Mostra / Nascondi) e **fendinebbia anteriori** (verde, solo se l'auto li ha), Telefono, Radio,
   Impostazioni. Con la **barra grande** (opzione) i pulsanti del clima sono più grandi e il mini-player
   lascia il posto (la musica resta nel pannello Media).
+- **Guida** (dalla 0.3.9): nel gruppo Guida della barra e nella sezione **Guida** delle impostazioni scegli modalità di
+  guida (Eco, Normal, Sport, Neve, Custom) e recupero, anche in marcia; con Custom anche potenza, sterzo e risposta del
+  pedale del freno (da fermi). Fino a 5 **profili di guida** (all'accensione, col telefono o a mano) e i **tasti ★ del
+  volante** con un'azione a scelta. Il modulo nel quadro strumenti sulla SWI132 non c'è: il quadro disegna tutto da solo.
+  Idee prese da **MG4 Control** di **SliDeeN**.
+- **Gesti**: scorri in su dal bordo basso sopra qualunque app: a sinistra Indietro, a destra il launcher (come MG4 Swipe).
 - **App**: scorri la home verso sinistra per le app dell'auto e quelle che installi tu,
   con le icone tutte nello stesso stile; scorri verso destra per tornare. Con **Modifica** scegli quali app mostrare, anche quelle dell'auto.
   In fondo alle app dell'auto ci sono anche **Impostazioni Android** e **File Android** (solo se presenti sull'auto).
@@ -164,7 +182,7 @@ semplice per aiutarmi a migliorarlo.
   spia luci del sistema in alto a sinistra, quell'angolo resta libero.
 - **Impostazioni** (tieni premuta l'auto), divise in sezioni con un menu laterale: **Auto** (colore, tetto nero),
   **Home** (decimali, pressione pneumatici), **Aspetto** (tema, dimensione comandi, lingua),
-  **Guida** (posizione di guida, home MG originale), **Sistema** (aggiornamenti, invio e salvataggio log, diagnostica).
+  **Guida** (modalità, recupero, profili, tasti ★), **Sistema** (aggiornamenti, invio e salvataggio log, diagnostica).
   In fondo al menu sono sempre visibili la versione e, quando c'è, la nuova versione con **Installa**.
   Si aprono anche dall'ingranaggio in alto a destra nella pagina App.
 - **Avvio all'accensione**: il launcher torna davanti da solo se il sistema apre la home MG; in più l'opzione
@@ -302,6 +320,7 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 ### Versioni
 
 #### 0.3.9
+Correzioni
 - **Radio con l'auto spenta**: se l'infotainment si sveglia da solo con l'auto spenta (per esempio in carica) non parte
   più niente. La sorgente salvata riparte solo con l'auto accesa davvero, **una volta per viaggio**, mai sopra CarPlay o
   Android Auto; il tasto Home non tocca la sorgente; se l'auto si spegne, quello che aveva avviato il launcher si ferma.
@@ -309,8 +328,22 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 - Il chip **CarPlay/Android Auto** tra le sorgenti passa solo l'audio, senza aprire la schermata.
 - **App nel riquadro mappe** (ABRP, Waze…): i tocchi comandano l'app, un pulsante la apre a tutto schermo (opzione
   "Tocco nel riquadro"), l'app resta viva e se salta a tutto schermo il riquadro si chiude.
-- Retromarcia: la telecamera ha 6 s per aprirsi; DriveHub Kamera conta come app 360.
+- Retromarcia: la telecamera ha 6 s per aprirsi; DriveHub Kamera conta come app 360; dopo la retromarcia torna davanti
+  la finestra che c'era, mai un altro launcher o una finestra di sistema.
 - Controllo funzioni: la riga "Log" guarda l'ultimo invio vero.
+
+Novità
+- **Sezione Guida** (nuova, dopo Auto) e gruppo Guida della home: modalità di guida e recupero (anche in marcia, come il
+  tasto ★ originale), voci Custom (potenza, sterzo, risposta del pedale del freno, solo da fermi).
+- **Profili di guida** (fino a 5): all'accensione, col telefono o a mano; esporta/importa su file.
+- **Tasti ★ del volante**: un'azione a scelta per la pressione breve e lunga di ogni tasto.
+- **App rapide** accanto a Mappa/Media: da 0 a 3.
+- **Riscaldamento della batteria** anche nel gruppo Guida (facoltativo, nel colore caldo quando è acceso); si cambia
+  anche in marcia, come nell'app originale.
+- **Gesto dal bordo basso** come MG4 Swipe, sopra qualunque app, anche senza il servizio di accessibilità; acceso di
+  serie sulle nuove installazioni.
+- Idee prese da [MG4 Control](https://github.com/SliDeeN/MG4Control) di **SliDeeN** e da
+  [MG4 Swipe](https://github.com/Tommasov/MG4_Swipe) di **Tommasov**.
 
 #### 0.3.8
 - **Riscaldamento intelligente della batteria**: prima il launcher lo mostrava al contrario (risultava attivo quando era
@@ -638,6 +671,12 @@ improve it.
   (amber when on; Automatic = hidden if the system bar already shows its indicator, or Show / Hide) and **front fog
   lights** (green, only if fitted), Phone, Radio, Settings. With the **large bar** (option) the
   climate buttons are bigger and the mini player makes room (music stays in the Media panel).
+- **Driving** (since 0.3.9): in the Driving group of the bar and in the **Driving** settings section you choose the
+  drive mode (Eco, Normal, Sport, Snow, Custom) and regeneration, while driving too; with Custom also power, steering
+  and brake pedal response (when stopped). Up to 5 **driving profiles** (at start-up, with the phone or by hand) and
+  the **steering wheel ★ keys** with an action of your choice. The instrument cluster module is not available on
+  SWI132: the cluster draws everything by itself. Ideas taken from **MG4 Control** by **SliDeeN**.
+- **Gestures**: swipe up from the bottom edge over any app: left is Back, right is the launcher (like MG4 Swipe).
 - **Apps**: swipe the home screen left for the car's apps and the ones you install; swipe right to go back.
   Use **Modifica** (Edit) to choose which apps to show, car apps included. At the end of the car's apps there are also
   **Android settings** and **Android files** (only if present on the car).
@@ -648,7 +687,7 @@ improve it.
   system light indicator at the top left, that corner is kept free.
 - **Settings** (long-press the car), split into sections with a side menu: **Car** (colour, black roof),
   **Home** (decimals, tyre pressure), **Appearance** (theme, control size, language),
-  **Driving** (driving side, original MG home), **System** (updates, log upload and saving, diagnostics).
+  **Driving** (modes, regeneration, profiles, ★ keys), **System** (updates, log upload and saving, diagnostics).
   The version, and a new version with **Install** when available, are always shown at the bottom of the menu. Also available from the gear at the top right of the Apps page.
 - **Full screen**: status bar and MG dock hidden (swipe from the edge to bring them back).
 - **Updates**: new versions download and install from the settings, no computer needed. When one is out, a small
@@ -781,6 +820,7 @@ Even just **€2** is a great help to keep developing and testing new versions i
 ### Changelog
 
 #### 0.3.9
+Fixes
 - **Radio with the car off**: if the infotainment wakes up by itself with the car off (for example while charging),
   nothing starts any more. The saved source resumes only when the car is really on, **once per trip**, never over
   CarPlay or Android Auto; the Home key does not touch the source; when the car turns off, what the launcher started
@@ -788,8 +828,22 @@ Even just **€2** is a great help to keep developing and testing new versions i
 - The **CarPlay/Android Auto** chip among the sources switches only the audio, without opening the screen.
 - **Apps in the map panel** (ABRP, Waze…): taps control the app, a button opens it full screen ("Tap in the panel"
   option), the app stays alive and if it jumps to full screen the panel closes.
-- Reverse: the camera gets 6 s to open; DriveHub Kamera counts as a 360 app.
+- Reverse: the camera gets 6 s to open; DriveHub Kamera counts as a 360 app; after reversing the window that was open
+  comes back, never another launcher or a system window.
 - Function check: the "Log" line looks at the last real upload.
+
+What's new
+- **Driving section** (new, after Car) and Driving group on the home: drive mode and regeneration (while driving too,
+  like the original ★ key), Custom settings (power, steering, brake pedal response, only when stopped).
+- **Driving profiles** (up to 5): at start-up, with the phone or by hand; export/import to a file.
+- **Steering wheel ★ keys**: an action of your choice for the short and long press of each key.
+- **Quick apps** next to Map/Media: from 0 to 3.
+- **Battery heating** in the Driving group too (optional, in the warm colour when on); it can be changed while
+  driving, as in the original app.
+- **Bottom-edge swipe** like MG4 Swipe, over any app, even without the accessibility service; on by default on new
+  installations.
+- Ideas taken from [MG4 Control](https://github.com/SliDeeN/MG4Control) by **SliDeeN** and from
+  [MG4 Swipe](https://github.com/Tommasov/MG4_Swipe) by **Tommasov**.
 
 #### 0.3.8
 - **Intelligent battery heating**: before, the launcher showed it the wrong way round (it looked on when it was off).

@@ -59,6 +59,8 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- loghi radio dell'utente (cartella MG4Launcher/loghi su memoria o chiavetta): il permesso si concede da solo -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- 0.3.9 (SWI68 1.2.0): esporta i profili di guida in MG4Launcher/profili-guida.json: il permesso si concede da solo -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
 
     <!-- 0.8.2: riavvio del dongle CarPlay/AA (permesso USB e reset della porta, arresto del servizio Allgo) -->
@@ -68,6 +70,8 @@
     <uses-permission android:name="android.permission.DELETE_PACKAGES" />
     <!-- 1.0.5 (sperimentale): navigatore in finestra su uno schermo virtuale del launcher (firma platform) -->
     <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
+    <!-- 0.3.9 (SWI68 1.2.0): striscia del bordo basso sopra tutte le app (come MG4 Swipe), concesso dalla firma platform -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.ACTIVITY_EMBEDDING" />
     <!-- 1.0.6: app davanti sullo schermo centrale (stack del display 0), non quelle del quadro -->
     <uses-permission android:name="android.permission.MANAGE_ACTIVITY_STACKS" />

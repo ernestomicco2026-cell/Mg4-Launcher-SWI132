@@ -128,6 +128,13 @@ public final class SelfCheck {
         l.add(new Item("spegnimento", R.string.chk_power));
         l.add(new Item("riscaldamentoBatteria", R.string.chk_batt_heat));
         l.add(new Item("ripresaAudio", R.string.chk_resume));
+        // 0.3.9 (SWI68 1.2.0): un controllo per ogni novità della versione
+        l.add(new Item("appRapide", R.string.chk_quick_apps));
+        l.add(new Item("gestoBordo", R.string.chk_swipe));
+        l.add(new Item("guida", R.string.chk_drive));
+        l.add(new Item("profili", R.string.chk_profiles));
+        l.add(new Item("quadro", R.string.chk_cluster));
+        l.add(new Item("tastiStella", R.string.chk_star));
         return l;
     }
 
@@ -366,6 +373,71 @@ public final class SelfCheck {
                         + " · lettura 0 acceso / 1 spento · nessun comando inviato · " + study, String.valueOf(bh));
                 break;
             }
+            case "appRapide": {
+                // 1.2.0 (punto 7): app rapide scelte e apribili
+                com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
+                int n = pr.quickCount();
+                java.util.List<String> qa = pr.quickApps();
+                if (n == 0) { set(it, ABSENT, "nessuna app rapida scelta (0)", ""); break; }
+                int ok = 0;
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < Math.min(n, qa.size()); i++) {
+                    boolean open = c.getPackageManager().getLaunchIntentForPackage(qa.get(i)) != null;
+                    if (open) ok++;
+                    sb.append(i == 0 ? "" : ", ").append(qa.get(i)).append(open ? "" : " (non apribile)");
+                }
+                set(it, ok == Math.min(n, qa.size()) && ok > 0 ? OK : FAIL, "numero " + n + " · apribili " + ok + " · " + sb, ok + "/" + n);
+                break;
+            }
+            case "gestoBordo": {
+                // 1.2.0 (punto 9): striscia del bordo basso come finestra del launcher
+                com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
+                if (!pr.swipeBack()) { set(it, ABSENT, "opzione spenta", ""); break; }
+                if (EdgeGestures.mg4SwipeActive(c)) { set(it, ABSENT, "MG4 Swipe attiva: il gesto del launcher resta spento", ""); break; }
+                if (BottomSwipe.addFailed()) { set(it, FAIL, "striscia non creata (" + BottomSwipe.TYPE_NAME + ")", ""); break; }
+                String over = BottomSwipe.lastShownOver();
+                set(it, BottomSwipe.added() ? OK : ABSENT, BottomSwipe.added() ? "striscia creata (" + BottomSwipe.TYPE_NAME + ")"
+                        + (over.isEmpty() ? " · non ancora mostrata sopra un'altra app" : " · ultima volta attiva sopra " + over)
+                        : "striscia non ancora mostrata (launcher sempre davanti)", "");
+                break;
+            }
+            case "guida": {
+                // 1.2.0 (punto 10): sola lettura di modalità, recupero e voci Custom
+                if (s == null || !s.connected) { set(it, ABSENT, "servizio dell'auto non collegato", ""); break; }
+                if (s.driveMode < 0 && s.regen < 0) { set(it, ABSENT, "modalità e recupero non riportati dall'auto", ""); break; }
+                set(it, OK, "modalità " + s.driveMode + " · recupero " + s.regen + " · potenza " + s.powertrain + " · sterzo " + s.steering
+                        + " · pedale " + s.pedal, "");
+                break;
+            }
+            case "profili": {
+                // 1.2.0 (punto 11): esito dell'ultima applicazione (rilettura di ogni voce)
+                int n = DriveProfiles.load(c).size();
+                if (n == 0) { set(it, ABSENT, "nessun profilo salvato", ""); break; }
+                int lo = DriveProfiles.lastOk();
+                String head = "profili " + n + " · predefinito " + (DriveProfiles.defaultIndex(c) + 1) + " · automatici "
+                        + (DriveProfiles.autoOn(c) ? "accesi" : "spenti") + (DriveProfiles.controlInstalled(c) ? " (MG4 Control installata)" : "");
+                if (lo < 0) set(it, OK, head + " · nessuna applicazione ancora", "");
+                else set(it, lo == 1 ? OK : FAIL, head + " · ultima: " + DriveProfiles.lastText(), "");
+                break;
+            }
+            case "tastiStella": {
+                // 0.3.9 (punto 14): sola lettura: tasti associati, azioni scelte, funzione che l'auto dà ai tasti ★
+                if (!StarKeys.enabled(c)) { set(it, ABSENT, "spenti · " + StarKeys.state(c), ""); break; }
+                set(it, StarKeys.configured(c) ? OK : ABSENT, StarKeys.state(c), "");
+                break;
+            }
+            case "quadro": {
+                // 0.3.9 (SWI68 1.2.0 punto 13): sulla SWI132 l'app del quadro non c'è, il quadro disegna tutto da solo
+                boolean app;
+                try {
+                    c.getPackageManager().getPackageInfo("com.saicmotor.hmi.clusterprojection", 0);
+                    app = true;
+                } catch (Exception e) {
+                    app = false;
+                }
+                set(it, ABSENT, "non disponibile su questa auto · app del quadro " + (app ? "presente (modulo non previsto sulla SWI132)" : "assente"), "");
+                break;
+            }
             case "spegnimento": {
                 // 0.3.5 (punto 3): SOLA LETTURA, non spegne niente: il servizio comfort (setPowerModeSwitch) c'è sì/no
                 Boolean av = v == null ? null : v.powerOffAvailable();
@@ -544,7 +616,7 @@ public final class SelfCheck {
                         + " · stato: " + (st == null || st.isEmpty() ? "—" : st);
                 if (!on) set(it, ABSENT, "invio spento dall'utente", "");
                 else if (last == 1) set(it, OK, detail, "");
-                else if (noNet) set(it, ABSENT, "senza internet o connessione lenta: i log restano in coda · " + detail, "");
+                else if (noNet || st != null && st.startsWith("connessione lenta")) set(it, ABSENT, "senza internet o connessione lenta: i log restano in coda · " + detail, "");
                 else if (last == 0) set(it, FAIL, detail, "");
                 else set(it, OK, detail, "");
                 break;

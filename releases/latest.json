@@ -1,6 +1,6 @@
 {
   "version": "0.3.9",
   "apk": "releases/MG4Launcher-SWI132-0.3.9.apk",
-  "size": 1423495,
-  "notes": "Con l'auto spenta (per esempio in carica) la radio non parte più: la sorgente salvata riparte solo con l'auto accesa, una volta per viaggio, mai sopra CarPlay o Android Auto; nuova opzione \"Riprendi l'audio all'accensione\". Il chip CarPlay/Android Auto passa solo l'audio. App nel riquadro mappe: i tocchi comandano l'app e resta viva. Retromarcia: 6 s per la telecamera, DriveHub Kamera conta come app 360. Controllo funzioni: la riga Log guarda l'ultimo invio vero."
+  "size": 1525895,
+  "notes": "Correzioni: con l'auto spenta la radio non parte più (ripresa solo ad auto accesa, una volta per viaggio, nuova opzione \"Riprendi l'audio all'accensione\"); chip CarPlay/Android Auto solo audio; app nel riquadro mappe comandabile e sempre attiva; retromarcia con 6 s per la telecamera; riga Log del Controllo funzioni giusta. Novità: sezione Guida con modalità e recupero (anche in marcia), voci Custom, fino a 5 profili di guida e tasti ★ del volante; fino a 3 app rapide; riscaldamento della batteria nel gruppo Guida; gesto dal bordo basso come MG4 Swipe. Idee prese da MG4 Control di SliDeeN e da MG4 Swipe."
 }

@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Controllo funzioni in Impostazioni → Sistema: prova cosa funziona sull\'auto, solo leggendo</string>
     <string name="news_v032_5" formatted="false">Correzioni: tema giorno/notte, temperatura interna, Bluetooth all\'accensione, invio dei log, elenco stazioni</string>
     <string name="set_heat" formatted="false">Riscaldamento sedili e volante</string>
-    <string name="set_heat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia solo ad auto ferma; il launcher non lo accende mai da solo.</string>
+    <string name="set_heat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia anche in marcia; il launcher non lo accende mai da solo.</string>
     <string name="set_retro" formatted="false">Dopo la retromarcia torna all\'app di prima</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (anche da box), navigatore o l\'app che era aperta</string>
     <string name="set_quick" formatted="false">Pulsante in alto a destra</string>
@@ -661,7 +661,7 @@
     <string name="gest_projection_sub" formatted="false">Spento di serie: sopra il telefono il bordo basso resta libero</string>
     <string name="gest_quick_sub" formatted="false">Scorri dal bordo sinistro: tasti grandi per launcher come home, tema, LKA, One Pedal e Spegni la vettura</string>
     <string name="gest_right" formatted="false">Zona del launcher apre</string>
-    <string name="gest_right_app" formatted="false">Apertura…</string>
+    <string name="gest_right_app" formatted="false">Un\'app…</string>
     <string name="gest_right_launcher" formatted="false">MG4 Launcher</string>
     <string name="gest_right_pick_sub" formatted="false">App da riportare davanti con la zona del launcher</string>
     <string name="gest_right_sub" formatted="false">Il launcher, oppure un\'app scelta se è già aperta (riportata davanti, mai avviata da zero)</string>
@@ -736,4 +736,146 @@
     <string name="news_v039_2" formatted="false">Nuova opzione \"Riprendi l\'audio all\'accensione\" in Media e navigazione; mai sopra CarPlay o Android Auto</string>
     <string name="news_v039_3" formatted="false">Il pulsante CarPlay/Android Auto tra le sorgenti passa solo l\'audio, senza aprire la schermata</string>
     <string name="news_v039_4" formatted="false">App nel riquadro mappe: i tocchi comandano l\'app e resta attiva; retromarcia con 6 s per la telecamera; riga Log del Controllo funzioni corretta</string>
+    <string name="chk_cluster" formatted="false">Modulo nel quadro</string>
+    <string name="chk_drive" formatted="false">Modalità e recupero</string>
+    <string name="chk_profiles" formatted="false">Profili di guida</string>
+    <string name="chk_quick_apps" formatted="false">App rapide</string>
+    <string name="chk_swipe" formatted="false">Gesto dal bordo basso</string>
+    <string name="cl_card" formatted="false">Quadro strumenti</string>
+    <string name="cl_consumption" formatted="false">Consumo</string>
+    <string name="cl_control" formatted="false">MG4 Control è installata e ha il suo modulo nel quadro: questo resta spento, così non si accendono mai insieme</string>
+    <string name="cl_kind" formatted="false">Modulo</string>
+    <string name="cl_kind_sub" formatted="false">Consumo istantaneo (da fermi i kW), potenza usata o recuperata, pressione e temperatura delle gomme</string>
+    <string name="cl_page_both" formatted="false">Tutte e due</string>
+    <string name="cl_page_media" formatted="false">Media</string>
+    <string name="cl_page_nav" formatted="false">Navigazione</string>
+    <string name="cl_pages" formatted="false">Pagina del quadro</string>
+    <string name="cl_pages_sub" formatted="false">Dove compare il modulo. Su tutte le altre pagine resta quello dell\'auto.</string>
+    <string name="cl_power" formatted="false">Potenza</string>
+    <string name="cl_sub" formatted="false">Al posto della pagina Navigazione o Media del quadro, un riquadro del launcher con consumo, potenza o pneumatici. Le altre pagine del quadro restano quelle dell\'auto.</string>
+    <string name="cl_tires" formatted="false">Pneumatici</string>
+    <string name="cl_title" formatted="false">Modulo nel quadro strumenti</string>
+    <string name="cl_unavailable" formatted="false">Non disponibile su questa auto: manca il secondo schermo o l\'app del quadro</string>
+    <string name="cl_unit" formatted="false">Unità del consumo</string>
+    <string name="drv_adaptive" formatted="false">Adattivo</string>
+    <string name="drv_comfort" formatted="false">Comfort</string>
+    <string name="drv_custom" formatted="false">Custom</string>
+    <string name="drv_custom_sub" formatted="false">Voce della modalità Custom, solo ad auto ferma.</string>
+    <string name="drv_eco" formatted="false">Eco</string>
+    <string name="drv_high" formatted="false">Alto</string>
+    <string name="drv_low" formatted="false">Basso</string>
+    <string name="drv_medium" formatted="false">Medio</string>
+    <string name="drv_mode" formatted="false">Modalità di guida</string>
+    <string name="drv_mode_card" formatted="false">Modalità e recupero</string>
+    <string name="drv_mode_sub" formatted="false">Come le impostazioni dell\'auto. Si cambia anche in marcia.</string>
+    <string name="drv_none" formatted="false">Modalità e recupero non disponibili</string>
+    <string name="drv_none_sub" formatted="false">L\'auto non li riporta adesso (per esempio a quadro spento).</string>
+    <string name="drv_normal" formatted="false">Normal</string>
+    <string name="drv_pedal" formatted="false">Risposta del pedale del freno</string>
+    <string name="drv_pedal_sub" formatted="false">Quanto è morbido o pronto il freno. Voce della modalità Custom, solo ad auto ferma.</string>
+    <string name="drv_power" formatted="false">Potenza</string>
+    <string name="drv_refused" formatted="false">L\'auto non ha accettato il comando</string>
+    <string name="drv_regen" formatted="false">Recupero</string>
+    <string name="drv_regen_locked" formatted="false">Recupero bloccato dall\'auto (per esempio col risparmio energetico)</string>
+    <string name="drv_regen_sub" formatted="false">Frenata rigenerativa. Si cambia anche in marcia.</string>
+    <string name="drv_snow" formatted="false">Neve</string>
+    <string name="drv_sport" formatted="false">Sport</string>
+    <string name="drv_steer" formatted="false">Sterzo</string>
+    <string name="gest_opening" formatted="false">Apertura…</string>
+    <string name="gest_opening_opt" formatted="false">Mostra \"Apertura…\"</string>
+    <string name="gest_opening_sub" formatted="false">Dopo lo scorrimento a destra, finché la finestra non è davanti (al massimo 4 secondi)</string>
+    <string name="prf_add" formatted="false">Aggiungi</string>
+    <string name="prf_applied" formatted="false">Profilo applicato</string>
+    <string name="prf_apply" formatted="false">Applica</string>
+    <string name="prf_auto" formatted="false">Profili automatici</string>
+    <string name="prf_auto_control" formatted="false">MG4 Control è installata e ha i suoi profili: qui sono spenti di serie, per non applicarne due insieme. Puoi accenderli se usi solo questi.</string>
+    <string name="prf_auto_sub" formatted="false">All\'accensione e quando si collega un telefono legato. Spenti, i profili si applicano solo a mano.</string>
+    <string name="prf_busy" formatted="false">Un profilo si sta già applicando</string>
+    <string name="prf_card" formatted="false">Profili di guida</string>
+    <string name="prf_default" formatted="false">Profilo all\'accensione</string>
+    <string name="prf_default_name">Profilo %d</string>
+    <string name="prf_default_sub" formatted="false">Si applica appena accendi l\'auto, ferma in P. Un telefono legato a un profilo e la scelta a mano passano davanti.</string>
+    <string name="prf_delete" formatted="false">Elimina profilo</string>
+    <string name="prf_edit" formatted="false">Modifica</string>
+    <string name="prf_empty" formatted="false">Non cambia niente</string>
+    <string name="prf_export" formatted="false">Esporta</string>
+    <string name="prf_exported">Profili salvati in %s</string>
+    <string name="prf_file" formatted="false">Esporta e importa</string>
+    <string name="prf_file_failed" formatted="false">File non riuscito: controlla la memoria o la chiavetta</string>
+    <string name="prf_file_sub" formatted="false">File MG4Launcher/profili-guida.json nella memoria dell\'auto, o su una chiavetta per importarlo. Il telefono legato non si esporta.</string>
+    <string name="prf_has_phone" formatted="false">legato a un telefono</string>
+    <string name="prf_import" formatted="false">Importa</string>
+    <string name="prf_import_confirm" formatted="false">I profili di adesso vengono sostituiti da quelli del file MG4Launcher/profili-guida.json (memoria o chiavetta).</string>
+    <string name="prf_imported">Importati %d profili</string>
+    <string name="prf_is_default" formatted="false">All\'accensione</string>
+    <string name="prf_keep" formatted="false">Non cambiare</string>
+    <string name="prf_level" formatted="false">In questo viaggio c\'è già un profilo scelto prima</string>
+    <string name="prf_name" formatted="false">Nome</string>
+    <string name="prf_name_sub" formatted="false">Per esempio Città, Autostrada, Inverno</string>
+    <string name="prf_new" formatted="false">Nuovo profilo</string>
+    <string name="prf_new_sub">Fino a %d profili, per esempio Città, Autostrada, Inverno o uno per guidatore</string>
+    <string name="prf_none" formatted="false">Nessuno</string>
+    <string name="prf_part_assist" formatted="false">Assistenza</string>
+    <string name="prf_part_assist_sub" formatted="false">Mantenimento della corsia e assistente ACC/TJA</string>
+    <string name="prf_part_comfort" formatted="false">Comfort</string>
+    <string name="prf_part_comfort_sub" formatted="false">Riscaldamento della batteria e temperatura lato guida</string>
+    <string name="prf_part_drive" formatted="false">Guida</string>
+    <string name="prf_part_drive_sub" formatted="false">Modalità, recupero, One Pedal e voci Custom</string>
+    <string name="prf_partial" formatted="false">Qualche voce non è cambiata: l\'auto non l\'ha accettata</string>
+    <string name="prf_phone" formatted="false">Telefono</string>
+    <string name="prf_phone_can_link">Collegato adesso: %s</string>
+    <string name="prf_phone_link" formatted="false">Lega</string>
+    <string name="prf_phone_linked" formatted="false">Legato a un telefono: si applica quando si collega</string>
+    <string name="prf_phone_linked_now">Legato a %s, collegato adesso</string>
+    <string name="prf_phone_none" formatted="false">Nessun telefono collegato adesso: collegalo per legarlo al profilo</string>
+    <string name="prf_phone_unlink" formatted="false">Togli</string>
+    <string name="prf_quick" formatted="false">Profilo</string>
+    <string name="prf_rename" formatted="false">Rinomina</string>
+    <string name="prf_stopped" formatted="false">Il profilo si applica solo ad auto ferma: fermato</string>
+    <string name="prf_temp" formatted="false">Temperatura lato guida</string>
+    <string name="sec_car2" formatted="false">Auto</string>
+    <string name="sec_drive" formatted="false">Guida</string>
+    <string name="sec_drive_sub" formatted="false">Modalità, recupero, profili, quadro</string>
+    <string name="set_heat_guida" formatted="false">Riscaldamento della batteria nel gruppo Guida</string>
+    <string name="set_heat_guida_sub" formatted="false">Un pulsante accanto a One Pedal, nel colore caldo quando è acceso. Si cambia anche in marcia.</string>
+    <string name="set_quick_apps" formatted="false">App rapide</string>
+    <string name="set_quick_apps_none" formatted="false">Nessuna app scelta</string>
+    <string name="set_quick_apps_pick" formatted="false">Scegli</string>
+    <string name="set_quick_count" formatted="false">App rapide accanto a Mappa/Media</string>
+    <string name="set_quick_count_sub" formatted="false">Quanti pulsanti mostrare, da nessuno a 3. CarPlay e Android Auto sono nella barra in basso.</string>
+    <string name="set_quick_pick_sub">Fino a %d app, nell\'ordine in cui le tocchi</string>
+    <string name="tile_batt_heat" formatted="false">Riscald. batteria</string>
+    <string name="tile_batt_heat_long" formatted="false">Riscaldamento intelligente della batteria</string>
+    <string name="star_card" formatted="false">Tasti ★ del volante</string>
+    <string name="star_title" formatted="false">Usa i tasti ★ dal launcher</string>
+    <string name="star_sub" formatted="false">Ogni tasto fa solo quello che scegli qui. Senza un\'azione scelta il launcher non lo usa.</string>
+    <string name="star_control" formatted="false">MG4 Control è installata e usa anche lei i tasti ★: qui sono spenti di serie. Accendili solo se in MG4 Control non li usi.</string>
+    <string name="star_left" formatted="false">Tasto ★ sinistro</string>
+    <string name="star_right" formatted="false">Tasto ★ destro</string>
+    <string name="star_not_linked" formatted="false">Non ancora associato: tocca Associa e premi il tasto sul volante</string>
+    <string name="star_linked">Associato (codice %d)</string>
+    <string name="star_link" formatted="false">Associa</string>
+    <string name="star_press_now" formatted="false">Premi adesso il tasto ★ sul volante (10 s)</string>
+    <string name="star_none_seen" formatted="false">Nessun tasto visto in 10 s: riprova</string>
+    <string name="star_short" formatted="false">Pressione breve</string>
+    <string name="star_long" formatted="false">Pressione lunga</string>
+    <string name="star_choose" formatted="false">Scegli</string>
+    <string name="star_pick_sub" formatted="false">Ogni azione rilegge prima lo stato vero dell\'auto</string>
+    <string name="star_none" formatted="false">Nessuna</string>
+    <string name="star_home" formatted="false">Torna al launcher</string>
+    <string name="star_back" formatted="false">Indietro</string>
+    <string name="star_app" formatted="false">Apri un\'app</string>
+    <string name="star_clima" formatted="false">Clima</string>
+    <string name="star_cam" formatted="false">Telecamera 360</string>
+    <string name="star_profile" formatted="false">Profilo di guida successivo</string>
+    <string name="star_drive" formatted="false">Modalità di guida successiva</string>
+    <string name="star_regen" formatted="false">Recupero successivo</string>
+    <string name="star_opd" formatted="false">One Pedal acceso/spento</string>
+    <string name="star_source" formatted="false">Sorgente audio successiva</string>
+    <string name="star_proj" formatted="false">Apri CarPlay / Android Auto</string>
+    <string name="star_theme" formatted="false">Tema giorno/notte</string>
+    <string name="star_heat" formatted="false">Riscaldamento della batteria</string>
+    <string name="chk_star" formatted="false">Tasti ★ del volante</string>
+    <string name="news_v039_5" formatted="false">Nuova sezione Guida: modalità di guida e recupero (anche in marcia), voci Custom, fino a 5 profili e tasti ★ del volante</string>
+    <string name="news_v039_6" formatted="false">Fino a 3 app rapide accanto a Mappa/Media e gesto dal bordo basso come MG4 Swipe, sopra qualunque app</string>
 </resources>

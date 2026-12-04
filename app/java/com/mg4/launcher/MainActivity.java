@@ -85,6 +85,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         });
         media = new MediaClient(this);
         media.setVehicle(vehicle);   // 0.3.9: la ripresa dell'audio parte solo con l'auto accesa
+        com.mg4.launcher.svc.DriveProfiles.start(this, vehicle);   // 0.3.9 (SWI68 1.2.0): profili di guida
+        com.mg4.launcher.svc.BottomSwipe.start(this);   // 0.3.9 (SWI68 1.2.0): striscia del bordo basso, finestra del launcher
         com.mg4.launcher.svc.ReverseReturn.init(this, media);
         nav = new NavClient(this);
         updater = new Updater(this);
@@ -481,7 +483,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     private static int[] newsFor(String ver) {
         switch (ver) {
             case "0.3.9":
-                return new int[]{R.string.news_v039_1, R.string.news_v039_2, R.string.news_v039_3, R.string.news_v039_4};
+                return new int[]{R.string.news_v039_5, R.string.news_v039_6, R.string.news_v039_1, R.string.news_v039_2, R.string.news_v039_3, R.string.news_v039_4};
             case "0.3.8":
                 return new int[]{R.string.news_v038_1, R.string.news_v038_2, R.string.news_v038_3, R.string.news_v038_4};
             case "0.3.7":
@@ -862,6 +864,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     @Override
     public void launch(String pkg, String cls) {
+        // 1.2.0: se quell'app è nel riquadro, il riquadro si chiude prima (aperta a tutto schermo dall'utente, non un salto)
+        com.mg4.launcher.ui.NavWindow.releaseIfPkg(pkg, "app aperta a tutto schermo dall'utente");
         catalog.launchComponent(pkg, cls);
     }
 

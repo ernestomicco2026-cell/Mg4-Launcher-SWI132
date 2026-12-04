@@ -91,6 +91,8 @@ public final class WheelKeys {
                     note(via, raw, code, down, lp);
                     RawListener rl = rawProbe;
                     if (rl != null) rl.onRaw(via, raw, down, lp);
+                    // 0.3.9 (punto 14): tasti ★ del volante (solo se associati e con un'azione scelta nel launcher)
+                    if (ACTION.equals(i.getAction()) && StarKeys.onKey(ctx, raw, down, lp)) return;
                     // avanti/indietro dall'avviso: se il listener dei tasti multimediali non c'è, si prova come nella 0.3.2
                     MediaClient mc = media;
                     boolean learnedKey = raw != KeyEvent.KEYCODE_MEDIA_NEXT && raw != KeyEvent.KEYCODE_MEDIA_PREVIOUS;
