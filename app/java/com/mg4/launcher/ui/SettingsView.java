@@ -672,7 +672,7 @@ public final class SettingsView extends FrameLayout {
                 }, "mg4-profili-file").start())), Ui.margins(Ui.lp(-2, tp(60)), dp(8), 0, 0, 0));
         pc.addView(row(c, L.s(R.string.prf_file), L.s(R.string.prf_file_sub), fileBtns, true));
         col.addView(pc, topFull(14));
-        buildStarKeys(c, col);
+        if (com.mg4.launcher.svc.StarKeys.AVAILABLE) buildStarKeys(c, col);   // 0.4.0: tasti ★ esclusi per ora
         buildClusterModule(c, col);
     }
 

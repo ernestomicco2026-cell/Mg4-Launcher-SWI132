@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI132-0.3.9.apk"><img alt="Scarica / Download 0.3.9" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.3.9-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI132-0.4.0.apk"><img alt="Scarica / Download 0.4.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -168,8 +168,7 @@ semplice per aiutarmi a migliorarlo.
   lascia il posto (la musica resta nel pannello Media).
 - **Guida** (dalla 0.3.9): nel gruppo Guida della barra e nella sezione **Guida** delle impostazioni scegli modalità di
   guida (Eco, Normal, Sport, Neve, Custom) e recupero, anche in marcia; con Custom anche potenza, sterzo e risposta del
-  pedale del freno (da fermi). Fino a 5 **profili di guida** (all'accensione, col telefono o a mano) e i **tasti ★ del
-  volante** con un'azione a scelta. Il modulo nel quadro strumenti sulla SWI132 non c'è: il quadro disegna tutto da solo.
+  pedale del freno (da fermi). Fino a 5 **profili di guida** (all'accensione, col telefono o a mano). Il modulo nel quadro strumenti sulla SWI132 non c'è: il quadro disegna tutto da solo.
   Idee prese da **MG4 Control** di **SliDeeN**.
 - **Gesti**: scorri in su dal bordo basso sopra qualunque app: a sinistra Indietro, a destra il launcher (come MG4 Swipe).
 - **App**: scorri la home verso sinistra per le app dell'auto e quelle che installi tu,
@@ -182,7 +181,7 @@ semplice per aiutarmi a migliorarlo.
   spia luci del sistema in alto a sinistra, quell'angolo resta libero.
 - **Impostazioni** (tieni premuta l'auto), divise in sezioni con un menu laterale: **Auto** (colore, tetto nero),
   **Home** (decimali, pressione pneumatici), **Aspetto** (tema, dimensione comandi, lingua),
-  **Guida** (modalità, recupero, profili, tasti ★), **Sistema** (aggiornamenti, invio e salvataggio log, diagnostica).
+  **Guida** (modalità, recupero, profili), **Sistema** (aggiornamenti, invio e salvataggio log, diagnostica).
   In fondo al menu sono sempre visibili la versione e, quando c'è, la nuova versione con **Installa**.
   Si aprono anche dall'ingranaggio in alto a destra nella pagina App.
 - **Avvio all'accensione**: il launcher torna davanti da solo se il sistema apre la home MG; in più l'opzione
@@ -212,7 +211,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI132-0.3.9.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI132-0.4.0.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -229,7 +228,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.3.9.apk
+   adb install -r -f MG4Launcher-SWI132-0.4.0.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -319,6 +318,13 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Versioni
 
+#### 0.4.0
+- **Gesto dal bordo basso acceso per tutti**, anche per chi aggiorna, con un avviso nelle novità che dice come
+  spegnerlo (Impostazioni → Gesti). Con MG4 Swipe attiva resta spento da solo.
+- Il popup delle novità mostra quelle di questa versione.
+- **Tasti ★ del volante** tolti per ora: i tasti fanno quello che decide l'auto.
+- **Riscaldamento della batteria** di nuovo solo ad auto ferma, come sulle altre versioni.
+
 #### 0.3.9
 Correzioni
 - **Radio con l'auto spenta**: se l'infotainment si sveglia da solo con l'auto spenta (per esempio in carica) non parte
@@ -333,13 +339,11 @@ Correzioni
 - Controllo funzioni: la riga "Log" guarda l'ultimo invio vero.
 
 Novità
-- **Sezione Guida** (nuova, dopo Auto) e gruppo Guida della home: modalità di guida e recupero (anche in marcia, come il
-  tasto ★ originale), voci Custom (potenza, sterzo, risposta del pedale del freno, solo da fermi).
+- **Sezione Guida** e gruppo Guida: modalità di guida e recupero (anche in marcia), voci Custom, risposta del pedale
+  del freno (prima "Pedale freno").
 - **Profili di guida** (fino a 5): all'accensione, col telefono o a mano; esporta/importa su file.
-- **Tasti ★ del volante**: un'azione a scelta per la pressione breve e lunga di ogni tasto.
 - **App rapide** accanto a Mappa/Media: da 0 a 3.
-- **Riscaldamento della batteria** anche nel gruppo Guida (facoltativo, nel colore caldo quando è acceso); si cambia
-  anche in marcia, come nell'app originale.
+- **Riscaldamento della batteria** anche nel gruppo Guida (facoltativo, nel colore caldo quando è acceso).
 - **Gesto dal bordo basso** come MG4 Swipe, sopra qualunque app, anche senza il servizio di accessibilità; acceso di
   serie sulle nuove installazioni.
 - Idee prese da [MG4 Control](https://github.com/SliDeeN/MG4Control) di **SliDeeN** e da
@@ -673,8 +677,7 @@ improve it.
   climate buttons are bigger and the mini player makes room (music stays in the Media panel).
 - **Driving** (since 0.3.9): in the Driving group of the bar and in the **Driving** settings section you choose the
   drive mode (Eco, Normal, Sport, Snow, Custom) and regeneration, while driving too; with Custom also power, steering
-  and brake pedal response (when stopped). Up to 5 **driving profiles** (at start-up, with the phone or by hand) and
-  the **steering wheel ★ keys** with an action of your choice. The instrument cluster module is not available on
+  and brake pedal response (when stopped). Up to 5 **driving profiles** (at start-up, with the phone or by hand). The instrument cluster module is not available on
   SWI132: the cluster draws everything by itself. Ideas taken from **MG4 Control** by **SliDeeN**.
 - **Gestures**: swipe up from the bottom edge over any app: left is Back, right is the launcher (like MG4 Swipe).
 - **Apps**: swipe the home screen left for the car's apps and the ones you install; swipe right to go back.
@@ -687,7 +690,7 @@ improve it.
   system light indicator at the top left, that corner is kept free.
 - **Settings** (long-press the car), split into sections with a side menu: **Car** (colour, black roof),
   **Home** (decimals, tyre pressure), **Appearance** (theme, control size, language),
-  **Driving** (modes, regeneration, profiles, ★ keys), **System** (updates, log upload and saving, diagnostics).
+  **Driving** (modes, regeneration, profiles), **System** (updates, log upload and saving, diagnostics).
   The version, and a new version with **Install** when available, are always shown at the bottom of the menu. Also available from the gear at the top right of the Apps page.
 - **Full screen**: status bar and MG dock hidden (swipe from the edge to bring them back).
 - **Updates**: new versions download and install from the settings, no computer needed. When one is out, a small
@@ -715,7 +718,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI132-0.3.9.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI132-0.4.0.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -731,7 +734,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.3.9.apk
+   adb install -r -f MG4Launcher-SWI132-0.4.0.apk
    ```
 2. Make it the default home:
    ```bash
@@ -819,6 +822,13 @@ Even just **€2** is a great help to keep developing and testing new versions i
 
 ### Changelog
 
+#### 0.4.0
+- **Bottom-edge gesture on for everyone**, also when updating, with a notice in the news popup that says how to turn it
+  off (Settings → Gestures). With MG4 Swipe active it stays off by itself.
+- The news popup shows this version's news.
+- **Steering wheel ★ keys** removed for now: the keys do what the car decides.
+- **Battery heating** again only with the car stopped, as on the other versions.
+
 #### 0.3.9
 Fixes
 - **Radio with the car off**: if the infotainment wakes up by itself with the car off (for example while charging),
@@ -833,13 +843,11 @@ Fixes
 - Function check: the "Log" line looks at the last real upload.
 
 What's new
-- **Driving section** (new, after Car) and Driving group on the home: drive mode and regeneration (while driving too,
-  like the original ★ key), Custom settings (power, steering, brake pedal response, only when stopped).
+- **Driving section** and Driving group: drive mode and regeneration (also while driving), Custom settings, brake pedal
+  response (before "Brake pedal").
 - **Driving profiles** (up to 5): at start-up, with the phone or by hand; export/import to a file.
-- **Steering wheel ★ keys**: an action of your choice for the short and long press of each key.
 - **Quick apps** next to Map/Media: from 0 to 3.
-- **Battery heating** in the Driving group too (optional, in the warm colour when on); it can be changed while
-  driving, as in the original app.
+- **Battery heating** also in the Driving group (optional, in the warm colour when on).
 - **Bottom-edge swipe** like MG4 Swipe, over any app, even without the accessibility service; on by default on new
   installations.
 - Ideas taken from [MG4 Control](https://github.com/SliDeeN/MG4Control) by **SliDeeN** and from

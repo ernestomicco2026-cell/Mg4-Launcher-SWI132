@@ -24,7 +24,7 @@ import com.mg4.launcher.svc.Diag;
  * tutto schermo) Android chiude le attività che c'erano sopra (DESTROY_CONTENT_ON_REMOVAL): il navigatore non può
  * comparire da solo a tutto schermo sopra la home. Log pip.prova / pip.stato / pip.memoria.
  * Se Android rifiuta l'avvio, l'opzione viene segnata come non disponibile e il pannello torna quello di sempre.
- * 0.4.9: lo stesso se il navigatore salta fuori dal riquadro a tutto schermo (vedi checkJump).
+ * 0.4.9 → 0.4.0: se il navigatore salta fuori dal riquadro a tutto schermo lo vede il controllo periodico (onJump).
  * <p>
  * 0.3.9 (SWI68 1.2.0, issue SWI69 #2, app nel riquadro):
  * <ul>
@@ -97,32 +97,8 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     private boolean firstFrame;
     private final Runnable noFrame = this::onNoFrame;
 
-    /**
-     * 0.4.9 (issue SWI69 #2): su alcune auto il navigatore parte nel riquadro e poco dopo va a tutto schermo da solo
-     * (l'app apre una sua schermata fuori dallo schermo virtuale). La causa sta nell'app di navigazione, non si può
-     * impedire da qui: se succede entro 60 s dall'avvio nel riquadro (il launcher si nasconde e sullo schermo centrale
-     * davanti c'è proprio il navigatore) si chiude il riquadro. 0.3.9: la prima volta si riprova, alla seconda l'opzione
-     * si spegne per quell'app e lo si dice con un messaggio (onJump). Log pip.salto.
-     */
-    private static final long JUMP_WINDOW_MS = 60_000, JUMP_CHECK_MS = 1500;
-    private long navStartAt;
+    /** 0.4.0 (come la SWI69 0.5.1): i salti a tutto schermo li vede solo il controllo periodico (watch). */
     private boolean ownFull;
-    private final Runnable jumpCheck = this::checkJump;
-
-    private void checkJump() {
-        final String p = pkg;
-        if (projection != null || vd == null || p == null || ownFull) return;
-        final long since = SystemClock.uptimeMillis() - navStartAt;
-        final Context app = getContext().getApplicationContext();
-        new Thread(() -> {
-            String top = com.mg4.launcher.svc.StartGuard.topPackage(app);
-            if (!p.equals(top)) return;
-            post(() -> {
-                if (vd == null || ownFull) return;
-                onJump(p, since);
-            });
-        }, "mg4-pip-salto").start();
-    }
 
     private void onNoFrame() {
         if (vd == null || firstFrame) return;
@@ -261,15 +237,14 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     /**
      * 0.3.9 (SWI68 1.2.0): l'app del riquadro è saltata a tutto schermo da sola. La prima volta si chiude il riquadro e
      * si riprova; alla seconda l'app è segnata come "non si tiene nel riquadro", l'opzione si spegne se non resta niente
-     * da mettere e lo si dice con un messaggio. Log pip.salto e riquadro.app.
+     * da mettere e lo si dice con un messaggio. Log riquadro.app (come la SWI68).
      */
     private void onJump(String p, long since) {
         int n = jumps.containsKey(p) ? jumps.get(p) + 1 : 1;
         jumps.put(p, n);
-        String line = p + " · saltata a tutto schermo dopo " + Math.round(since / 1000.0) + " s (volta " + n + ") · " + w + "×" + h
-                + (n >= 2 ? " · non si tiene nel riquadro su questa auto: tolta" : " · riquadro chiuso, si riprova");
-        Diag.put("pip.salto", line);
-        Diag.put("riquadro.app", line);
+        // 0.4.0: stessa riga della SWI68 1.2.0 (riquadro.app), niente riga in più
+        Diag.put("riquadro.app", p + " · saltata a tutto schermo dopo " + since / 1000 + " s (volta " + n + ")"
+                + (n >= 2 ? " · non si tiene nel riquadro su questa auto: tolta" : " · riquadro chiuso, si riprova"));
         release("l'app è saltata a tutto schermo");
         if (n >= 2) {
             prefs.setPipRefused(p);
@@ -424,7 +399,6 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             ActivityOptions o = ActivityOptions.makeBasic();
             o.setLaunchDisplayId(id);
             ownFull = false;
-            navStartAt = SystemClock.uptimeMillis();
             getContext().startActivity(i, o.toBundle());
             current = new java.lang.ref.WeakReference<>(this);
             startedAt = SystemClock.uptimeMillis();
@@ -487,7 +461,6 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     public void release(String why) {
         removeCallbacks(pauseRelease);
         removeCallbacks(noFrame);
-        removeCallbacks(jumpCheck);
         removeCallbacks(watch);
         forwarder = null;
         if (vd == null) return;
@@ -507,11 +480,6 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             if (vd == null && surface != null) start();
         } else {
             postDelayed(pauseRelease, PAUSE_RELEASE_MS);
-            // 0.4.9: il launcher si è nascosto poco dopo l'avvio nel riquadro: si guarda se è il navigatore saltato fuori
-            if (projection == null && vd != null && SystemClock.uptimeMillis() - navStartAt < JUMP_WINDOW_MS) {
-                removeCallbacks(jumpCheck);
-                postDelayed(jumpCheck, JUMP_CHECK_MS);
-            }
         }
     }
 

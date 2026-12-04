@@ -867,7 +867,7 @@ public final class MediaClient {
                     how = "play alla sessione " + a.getPackageName();
                 } else {
                     remotePlay(true);
-                    how = "tasto play del servizio RemoteUI";
+                    how = "comando remoto play";
                 }
             } catch (Exception e) {
                 how = "errore " + e.getClass().getSimpleName();
@@ -881,7 +881,7 @@ public final class MediaClient {
                 if (!ok) {
                     try {
                         remotePlay(true);
-                        extra = " · secondo tentativo con il tasto del servizio";
+                        extra = " · secondo tentativo con il comando remoto";
                     } catch (Exception e) {
                         extra = " · secondo tentativo non riuscito: " + e.getClass().getSimpleName();
                     }
@@ -1768,10 +1768,7 @@ public final class MediaClient {
         }
         // 0.3.9 (SWI68 1.2.0, issue #55): si segna l'accensione; la ripresa parte solo se l'auto è davvero accesa
         String w = why;
-        bg.post(() -> {
-            wakeWhy = w;
-            wakeAt = android.os.SystemClock.uptimeMillis();
-        });
+        bg.post(() -> wakeWhy = w);
         bg.removeCallbacks(powerWatch);
         bg.postDelayed(powerWatch, 9000);
     }
@@ -1781,11 +1778,10 @@ public final class MediaClient {
     private volatile VehicleClient vehicle;
     /** Accensione vista (avvio di Android, del launcher, risveglio dello schermo) in attesa dell'auto accesa. Solo su bg. */
     private String wakeWhy;
-    private long wakeAt;
     /** Stato del viaggio, solo sul thread bg: -1 non ancora letto, 0 auto spenta, 1 auto accesa. */
     private int tripState = -1;
     private int tripNo, tripResumes;
-    private boolean offLogged, unknownLogged;
+    private boolean offLogged;
     /** Sorgente avviata dal launcher in questo viaggio (0 = nessuna): allo spegnimento dell'auto si ferma. */
     private volatile int launcherStartedSrc;
     /** Per il Controllo funzioni: riprese nel viaggio in corso (più di 1 = errore) e ultima riga. */
@@ -1793,7 +1789,7 @@ public final class MediaClient {
     private static volatile String tripLast = "";
     private static final String K_TRIP = "viaggioNumero";
     public static final String K_RESUME_AUDIO = "riprendiAudio";
-    private static final long POWER_EVERY_MS = 10_000, POWER_UNKNOWN_MS = 60_000;
+    private static final long POWER_EVERY_MS = 10_000;
 
     public void setVehicle(VehicleClient v) {
         vehicle = v;
@@ -1837,15 +1833,13 @@ public final class MediaClient {
     private void watchPower() {
         VehicleClient v = vehicle;
         int on = v == null ? -1 : v.carOnNow();
-        if (on < 0) {
-            // stato dell'auto non leggibile: dopo 60 s dall'accensione si riprende come prima (scritto nel log), per non
-            // lasciare l'utente senza audio se il servizio dell'auto non risponde
-            if (wakeWhy == null || android.os.SystemClock.uptimeMillis() - wakeAt < POWER_UNKNOWN_MS) return;
-            if (!unknownLogged) {
-                unknownLogged = true;
-                Diag.put("media.avvio", "stato dell'auto non leggibile dopo 60 s (" + VehicleClient.powerText() + ") · " + wakeWhy + " · " + clock());
-            }
-            on = 1;
+        if (on < 0) return;   // servizi non pronti: si riprova al giro dopo
+        if (on == 1 && tripState == 1 && wakeWhy != null) {
+            // 0.4.0 (come la SWI69 0.5.0): "accensione" vista a viaggio già in corso (home ricreata, schermo riacceso):
+            // niente ripresa, solo una riga
+            tripLog("viaggio " + tripNo + " in corso · " + wakeWhy + " · saltata: ripresa già fatta in questo viaggio");
+            wakeWhy = null;
+            return;
         }
         if (on == 1 && tripState != 1) {
             boolean fresh = tripState == 0 || wakeWhy != null;
@@ -1879,7 +1873,6 @@ public final class MediaClient {
         } else if (on == 0 && tripState != 0) {
             boolean wasOn = tripState == 1;
             tripState = 0;
-            unknownLogged = false;
             if (wakeWhy != null && !offLogged) {
                 // accensione dell'infotainment con l'auto spenta (risveglio notturno, ricarica): non si avvia niente
                 offLogged = true;

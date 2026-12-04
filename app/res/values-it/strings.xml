@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Controllo funzioni in Impostazioni → Sistema: prova cosa funziona sull\'auto, solo leggendo</string>
     <string name="news_v032_5" formatted="false">Correzioni: tema giorno/notte, temperatura interna, Bluetooth all\'accensione, invio dei log, elenco stazioni</string>
     <string name="set_heat" formatted="false">Riscaldamento sedili e volante</string>
-    <string name="set_heat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia anche in marcia; il launcher non lo accende mai da solo.</string>
+    <string name="set_heat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia solo ad auto ferma; il launcher non lo accende mai da solo.</string>
     <string name="set_retro" formatted="false">Dopo la retromarcia torna all\'app di prima</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (anche da box), navigatore o l\'app che era aperta</string>
     <string name="set_quick" formatted="false">Pulsante in alto a destra</string>
@@ -714,7 +714,7 @@
     <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto o CarPlay nel riquadro, dal launcher. MG4Link: la mappa di Android Auto fornita da MG4Link. Un tocco apre a tutto schermo; mai durante una chiamata o in retromarcia.</string>
     <string name="aa_tile_label" formatted="false">Android Auto</string>
     <string name="heat_refused" formatted="false">L\'auto non ha accettato il comando: puoi cambiarlo dall\'app originale</string>
-    <string name="pip_jumped" formatted="false">Il navigatore è uscito dal riquadro ed è andato a tutto schermo: il navigatore in finestra è stato spento per questa app</string>
+    <string name="pip_jumped" formatted="false">Questa app non resta nel riquadro su questa auto: il riquadro torna quello di prima</string>
     <string name="tp_bluetooth" formatted="false">Bluetooth</string>
     <string name="tp_data" formatted="false">Dati mobili</string>
     <string name="tp_hotspot" formatted="false">Hotspot Wi-Fi</string>
@@ -837,7 +837,7 @@
     <string name="sec_drive" formatted="false">Guida</string>
     <string name="sec_drive_sub" formatted="false">Modalità, recupero, profili, quadro</string>
     <string name="set_heat_guida" formatted="false">Riscaldamento della batteria nel gruppo Guida</string>
-    <string name="set_heat_guida_sub" formatted="false">Un pulsante accanto a One Pedal, nel colore caldo quando è acceso. Si cambia anche in marcia.</string>
+    <string name="set_heat_guida_sub" formatted="false">Un pulsante accanto a One Pedal, nel colore caldo quando è acceso. Si cambia solo ad auto ferma.</string>
     <string name="set_quick_apps" formatted="false">App rapide</string>
     <string name="set_quick_apps_none" formatted="false">Nessuna app scelta</string>
     <string name="set_quick_apps_pick" formatted="false">Scegli</string>
@@ -878,4 +878,8 @@
     <string name="chk_star" formatted="false">Tasti ★ del volante</string>
     <string name="news_v039_5" formatted="false">Nuova sezione Guida: modalità di guida e recupero (anche in marcia), voci Custom, fino a 5 profili e tasti ★ del volante</string>
     <string name="news_v039_6" formatted="false">Fino a 3 app rapide accanto a Mappa/Media e gesto dal bordo basso come MG4 Swipe, sopra qualunque app</string>
+    <string name="news_v040b_1" formatted="false">Il tasto Home non accende più la radio sopra CarPlay o Android Auto e non cambia stazione: l\'audio riparte una volta sola, ad auto accesa</string>
+    <string name="news_v040b_2" formatted="false">Nuova sezione Guida: modalità di guida, recupero, voci Custom e profili di guida (Impostazioni → Guida)</string>
+    <string name="news_v040b_3" formatted="false">Gesto dal bordo basso ora acceso: scorri in su a sinistra per tornare indietro, a destra per la home. Si spegne in Impostazioni → Gesti</string>
+    <string name="news_v040b_4" formatted="false">App rapide accanto a Mappa/Media (da 0 a 3) e app nel riquadro mappe che si comandano col tocco</string>
 </resources>

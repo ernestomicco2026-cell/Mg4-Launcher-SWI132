@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Vérification des fonctions dans Réglages → Système : teste ce qui fonctionne sur la voiture, en lecture seule</string>
     <string name="news_v032_5" formatted="false">Corrections : thème jour/nuit, température intérieure, Bluetooth au démarrage, envoi des journaux, liste des stations</string>
     <string name="set_heat" formatted="false">Sièges et volant chauffants</string>
-    <string name="set_heat_sub" formatted="false">Comme dans l\'appli d\'origine : activé, la voiture chauffe la batterie d\'elle-même quand il le faut. Se change aussi en roulant ; le launcher ne l\'active jamais tout seul.</string>
+    <string name="set_heat_sub" formatted="false">Comme dans l\'appli d\'origine : si actif, la voiture chauffe la batterie toute seule quand il le faut. Modifiable uniquement à l\'arrêt ; le launcher ne l\'active jamais tout seul.</string>
     <string name="set_retro" formatted="false">Après la marche arrière, revenir à l\'appli précédente</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (aussi via box), navigation ou l\'appli qui était ouverte</string>
     <string name="set_quick" formatted="false">Bouton en haut à droite</string>
@@ -714,7 +714,7 @@
     <string name="aa_panel_sub_tile" formatted="false">Launcher : Android Auto ou CarPlay dans le panneau, depuis le launcher. MG4Link : la carte Android Auto fournie par MG4Link. Un appui ouvre en plein écran ; jamais pendant un appel ni en marche arrière.</string>
     <string name="aa_tile_label" formatted="false">Android Auto</string>
     <string name="heat_refused" formatted="false">La voiture n\'a pas accepté la commande : vous pouvez le modifier dans l\'appli d\'origine</string>
-    <string name="pip_jumped" formatted="false">Le navigateur est sorti du panneau et est passé en plein écran : le navigateur en fenêtre a été désactivé pour cette appli</string>
+    <string name="pip_jumped" formatted="false">Cette appli ne reste pas dans le panneau sur cette voiture : le panneau redevient comme avant</string>
     <string name="tp_bluetooth" formatted="false">Bluetooth</string>
     <string name="tp_data" formatted="false">Données mobiles</string>
     <string name="tp_hotspot" formatted="false">Point d\'accès Wi-Fi</string>
@@ -837,7 +837,7 @@
     <string name="sec_drive" formatted="false">Conduite</string>
     <string name="sec_drive_sub" formatted="false">Modes, récupération, profils, combiné</string>
     <string name="set_heat_guida" formatted="false">Chauffage de la batterie dans le groupe Conduite</string>
-    <string name="set_heat_guida_sub" formatted="false">Un bouton à côté de One Pedal, dans la couleur chaude quand il est activé. Se change aussi en roulant.</string>
+    <string name="set_heat_guida_sub" formatted="false">Un bouton à côté de One Pedal, en couleur chaude quand il est allumé. Modifiable uniquement à l\'arrêt.</string>
     <string name="set_quick_apps" formatted="false">Applis rapides</string>
     <string name="set_quick_apps_none" formatted="false">Aucune appli choisie</string>
     <string name="set_quick_apps_pick" formatted="false">Choisir</string>
@@ -878,4 +878,8 @@
     <string name="chk_star" formatted="false">Touches ★ du volant</string>
     <string name="news_v039_5" formatted="false">Nouvelle section Conduite : mode de conduite et récupération (aussi en roulant), réglages Personnalisé, jusqu\'à 5 profils et touches ★ du volant</string>
     <string name="news_v039_6" formatted="false">Jusqu\'à 3 applis rapides à côté de Carte/Médias et un glissement depuis le bord inférieur comme MG4 Swipe, par-dessus n\'importe quelle appli</string>
+    <string name="news_v040b_1" formatted="false">Le bouton Accueil ne lance plus la radio par-dessus CarPlay ou Android Auto et ne change plus de station : l\'audio reprend une seule fois, voiture allumée</string>
+    <string name="news_v040b_2" formatted="false">Nouvelle section Conduite : mode de conduite, récupération, réglages Custom et profils de conduite (Réglages → Conduite)</string>
+    <string name="news_v040b_3" formatted="false">Geste depuis le bord inférieur activé : glissez vers le haut à gauche pour revenir, à droite pour l\'accueil. À désactiver dans Réglages → Gestes</string>
+    <string name="news_v040b_4" formatted="false">Applis rapides à côté de Carte/Média (de 0 à 3) et applis dans le panneau de carte pilotables au toucher</string>
 </resources>

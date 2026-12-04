@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Feature check in Settings → System: tests what works on the car, by reading only</string>
     <string name="news_v032_5" formatted="false">Fixes: day/night theme, inside temperature, Bluetooth at start, log upload, station list</string>
     <string name="set_heat" formatted="false">Heated seats and steering wheel</string>
-    <string name="set_heat_sub" formatted="false">As in the original app: when on, the car warms the battery by itself when needed. It can be changed while driving too; the launcher never turns it on by itself.</string>
+    <string name="set_heat_sub" formatted="false">As in the original app: when on, the car warms the battery by itself when needed. Can only be changed when the car is stopped; the launcher never turns it on by itself.</string>
     <string name="set_retro" formatted="false">After reversing, go back to the previous app</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (also via box), navigation or the app that was open</string>
     <string name="set_quick" formatted="false">Top-right button</string>
@@ -714,7 +714,7 @@
     <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto or CarPlay in the panel, from the launcher. MG4Link: the Android Auto map provided by MG4Link. A tap opens full screen; never during a call or in reverse.</string>
     <string name="aa_tile_label" formatted="false">Android Auto</string>
     <string name="heat_refused" formatted="false">The car did not accept the command: you can change it in the original app</string>
-    <string name="pip_jumped" formatted="false">The navigator left the panel and went full screen: the navigator in a window has been turned off for this app</string>
+    <string name="pip_jumped" formatted="false">This app does not stay in the panel on this car: the panel goes back to how it was</string>
     <string name="tp_bluetooth" formatted="false">Bluetooth</string>
     <string name="tp_data" formatted="false">Mobile data</string>
     <string name="tp_hotspot" formatted="false">Wi-Fi hotspot</string>
@@ -837,7 +837,7 @@
     <string name="sec_drive" formatted="false">Driving</string>
     <string name="sec_drive_sub" formatted="false">Modes, regeneration, profiles, cluster</string>
     <string name="set_heat_guida" formatted="false">Battery heating in the Driving group</string>
-    <string name="set_heat_guida_sub" formatted="false">A button next to One Pedal, in the warm colour when on. Can be changed while driving too.</string>
+    <string name="set_heat_guida_sub" formatted="false">A button next to One Pedal, in the warm colour when on. Only changes when the car is stopped.</string>
     <string name="set_quick_apps" formatted="false">Quick apps</string>
     <string name="set_quick_apps_none" formatted="false">No app chosen</string>
     <string name="set_quick_apps_pick" formatted="false">Choose</string>
@@ -878,4 +878,8 @@
     <string name="chk_star" formatted="false">Steering wheel ★ keys</string>
     <string name="news_v039_5" formatted="false">New Driving section: drive mode and regeneration (while driving too), Custom settings, up to 5 profiles and steering wheel ★ keys</string>
     <string name="news_v039_6" formatted="false">Up to 3 quick apps next to Map/Media and a bottom-edge swipe like MG4 Swipe, over any app</string>
+    <string name="news_v040b_1" formatted="false">The Home button no longer starts the radio over CarPlay or Android Auto and no longer changes station: audio resumes only once, with the car on</string>
+    <string name="news_v040b_2" formatted="false">New Driving section: drive mode, regeneration, Custom settings and driving profiles (Settings → Driving)</string>
+    <string name="news_v040b_3" formatted="false">Bottom-edge gesture now on: swipe up on the left to go back, on the right for the home screen. Turn it off in Settings → Gestures</string>
+    <string name="news_v040b_4" formatted="false">Quick apps next to Map/Media (0 to 3) and apps in the map panel you can control by touch</string>
 </resources>

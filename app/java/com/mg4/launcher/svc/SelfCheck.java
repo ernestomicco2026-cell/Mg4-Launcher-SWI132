@@ -134,7 +134,7 @@ public final class SelfCheck {
         l.add(new Item("guida", R.string.chk_drive));
         l.add(new Item("profili", R.string.chk_profiles));
         l.add(new Item("quadro", R.string.chk_cluster));
-        l.add(new Item("tastiStella", R.string.chk_star));
+        if (StarKeys.AVAILABLE) l.add(new Item("tastiStella", R.string.chk_star));   // 0.4.0: esclusi per ora
         return l;
     }
 
@@ -156,6 +156,8 @@ public final class SelfCheck {
             try {
                 Diag.put("controllo.avvio", (why != null ? why : interactive ? "dalle impostazioni" : "automatico dopo l'aggiornamento") + " · "
                         + new java.text.SimpleDateFormat("dd/MM HH:mm:ss", java.util.Locale.US).format(new java.util.Date()));
+                // 0.4.0: controllo solo nel log: nessun servizio dei tasti ★ attivo (esclusi per ora)
+                Diag.put("controllo.tastiStella", StarKeys.offCheck(c));
                 // 120 s dall'avvio del launcher o dall'ultima accensione (risveglio dello schermo), il più recente
                 long deadline = Math.max(android.os.Process.getStartElapsedRealtime(), BootLog.powerOnAt()) + READY_WAIT_MS;
                 for (Item it : items) {
@@ -392,13 +394,15 @@ public final class SelfCheck {
             case "gestoBordo": {
                 // 1.2.0 (punto 9): striscia del bordo basso come finestra del launcher
                 com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
-                if (!pr.swipeBack()) { set(it, ABSENT, "opzione spenta", ""); break; }
+                // 0.4.0: acceso per tutti una volta sola (anche a chi aggiorna): la migrazione si vede qui
+                String mig = pr.raw().getBoolean("gestoBordoAcceso040", false) ? "acceso per tutti alla 0.4.0: fatto" : "acceso per tutti alla 0.4.0: NON ancora";
+                if (!pr.swipeBack()) { set(it, ABSENT, "opzione spenta (" + mig + ": spento poi a mano)", ""); break; }
                 if (EdgeGestures.mg4SwipeActive(c)) { set(it, ABSENT, "MG4 Swipe attiva: il gesto del launcher resta spento", ""); break; }
                 if (BottomSwipe.addFailed()) { set(it, FAIL, "striscia non creata (" + BottomSwipe.TYPE_NAME + ")", ""); break; }
                 String over = BottomSwipe.lastShownOver();
-                set(it, BottomSwipe.added() ? OK : ABSENT, BottomSwipe.added() ? "striscia creata (" + BottomSwipe.TYPE_NAME + ")"
+                set(it, BottomSwipe.added() ? OK : ABSENT, mig + " · " + (BottomSwipe.added() ? "striscia creata (" + BottomSwipe.TYPE_NAME + ")"
                         + (over.isEmpty() ? " · non ancora mostrata sopra un'altra app" : " · ultima volta attiva sopra " + over)
-                        : "striscia non ancora mostrata (launcher sempre davanti)", "");
+                        : "striscia non ancora mostrata (launcher sempre davanti)"), "");
                 break;
             }
             case "guida": {
@@ -435,7 +439,7 @@ public final class SelfCheck {
                 } catch (Exception e) {
                     app = false;
                 }
-                set(it, ABSENT, "non disponibile su questa auto · app del quadro " + (app ? "presente (modulo non previsto sulla SWI132)" : "assente"), "");
+                set(it, ABSENT, "non disponibile su questa auto: " + (app ? "modulo non previsto sulla SWI132" : "app del quadro assente"), "");
                 break;
             }
             case "spegnimento": {

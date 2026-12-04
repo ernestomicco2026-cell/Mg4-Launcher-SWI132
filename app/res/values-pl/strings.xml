@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Sprawdzanie funkcji w Ustawienia → System: sprawdza, co działa w samochodzie, tylko odczytując</string>
     <string name="news_v032_5" formatted="false">Poprawki: motyw dzień/noc, temperatura wewnątrz, Bluetooth przy uruchomieniu, wysyłanie logów, lista stacji</string>
     <string name="set_heat" formatted="false">Podgrzewane fotele i kierownica</string>
-    <string name="set_heat_sub" formatted="false">Jak w oryginalnej aplikacji: gdy włączone, auto samo grzeje baterię, kiedy trzeba. Można zmienić także w czasie jazdy; launcher nigdy nie włącza go sam.</string>
+    <string name="set_heat_sub" formatted="false">Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Zmiana tylko na postoju; launcher nigdy nie włącza go sam.</string>
     <string name="set_retro" formatted="false">Po cofaniu wróć do poprzedniej aplikacji</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (także przez box), nawigacja lub aplikacja, która była otwarta</string>
     <string name="set_quick" formatted="false">Przycisk w prawym górnym rogu</string>
@@ -714,7 +714,7 @@
     <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto lub CarPlay w panelu, z launchera. MG4Link: mapa Android Auto dostarczana przez MG4Link. Dotknięcie otwiera pełny ekran; nigdy podczas rozmowy ani na biegu wstecznym.</string>
     <string name="aa_tile_label" formatted="false">Android Auto</string>
     <string name="heat_refused" formatted="false">Samochód nie przyjął polecenia: możesz to zmienić w oryginalnej aplikacji</string>
-    <string name="pip_jumped" formatted="false">Nawigacja wyszła z panelu i przeszła na pełny ekran: nawigacja w oknie została wyłączona dla tej aplikacji</string>
+    <string name="pip_jumped" formatted="false">Ta aplikacja nie zostaje w panelu w tym samochodzie: panel wraca do poprzedniego wyglądu</string>
     <string name="tp_bluetooth" formatted="false">Bluetooth</string>
     <string name="tp_data" formatted="false">Dane mobilne</string>
     <string name="tp_hotspot" formatted="false">Hotspot Wi-Fi</string>
@@ -837,7 +837,7 @@
     <string name="sec_drive" formatted="false">Jazda</string>
     <string name="sec_drive_sub" formatted="false">Tryby, rekuperacja, profile, zegary</string>
     <string name="set_heat_guida" formatted="false">Grzanie baterii w grupie Jazda</string>
-    <string name="set_heat_guida_sub" formatted="false">Przycisk obok One Pedal, w ciepłym kolorze, gdy jest włączony. Można zmienić także w czasie jazdy.</string>
+    <string name="set_heat_guida_sub" formatted="false">Przycisk obok One Pedal, w ciepłym kolorze gdy włączony. Zmienia się tylko na postoju.</string>
     <string name="set_quick_apps" formatted="false">Szybkie aplikacje</string>
     <string name="set_quick_apps_none" formatted="false">Nie wybrano aplikacji</string>
     <string name="set_quick_apps_pick" formatted="false">Wybierz</string>
@@ -878,4 +878,8 @@
     <string name="chk_star" formatted="false">Przyciski ★ na kierownicy</string>
     <string name="news_v039_5" formatted="false">Nowa sekcja Jazda: tryb jazdy i odzysk (także w czasie jazdy), ustawienia Własne, do 5 profili i przyciski ★ na kierownicy</string>
     <string name="news_v039_6" formatted="false">Do 3 szybkich aplikacji obok Mapa/Multimedia i przesunięcie od dolnej krawędzi jak w MG4 Swipe, nad każdą aplikacją</string>
+    <string name="news_v040b_1" formatted="false">Przycisk Home nie włącza już radia nad CarPlay ani Android Auto i nie zmienia stacji: dźwięk wznawia się tylko raz, przy włączonym aucie</string>
+    <string name="news_v040b_2" formatted="false">Nowa sekcja Jazda: tryb jazdy, rekuperacja, ustawienia Custom i profile jazdy (Ustawienia → Jazda)</string>
+    <string name="news_v040b_3" formatted="false">Gest od dolnej krawędzi jest teraz włączony: przesuń w górę po lewej, aby wrócić, po prawej, aby przejść do ekranu głównego. Wyłączysz go w Ustawienia → Gesty</string>
+    <string name="news_v040b_4" formatted="false">Szybkie aplikacje obok Mapa/Media (od 0 do 3) i aplikacje w panelu mapy sterowane dotykiem</string>
 </resources>

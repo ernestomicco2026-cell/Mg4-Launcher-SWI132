@@ -87,6 +87,9 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         media.setVehicle(vehicle);   // 0.3.9: la ripresa dell'audio parte solo con l'auto accesa
         com.mg4.launcher.svc.DriveProfiles.start(this, vehicle);   // 0.3.9 (SWI68 1.2.0): profili di guida
         com.mg4.launcher.svc.BottomSwipe.start(this);   // 0.3.9 (SWI68 1.2.0): striscia del bordo basso, finestra del launcher
+        // 0.4.0: modulo nel quadro come la SWI69 (riga quadro.modulo): qui l'app del quadro non c'è
+        com.mg4.launcher.svc.Diag.put("quadro.modulo", "non disponibile su questa auto: app del quadro assente");
+        com.mg4.launcher.svc.StarKeys.retire(this);   // 0.4.0: tasti ★ esclusi per ora (chi li aveva li ritrova spenti)
         com.mg4.launcher.svc.ReverseReturn.init(this, media);
         nav = new NavClient(this);
         updater = new Updater(this);
@@ -482,6 +485,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.4.0":
+                return new int[]{R.string.news_v040b_1, R.string.news_v040b_2, R.string.news_v040b_3, R.string.news_v040b_4};
             case "0.3.9":
                 return new int[]{R.string.news_v039_5, R.string.news_v039_6, R.string.news_v039_1, R.string.news_v039_2, R.string.news_v039_3, R.string.news_v039_4};
             case "0.3.8":

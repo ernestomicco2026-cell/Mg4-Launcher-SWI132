@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Comprobación de funciones en Ajustes → Sistema: prueba qué funciona en el coche, solo leyendo</string>
     <string name="news_v032_5" formatted="false">Correcciones: tema día/noche, temperatura interior, Bluetooth al arrancar, envío de registros, lista de emisoras</string>
     <string name="set_heat" formatted="false">Calefacción de asientos y volante</string>
-    <string name="set_heat_sub" formatted="false">Como en la app original: si está activo, el coche calienta la batería solo cuando hace falta. También se cambia en marcha; el launcher nunca lo activa por sí solo.</string>
+    <string name="set_heat_sub" formatted="false">Como en la app original: si está activo, el coche calienta la batería solo cuando hace falta. Solo se cambia con el coche parado; el launcher nunca lo activa por su cuenta.</string>
     <string name="set_retro" formatted="false">Tras la marcha atrás, volver a la app anterior</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (también por box), navegador o la app que estaba abierta</string>
     <string name="set_quick" formatted="false">Botón arriba a la derecha</string>
@@ -714,7 +714,7 @@
     <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto o CarPlay en el panel, desde el launcher. MG4Link: el mapa de Android Auto que da MG4Link. Un toque abre a pantalla completa; nunca durante una llamada ni marcha atrás.</string>
     <string name="aa_tile_label" formatted="false">Android Auto</string>
     <string name="heat_refused" formatted="false">El coche no aceptó la orden: puedes cambiarlo desde la app original</string>
-    <string name="pip_jumped" formatted="false">El navegador salió del panel y pasó a pantalla completa: el navegador en ventana se ha desactivado para esta app</string>
+    <string name="pip_jumped" formatted="false">Esta app no se queda en el panel en este coche: el panel vuelve a ser como antes</string>
     <string name="tp_bluetooth" formatted="false">Bluetooth</string>
     <string name="tp_data" formatted="false">Datos móviles</string>
     <string name="tp_hotspot" formatted="false">Punto de acceso Wi-Fi</string>
@@ -837,7 +837,7 @@
     <string name="sec_drive" formatted="false">Conducción</string>
     <string name="sec_drive_sub" formatted="false">Modos, regeneración, perfiles, cuadro</string>
     <string name="set_heat_guida" formatted="false">Calefacción de la batería en el grupo Conducción</string>
-    <string name="set_heat_guida_sub" formatted="false">Un botón junto a One Pedal, en el color cálido cuando está activo. También se cambia en marcha.</string>
+    <string name="set_heat_guida_sub" formatted="false">Un botón junto a One Pedal, en color cálido cuando está encendido. Solo se cambia con el coche parado.</string>
     <string name="set_quick_apps" formatted="false">Apps rápidas</string>
     <string name="set_quick_apps_none" formatted="false">Ninguna app elegida</string>
     <string name="set_quick_apps_pick" formatted="false">Elegir</string>
@@ -878,4 +878,8 @@
     <string name="chk_star" formatted="false">Teclas ★ del volante</string>
     <string name="news_v039_5" formatted="false">Nueva sección Conducción: modo de conducción y regeneración (también en marcha), ajustes Personalizado, hasta 5 perfiles y teclas ★ del volante</string>
     <string name="news_v039_6" formatted="false">Hasta 3 apps rápidas junto a Mapa/Multimedia y gesto desde el borde inferior como MG4 Swipe, sobre cualquier app</string>
+    <string name="news_v040b_1" formatted="false">El botón Inicio ya no enciende la radio sobre CarPlay o Android Auto ni cambia de emisora: el audio se reanuda una sola vez, con el coche encendido</string>
+    <string name="news_v040b_2" formatted="false">Nueva sección Conducción: modo de conducción, regeneración, ajustes Custom y perfiles de conducción (Ajustes → Conducción)</string>
+    <string name="news_v040b_3" formatted="false">Gesto desde el borde inferior ahora activado: desliza hacia arriba a la izquierda para volver, a la derecha para el inicio. Se desactiva en Ajustes → Gestos</string>
+    <string name="news_v040b_4" formatted="false">Apps rápidas junto a Mapa/Media (de 0 a 3) y apps en el panel del mapa que se controlan tocando</string>
 </resources>

@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Ayarlar → Sistem\'de işlev kontrolü: araçta neyin çalıştığını yalnızca okuyarak dener</string>
     <string name="news_v032_5" formatted="false">Düzeltmeler: gündüz/gece teması, iç sıcaklık, açılışta Bluetooth, günlük gönderimi, istasyon listesi</string>
     <string name="set_heat" formatted="false">Koltuk ve direksiyon ısıtma</string>
-    <string name="set_heat_sub" formatted="false">Orijinal uygulamadaki gibi: açıkken araç gerektiğinde aküyü kendisi ısıtır. Sürüş sırasında da değiştirilebilir; başlatıcı onu asla kendi açmaz.</string>
+    <string name="set_heat_sub" formatted="false">Orijinal uygulamadaki gibi: açıksa araç gerektiğinde bataryayı kendisi ısıtır. Yalnızca araç dururken değiştirilir; launcher onu asla kendiliğinden açmaz.</string>
     <string name="set_retro" formatted="false">Geri vitesten sonra önceki uygulamaya dön</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (kutu ile de), navigasyon veya açık olan uygulama</string>
     <string name="set_quick" formatted="false">Sağ üstteki düğme</string>
@@ -714,7 +714,7 @@
     <string name="aa_panel_sub_tile" formatted="false">Launcher: panelde Android Auto veya CarPlay, launcher\'dan. MG4Link: MG4Link\'in sağladığı Android Auto haritası. Bir dokunuş tam ekran açar; arama sırasında veya geri viteste asla.</string>
     <string name="aa_tile_label" formatted="false">Android Auto</string>
     <string name="heat_refused" formatted="false">Araç komutu kabul etmedi: orijinal uygulamadan değiştirebilirsin</string>
-    <string name="pip_jumped" formatted="false">Navigasyon panelden çıkıp tam ekrana geçti: bu uygulama için pencerede navigasyon kapatıldı</string>
+    <string name="pip_jumped" formatted="false">Bu uygulama bu araçta panelde kalmıyor: panel eski haline dönüyor</string>
     <string name="tp_bluetooth" formatted="false">Bluetooth</string>
     <string name="tp_data" formatted="false">Mobil veri</string>
     <string name="tp_hotspot" formatted="false">Kişisel erişim noktası</string>
@@ -837,7 +837,7 @@
     <string name="sec_drive" formatted="false">Sürüş</string>
     <string name="sec_drive_sub" formatted="false">Modlar, rejenerasyon, profiller, gösterge</string>
     <string name="set_heat_guida" formatted="false">Sürüş grubunda batarya ısıtma</string>
-    <string name="set_heat_guida_sub" formatted="false">One Pedal\'ın yanında bir düğme, açıkken sıcak renkte. Sürüş sırasında da değiştirilebilir.</string>
+    <string name="set_heat_guida_sub" formatted="false">One Pedal yanında bir düğme, açıkken sıcak renkte. Yalnızca araç dururken değişir.</string>
     <string name="set_quick_apps" formatted="false">Hızlı uygulamalar</string>
     <string name="set_quick_apps_none" formatted="false">Uygulama seçilmedi</string>
     <string name="set_quick_apps_pick" formatted="false">Seç</string>
@@ -878,4 +878,8 @@
     <string name="chk_star" formatted="false">Direksiyon ★ tuşları</string>
     <string name="news_v039_5" formatted="false">Yeni Sürüş bölümü: sürüş modu ve rejenerasyon (sürüş sırasında da), Özel ayarlar, en fazla 5 profil ve direksiyon ★ tuşları</string>
     <string name="news_v039_6" formatted="false">Harita/Medya yanında en fazla 3 hızlı uygulama ve MG4 Swipe gibi alt kenardan kaydırma, her uygulamanın üzerinde</string>
+    <string name="news_v040b_1" formatted="false">Ana ekran tuşu artık CarPlay veya Android Auto üzerinde radyoyu açmıyor ve istasyon değiştirmiyor: ses yalnızca bir kez, araç açıkken devam eder</string>
+    <string name="news_v040b_2" formatted="false">Yeni Sürüş bölümü: sürüş modu, rejenerasyon, Custom ayarları ve sürüş profilleri (Ayarlar → Sürüş)</string>
+    <string name="news_v040b_3" formatted="false">Alt kenardan hareket artık açık: geri için solda, ana ekran için sağda yukarı kaydırın. Ayarlar → Hareketler bölümünden kapatılır</string>
+    <string name="news_v040b_4" formatted="false">Harita/Medya yanında hızlı uygulamalar (0 ile 3 arası) ve dokunarak kontrol edilen harita panelindeki uygulamalar</string>
 </resources>

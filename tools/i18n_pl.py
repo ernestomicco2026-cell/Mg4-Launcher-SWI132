@@ -614,7 +614,7 @@ PL = {
     "news_v034_1": "Animacja ładowania: startuje też przy włączonym ekranie i aucie stojącym na P; zatrzymuje się tylko w READY, w ruchu lub poza P",
     "news_v034_2": "Kabel ładowania wykrywany lepiej; nowy test „READY odczytany” w Kontroli funkcji; teksty przetłumaczone na wszystkie języki",
     "set_heat": "Podgrzewane fotele i kierownica",
-    "set_heat_sub": "Jak w oryginalnej aplikacji: gdy włączone, auto samo grzeje baterię, kiedy trzeba. Można zmienić także w czasie jazdy; launcher nigdy nie włącza go sam.",
+    "set_heat_sub": "Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Zmiana tylko na postoju; launcher nigdy nie włącza go sam.",
     "set_retro": "Po cofaniu wróć do poprzedniej aplikacji",
     "set_retro_sub": "CarPlay, Android Auto (także przez box), nawigacja lub aplikacja, która była otwarta",
     "set_quick": "Przycisk w prawym górnym rogu",
@@ -785,7 +785,7 @@ PL = {
     "aa_panel_sub_tile": "Launcher: Android Auto lub CarPlay w panelu, z launchera. MG4Link: mapa Android Auto dostarczana przez MG4Link. Dotknięcie otwiera pełny ekran; nigdy podczas rozmowy ani na biegu wstecznym.",
     "aa_tile_label": "Android Auto",
     "heat_refused": "Samochód nie przyjął polecenia: możesz to zmienić w oryginalnej aplikacji",
-    "pip_jumped": "Nawigacja wyszła z panelu i przeszła na pełny ekran: nawigacja w oknie została wyłączona dla tej aplikacji",
+    "pip_jumped": "Ta aplikacja nie zostaje w panelu w tym samochodzie: panel wraca do poprzedniego wyglądu",
     "tp_bluetooth": "Bluetooth",
     "tp_data": "Dane mobilne",
     "tp_hotspot": "Hotspot Wi-Fi",
@@ -909,7 +909,7 @@ PL = {
     "prf_temp": "Temperatura po stronie kierowcy",
     "sec_car2": "Samochód",
     "set_heat_guida": "Grzanie baterii w grupie Jazda",
-    "set_heat_guida_sub": "Przycisk obok One Pedal, w ciepłym kolorze, gdy jest włączony. Można zmienić także w czasie jazdy.",
+    "set_heat_guida_sub": "Przycisk obok One Pedal, w ciepłym kolorze gdy włączony. Zmienia się tylko na postoju.",
     "set_quick_apps": "Szybkie aplikacje",
     "set_quick_apps_none": "Nie wybrano aplikacji",
     "set_quick_apps_pick": "Wybierz",
@@ -952,4 +952,9 @@ PL = {
     # --- 0.3.9: novità parte 2 ---
     "news_v039_5": "Nowa sekcja Jazda: tryb jazdy i odzysk (także w czasie jazdy), ustawienia Własne, do 5 profili i przyciski ★ na kierownicy",
     "news_v039_6": "Do 3 szybkich aplikacji obok Mapa/Multimedia i przesunięcie od dolnej krawędzi jak w MG4 Swipe, nad każdą aplikacją",
+    # --- 0.4.0: novità (stesse frasi della SWI69 0.5.0) ---
+    "news_v040b_1": "Przycisk Home nie włącza już radia nad CarPlay ani Android Auto i nie zmienia stacji: dźwięk wznawia się tylko raz, przy włączonym aucie",
+    "news_v040b_2": "Nowa sekcja Jazda: tryb jazdy, rekuperacja, ustawienia Custom i profile jazdy (Ustawienia → Jazda)",
+    "news_v040b_3": "Gest od dolnej krawędzi jest teraz włączony: przesuń w górę po lewej, aby wrócić, po prawej, aby przejść do ekranu głównego. Wyłączysz go w Ustawienia → Gesty",
+    "news_v040b_4": "Szybkie aplikacje obok Mapa/Media (od 0 do 3) i aplikacje w panelu mapy sterowane dotykiem",
 }

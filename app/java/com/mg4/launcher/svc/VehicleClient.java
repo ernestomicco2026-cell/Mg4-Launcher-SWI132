@@ -104,11 +104,12 @@ public final class VehicleClient {
     /**
      * 0.3.9 (SWI68 1.2.0 punto 10, sulla SWI132): modalità di guida, recupero e voci Custom dal servizio impostazioni
      * veicolo (CarAdapterService R43, CarAdapterSettingManager → proprietà 0x2140a17c, 0x2140a191, 0x2140a18c-e):
-     * setDrivingMode 62 / getDrivingMode 63 (0-7 passati diretti: si mostrano 2 Eco, 3 Normal, 4 Sport, 6 Snow,
-     * 7 Custom come la SWI68); setRegenerativeLevel 159 / getRegenerativeLevel 160 (0-7 grezzi, nomi della SWI68:
-     * 0 Basso, 1 Medio, 2 Alto, 3 Adattivo, decisione di Ernesto del 04/12; il valore grezzo va nel log);
+     * setDrivingMode 62 / getDrivingMode 63 (2 Eco, 3 Normal, 4 Sport, 6 Snow, 7 Custom: verificato nella SystemUI R43,
+     * DrivingModeTile); setRegenerativeLevel 159 / getRegenerativeLevel 160 (0 Basso, 1 Medio, 2 Alto, 3 Adattivo:
+     * verificato nella SystemUI R43, RegenerativeTile);
      * getRegenerativeLevelEnable 161 solo nel log (significato non noto); Custom: potenza setDrivingPowerTrainMode 82 /
-     * get 83 con 2/3/4 (scala delle modalità, come dice MG4 Control per A9), sterzo setSteeringMode 154 / get 155,
+     * get 83 con 2/3/4 (scala delle modalità, come dice MG4 Control per A9; proprietà 0x2140a18c, accanto a sterzo
+     * 0x2140a18d e pedale del freno 0x2140a18e: le tre voci Custom), sterzo setSteeringMode 154 / get 155,
      * pedale del freno 156/157 (gli stessi del "Pedale freno" di prima).
      */
     private static final int VS_SET_DRIVE_MODE = 62, VS_GET_DRIVE_MODE = 63, VS_SET_REGEN = 159, VS_GET_REGEN = 160,
@@ -1208,8 +1209,8 @@ public final class VehicleClient {
      * 0.3.9: comando di guida con le regole del launcher, da un thread di lavoro (aspetta la rilettura):
      * <ul>
      * <li>valore attuale riletto subito prima: se non è valido non si manda niente; se è già quello, niente comando;</li>
-     * <li>modalità e recupero anche in marcia, come il tasto ★ del launcher originale SWI132 (com.saicmotor.drivemode.toggle /
-     * com.saicmotor.energy.toggle, bloccati solo in retromarcia) e come deciso da Ernesto il 04/12; qui non in R;</li>
+     * <li>modalità e recupero anche in marcia, come l'app originale e la tendina di sistema R43 (tessere Modalità e
+     * Recupero) e come la SWI68 1.2.0 e la SWI69 0.5.0 (decisione di Ernesto del 04/12);</li>
      * <li>voci Custom solo ad auto ferma (velocità letta, sotto 3 km/h) e solo con la modalità Custom;</li>
      * <li>rilettura dopo 1 s: se non è cambiato, l'esito è "non accettato".</li>
      * </ul>
@@ -1223,8 +1224,7 @@ public final class VehicleClient {
             IBinder st = vs();
             if (st == null) throw new RemoteException("servizio impostazioni veicolo assente");
             before = Rpc.callInt(st, VS, DRV_GET[kind]);
-            float sp = speedKmh();
-            int gear = gearNow();
+            float sp = kind >= DRV_POWER ? speedNow() : Float.NaN;   // voci Custom: velocità riletta subito prima
             if (!driveValid(kind, before) || !driveValid(kind, value)) {
                 res = DRV_UNAVAILABLE;
                 note = "valore non valido: nessun comando";
@@ -1232,16 +1232,14 @@ public final class VehicleClient {
                 res = DRV_SAME;
                 after = before;
                 note = "già così: nessun comando";
-            } else if (gear == GEAR_R) {
-                res = DRV_NOT_STOPPED;
-                note = "in retromarcia: nessun comando";
             } else if (kind >= DRV_POWER && Rpc.callInt(st, VS, VS_GET_DRIVE_MODE) != 7) {
                 res = DRV_NOT_CUSTOM;
                 note = "modalità non Custom: nessun comando";
             } else if (kind >= DRV_POWER && (Float.isNaN(sp) || sp >= 3f)) {
                 res = DRV_NOT_STOPPED;
-                note = "auto non ferma: nessun comando";
+                note = Float.isNaN(sp) ? "velocità non leggibile: nessun comando" : "auto non ferma: nessun comando";
             } else {
+                String extra = kind == DRV_REGEN ? " · getRegenerativeLevelEnable " + Rpc.callInt(st, VS, VS_GET_REGEN_ENABLE) : "";
                 Rpc.call(st, VS, DRV_SET[kind], p -> p.writeInt(value));
                 try {
                     Thread.sleep(DRIVE_REREAD_MS);
@@ -1250,7 +1248,8 @@ public final class VehicleClient {
                 }
                 after = Rpc.callInt(st, VS, DRV_GET[kind]);
                 res = after == value ? DRV_OK : DRV_REFUSED;
-                note = "comando " + DRV_METHOD[kind] + "(" + value + ") · " + speedTxt() + " · "
+                note = "comando " + DRV_METHOD[kind] + "(" + value + ") · " + (kind >= DRV_POWER
+                        ? String.format(java.util.Locale.US, "%.0f km/h", sp) : speedTxt()) + extra + " · "
                         + (res == DRV_OK ? "ok" : "NON accettato dall'auto");
             }
         } catch (Exception e) {
@@ -1801,8 +1800,12 @@ public final class VehicleClient {
                 before = batteryHeat();
                 speed = speedKmh();
                 if (!heatValid(before)) res = "valore non valido: nessun comando";
-                // 0.3.9 (decisione di Ernesto del 04/12): anche in marcia, come l'app di ricarica originale
-                else if (heatOn(before) == on) res = "già così: nessun comando";
+                else if (Float.isNaN(speed)) res = "velocità non leggibile: nessun comando";   // 0.4.9: non si dice "serve l'auto ferma"
+                else if (Math.abs(speed) >= 1f) {
+                    // 0.4.0 (decisione di Ernesto): SOLO ad auto ferma, velocità riletta qui subito prima del comando
+                    res = "auto in movimento (" + String.format(java.util.Locale.US, "%.0f", Math.abs(speed)) + " km/h): nessun comando";
+                    why = HEAT_NOT_STOPPED;
+                } else if (heatOn(before) == on) res = "già così: nessun comando";
                 else {
                     final int cmd = on ? 1 : 2;
                     boolean sent = bms.setInt(BMS_DRVNG_PTC_HEAT, cmd);
@@ -1814,7 +1817,7 @@ public final class VehicleClient {
                         Diag.put("ricarica.riscaldamento", "prima " + b + " (" + (heatOn(b) ? "acceso" : "spento") + ") · metodo "
                                 + "BMS DRVNG_PTC_HEAT 557904937 valore " + cmd + " (" + (on ? "accendi" : "spegni") + ")" + (sent ? "" : " (invio non riuscito)")
                                 + " · dopo " + (after == Integer.MIN_VALUE ? "non letto" : after + " (" + (!heatValid(after) ? "non disponibile" : heatOn(after) ? "acceso" : "spento") + ")")
-                                + " · velocità " + (Float.isNaN(sp) ? "non letta" : String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h") + " · "
+                                + " · velocità " + String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h · "
                                 + (ok ? "ok" : "NON accettato dall'auto: interruttore rimesso"));
                         last.batteryHeat = after == Integer.MIN_VALUE ? b : after;
                         final int a = last.batteryHeat;

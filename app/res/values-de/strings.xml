@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Funktionsprüfung unter Einstellungen → System: prüft nur lesend, was im Auto funktioniert</string>
     <string name="news_v032_5" formatted="false">Korrekturen: Tag/Nacht-Design, Innentemperatur, Bluetooth beim Start, Log-Versand, Senderliste</string>
     <string name="set_heat" formatted="false">Sitz- und Lenkradheizung</string>
-    <string name="set_heat_sub" formatted="false">Wie in der Original-App: wenn aktiv, heizt das Auto die Batterie bei Bedarf selbst. Auch während der Fahrt änderbar; der Launcher schaltet sie nie selbst ein.</string>
+    <string name="set_heat_sub" formatted="false">Wie in der Original-App: Wenn aktiv, heizt das Auto die Batterie bei Bedarf selbst. Nur bei stehendem Auto änderbar; der Launcher schaltet es nie von selbst ein.</string>
     <string name="set_retro" formatted="false">Nach dem Rückwärtsgang zur vorherigen App zurück</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (auch per Box), Navigation oder die zuvor geöffnete App</string>
     <string name="set_quick" formatted="false">Taste oben rechts</string>
@@ -714,7 +714,7 @@
     <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto oder CarPlay im Feld, vom Launcher. MG4Link: die Android-Auto-Karte von MG4Link. Ein Tippen öffnet das Vollbild; nie während eines Anrufs oder im Rückwärtsgang.</string>
     <string name="aa_tile_label" formatted="false">Android Auto</string>
     <string name="heat_refused" formatted="false">Das Auto hat den Befehl nicht angenommen: du kannst es in der Original-App ändern</string>
-    <string name="pip_jumped" formatted="false">Das Navi hat das Fenster verlassen und ist in den Vollbildmodus gewechselt: das Navi im Fenster wurde für diese App ausgeschaltet</string>
+    <string name="pip_jumped" formatted="false">Diese App bleibt in diesem Auto nicht im Feld: das Feld wird wieder wie vorher</string>
     <string name="tp_bluetooth" formatted="false">Bluetooth</string>
     <string name="tp_data" formatted="false">Mobile Daten</string>
     <string name="tp_hotspot" formatted="false">WLAN-Hotspot</string>
@@ -837,7 +837,7 @@
     <string name="sec_drive" formatted="false">Fahren</string>
     <string name="sec_drive_sub" formatted="false">Modi, Rekuperation, Profile, Kombiinstrument</string>
     <string name="set_heat_guida" formatted="false">Batterieheizung in der Gruppe Fahren</string>
-    <string name="set_heat_guida_sub" formatted="false">Eine Taste neben One Pedal, in der warmen Farbe, wenn aktiv. Auch während der Fahrt änderbar.</string>
+    <string name="set_heat_guida_sub" formatted="false">Eine Taste neben One Pedal, in warmer Farbe, wenn eingeschaltet. Nur im Stand änderbar.</string>
     <string name="set_quick_apps" formatted="false">Schnell-Apps</string>
     <string name="set_quick_apps_none" formatted="false">Keine App gewählt</string>
     <string name="set_quick_apps_pick" formatted="false">Wählen</string>
@@ -878,4 +878,8 @@
     <string name="chk_star" formatted="false">★-Tasten am Lenkrad</string>
     <string name="news_v039_5" formatted="false">Neuer Bereich Fahren: Fahrmodus und Rekuperation (auch während der Fahrt), Benutzerdefiniert-Einstellungen, bis zu 5 Profile und ★-Tasten am Lenkrad</string>
     <string name="news_v039_6" formatted="false">Bis zu 3 Schnell-Apps neben Karte/Medien und eine Wischgeste vom unteren Rand wie MG4 Swipe, über jeder App</string>
+    <string name="news_v040b_1" formatted="false">Die Home-Taste startet das Radio nicht mehr über CarPlay oder Android Auto und wechselt keinen Sender: Audio wird nur einmal fortgesetzt, bei eingeschaltetem Auto</string>
+    <string name="news_v040b_2" formatted="false">Neuer Bereich Fahren: Fahrmodus, Rekuperation, Custom-Einstellungen und Fahrprofile (Einstellungen → Fahren)</string>
+    <string name="news_v040b_3" formatted="false">Wischgeste vom unteren Rand jetzt an: links nach oben wischen für Zurück, rechts für den Startbildschirm. Ausschalten unter Einstellungen → Gesten</string>
+    <string name="news_v040b_4" formatted="false">Schnell-Apps neben Karte/Medien (0 bis 3) und Apps im Kartenfeld, die sich per Berührung steuern lassen</string>
 </resources>

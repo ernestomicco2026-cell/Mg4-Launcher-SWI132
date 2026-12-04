@@ -25,6 +25,41 @@ import android.os.SystemClock;
 public final class StarKeys {
     private StarKeys() {}
 
+    /**
+     * 0.4.0 (decisione di Ernesto): tasti ★ ESCLUSI per ora. Il codice resta per quando si deciderà, ma è spento e non
+     * raggiungibile: niente voce nelle impostazioni, niente riga nel Controllo funzioni, nessun tasto preso.
+     */
+    public static final boolean AVAILABLE = false;
+
+    /**
+     * 0.4.0: chi li aveva accesi nella 0.3.9 li ritrova spenti; il launcher non ha mai cambiato la funzione dei tasti
+     * nell'auto (star_key_function), quindi i tasti tornano a fare quello che decide l'auto. Una riga tasti.volante,
+     * una volta sola.
+     */
+    public static void retire(Context c) {
+        SharedPreferences p = sp(c);
+        if (p.getBoolean("stellaTolti040", false)) return;
+        boolean had = false;
+        SharedPreferences.Editor e = p.edit();
+        for (String k : new String[]{"stellaAttivi", "stellaCodiceS", "stellaCodiceD", "stellaSBreve", "stellaSLunga", "stellaDBreve",
+                "stellaDLunga", "stellaProfilo"}) {
+            if (p.contains(k)) {
+                had = true;
+                e.remove(k);
+            }
+        }
+        e.putBoolean("stellaTolti040", true).apply();
+        Diag.put("tasti.volante", "0.4.0: tasti ★ del launcher tolti per ora · " + (had ? "erano impostati nella 0.3.9: ora spenti" : "non erano impostati")
+                + " · nessun tasto preso, i tasti fanno quello che decide l'auto (" + carFunctions(c) + ")");
+    }
+
+    /** Controllo (solo log): i tasti ★ del launcher sono davvero spenti. */
+    public static String offCheck(Context c) {
+        boolean prefs = sp(c).contains("stellaCodiceS") || sp(c).contains("stellaCodiceD");
+        return (!AVAILABLE && learning < 0 && !prefs ? "ok: " : "ATTENZIONE: ") + "funzione " + (AVAILABLE ? "attiva" : "esclusa")
+                + " · passo guidato " + (learning < 0 ? "fermo" : "attivo") + " · tasti associati " + (prefs ? "sì" : "no");
+    }
+
     public static final int LEFT = 0, RIGHT = 1;
     /** Azioni (salvate come testo). APP è seguita dal pacchetto: "app:com.esempio". */
     public static final String A_NONE = "", A_HOME = "home", A_BACK = "back", A_APP = "app:", A_CLIMA = "clima", A_CAM = "360",
@@ -95,6 +130,7 @@ public final class StarKeys {
     private static final Runnable learnTimeout = () -> finishLearn(Integer.MIN_VALUE);
 
     public static void learn(Context c, int s, Learned cb) {
+        if (!AVAILABLE) return;
         app = c.getApplicationContext();
         learning = s;
         learnCb = cb;
@@ -130,6 +166,7 @@ public final class StarKeys {
      * thread principale (ricevitore).
      */
     public static boolean onKey(Context c, int raw, boolean down, boolean lp) {
+        if (!AVAILABLE) return false;   // 0.4.0: esclusi per ora, nessun tasto preso
         app = c.getApplicationContext();
         if (learning >= 0) {
             if (down && !lp) H.post(() -> finishLearn(raw));
