@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI132-0.4.0.apk"><img alt="Scarica / Download 0.4.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI132-0.4.1.apk"><img alt="Scarica / Download 0.4.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -43,22 +43,28 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.9-guida-notte.png" alt="Gruppo Guida con modalità, recupero e voci Custom (simulazione)" width="100%"><br>
-<sub>Gruppo <b>Guida</b>: modalità di guida, recupero e, in Custom, potenza, sterzo e pedale del freno · <i><b>Driving</b> group: drive mode, regeneration and, in Custom, power, steering and brake pedal</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.4.1-guida-notte.png" alt="Gruppo Guida con modalità, recupero, voci Custom e riscaldamento della batteria acceso (simulazione)" width="100%"><br>
+<sub>Gruppo <b>Guida</b>: modalità, recupero, voci Custom; il riscaldamento della batteria acceso è <b>rosso</b> · <i><b>Driving</b> group: drive mode, regeneration, Custom items; battery heating turns <b>red</b> when on</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.9-impostazioni-guida-giorno.png" alt="Impostazioni, sezione Guida (simulazione)" width="100%"><br>
 <sub>Sezione <b>Guida</b> delle impostazioni, di giorno · <i><b>Driving</b> settings section, day theme</i></sub></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.4.1-barra-ricarica-giorno.png" alt="Barra di ricarica con il riscaldamento della batteria acceso (simulazione)" width="100%"><br>
+<sub><b>Barra di ricarica</b>: il riscaldamento della batteria acceso diventa rosso, anche in marcia · <i><b>Charging bar</b>: battery heating turns red when on, also while driving</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.9-impostazioni-gesti-notte.png" alt="Impostazioni, gesti dal bordo basso (simulazione)" width="100%"><br>
 <sub><b>Gesti</b>: scorri in su dal bordo basso sopra qualunque app · <i><b>Gestures</b>: swipe up from the bottom edge over any app</i></sub></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.9-impostazioni-home-giorno.png" alt="Impostazioni, app rapide (simulazione)" width="100%"><br>
 <sub>Fino a <b>3 app rapide</b> accanto a Mappa/Media · <i>Up to <b>3 quick apps</b> next to Map/Media</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.8-impostazioni-media-notte.png" alt="Impostazioni, Android Auto nel riquadro mappe (simulazione)" width="100%"><br>
+<sub><b>Android Auto nel riquadro mappe</b>: Spento, dal launcher o con MG4Link · <i><b>Android Auto in the map panel</b>: Off, from the launcher or with MG4Link</i></sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.4-ricarica.gif" alt="Animazione di ricarica (simulazione)" width="100%"><br>
 <sub><b>Animazione di ricarica</b>: l'auto si gira, il cavo si aggancia e la carica scorre · <i><b>Charging animation</b>: the car turns, the cable plugs in and the charge flows</i></sub></td>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.3.8-impostazioni-media-notte.png" alt="Impostazioni, Android Auto nel riquadro mappe (simulazione)" width="100%"><br>
-<sub><b>Android Auto nel riquadro mappe</b>: Spento, dal launcher o con MG4Link · <i><b>Android Auto in the map panel</b>: Off, from the launcher or with MG4Link</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.4.1-impostazioni-ricarica-notte.png" alt="Impostazioni, sezione Ricarica con il riscaldamento della batteria (simulazione)" width="100%"><br>
+<sub>Sezione <b>Ricarica</b>: il riscaldamento della batteria si cambia anche in marcia · <i><b>Charging</b> section: battery heating can be changed while driving too</i></sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="screenshots/guida.png" alt="Gruppo Guida: corsia, One Pedal, assistente, pedale del freno" width="100%"><br>
@@ -168,7 +174,7 @@ semplice per aiutarmi a migliorarlo.
   lascia il posto (la musica resta nel pannello Media).
 - **Guida** (dalla 0.3.9): nel gruppo Guida della barra e nella sezione **Guida** delle impostazioni scegli modalità di
   guida (Eco, Normal, Sport, Neve, Custom) e recupero, anche in marcia; con Custom anche potenza, sterzo e risposta del
-  pedale del freno (da fermi). Fino a 5 **profili di guida** (all'accensione, col telefono o a mano). Il modulo nel quadro strumenti sulla SWI132 non c'è: il quadro disegna tutto da solo.
+  pedale del freno (da fermi). Fino a 5 **profili di guida** (all'accensione, col telefono o a mano). Il modulo nel quadro strumenti sulla SWI132 non c'è: il quadro disegna tutto da solo, e la voce non compare.
   Idee prese da **MG4 Control** di **SliDeeN**.
 - **Gesti**: scorri in su dal bordo basso sopra qualunque app: a sinistra Indietro, a destra il launcher (come MG4 Swipe).
 - **App**: scorri la home verso sinistra per le app dell'auto e quelle che installi tu,
@@ -211,7 +217,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI132-0.4.0.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI132-0.4.1.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -228,7 +234,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.4.0.apk
+   adb install -r -f MG4Launcher-SWI132-0.4.1.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -317,6 +323,20 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.4.1
+- **Riscaldamento intelligente della batteria anche in marcia**, come nell'app originale (issue SWI68 #37, grazie a
+  **confor1max**). Stato riletto prima del comando e dopo 2 s; se l'auto non lo accetta, il messaggio lo dice. Quando è
+  acceso il pulsante è tutto **rosso** (barra di ricarica, gruppo Guida, menu rapido) e sul pulsante Guida c'è un
+  puntino rosso. Nuovo tasto nel **menu rapido**.
+- **Telecamera degli indicatori nel riquadro auto** (PR #56 di **lukeet332**, grazie!): con la freccia il riquadro
+  dell'auto sfuma nella telecamera laterale dell'app 360 e poi torna. Spenta di serie (Impostazioni → Home); la voce
+  compare solo se c'è l'app 360 con l'anteprima (MG4 360 di **jamakr4**, solo per interoperabilità: nessun codice
+  copiato). La telecamera originale non viene mai toccata. Nuova riga nel Controllo funzioni.
+- **Gesto dal bordo basso**: chi l'aveva spento a mano lo trova spento (la 0.4.0 lo riaccendeva a tutti); resta acceso
+  di serie per chi non l'aveva mai scelto, come sulle altre versioni.
+- Modulo nel quadro: la voce non compare più (qui l'app del quadro non c'è). Controllo funzioni: riga "Tasti ★ del
+  volante (esclusi)".
 
 #### 0.4.0
 - **Gesto dal bordo basso acceso per tutti**, anche per chi aggiorna, con un avviso nelle novità che dice come
@@ -718,7 +738,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI132-0.4.0.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI132-0.4.1.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -734,7 +754,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.4.0.apk
+   adb install -r -f MG4Launcher-SWI132-0.4.1.apk
    ```
 2. Make it the default home:
    ```bash
@@ -821,6 +841,20 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.4.1
+- **Intelligent battery heating while driving too**, as in the original app (issue SWI68 #37, thanks to **confor1max**).
+  State re-read before the command and after 2 s; if the car does not accept it, the message says so. When on, the
+  button is all **red** (charging bar, Driving group, quick menu) and the Driving button shows a red dot. New key in
+  the **quick menu**.
+- **Indicator camera in the car card** (PR #56 by **lukeet332**, thank you!): with the turn signal on, the car card fades
+  into the 360 app side camera and then back. Off by default (Settings → Home); the setting appears only if the 360 app
+  with the preview is installed (MG4 360 by **jamakr4**, for interoperability only: no code copied). The original
+  camera is never touched. New line in the Function check.
+- **Bottom-edge gesture**: if you had turned it off by hand it stays off (0.4.0 turned it back on for everyone); it is
+  still on by default for those who never chose, as on the other versions.
+- Cluster module: the setting no longer appears (this car has no cluster app). Function check: line "Steering wheel ★
+  keys (excluded)".
 
 #### 0.4.0
 - **Bottom-edge gesture on for everyone**, also when updating, with a notice in the news popup that says how to turn it

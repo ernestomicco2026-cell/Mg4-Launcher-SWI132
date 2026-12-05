@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Funktionsprüfung unter Einstellungen → System: prüft nur lesend, was im Auto funktioniert</string>
     <string name="news_v032_5" formatted="false">Korrekturen: Tag/Nacht-Design, Innentemperatur, Bluetooth beim Start, Log-Versand, Senderliste</string>
     <string name="set_heat" formatted="false">Sitz- und Lenkradheizung</string>
-    <string name="set_heat_sub" formatted="false">Wie in der Original-App: Wenn aktiv, heizt das Auto die Batterie bei Bedarf selbst. Nur bei stehendem Auto änderbar; der Launcher schaltet es nie von selbst ein.</string>
+    <string name="set_heat_sub" formatted="false">Wie in der Original-App: Wenn aktiv, heizt das Auto die Batterie bei Bedarf selbst. Auch während der Fahrt änderbar; der Launcher schaltet es nie von selbst ein.</string>
     <string name="set_retro" formatted="false">Nach dem Rückwärtsgang zur vorherigen App zurück</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (auch per Box), Navigation oder die zuvor geöffnete App</string>
     <string name="set_quick" formatted="false">Taste oben rechts</string>
@@ -837,7 +837,7 @@
     <string name="sec_drive" formatted="false">Fahren</string>
     <string name="sec_drive_sub" formatted="false">Modi, Rekuperation, Profile, Kombiinstrument</string>
     <string name="set_heat_guida" formatted="false">Batterieheizung in der Gruppe Fahren</string>
-    <string name="set_heat_guida_sub" formatted="false">Eine Taste neben One Pedal, in warmer Farbe, wenn eingeschaltet. Nur im Stand änderbar.</string>
+    <string name="set_heat_guida_sub" formatted="false">Eine Taste neben One Pedal, ganz rot wenn eingeschaltet, mit rotem Punkt auf der Taste Fahren. Auch während der Fahrt änderbar.</string>
     <string name="set_quick_apps" formatted="false">Schnell-Apps</string>
     <string name="set_quick_apps_none" formatted="false">Keine App gewählt</string>
     <string name="set_quick_apps_pick" formatted="false">Wählen</string>
@@ -882,4 +882,13 @@
     <string name="news_v040b_2" formatted="false">Neuer Bereich Fahren: Fahrmodus, Rekuperation, Custom-Einstellungen und Fahrprofile (Einstellungen → Fahren)</string>
     <string name="news_v040b_3" formatted="false">Wischgeste vom unteren Rand jetzt an: links nach oben wischen für Zurück, rechts für den Startbildschirm. Ausschalten unter Einstellungen → Gesten</string>
     <string name="news_v040b_4" formatted="false">Schnell-Apps neben Karte/Medien (0 bis 3) und Apps im Kartenfeld, die sich per Berührung steuern lassen</string>
+    <string name="qm_batt_heat" formatted="false">Batterieheizung</string>
+    <string name="set_ind_cam" formatted="false">Indikatorkamera im Fahrzeugbereich</string>
+    <string name="set_ind_cam_sub">Beim Blinken blendet der ganze Fahrzeugbereich in die seitliche Kamera von %s über und wieder zurück. Standardmäßig aus</string>
+    <string name="chk_ind_cam" formatted="false">Indikatorkamera</string>
+    <string name="chk_star_keys" formatted="false">Lenkrad-★-Tasten (ausgeschlossen)</string>
+    <string name="news_v041_1" formatted="false">Intelligente Batterieheizung auch während der Fahrt, wie in der Original-App: rote Taste wenn eingeschaltet, roter Punkt auf der Gruppe Fahren und neue Taste im Schnellmenü</string>
+    <string name="news_v041_2" formatted="false">Indikatorkamera im Fahrzeugbereich: beim Blinken erscheint die seitliche Kamera der 360-App. Braucht die 360-App, standardmäßig aus (Einstellungen → Startseite). Danke an lukeet332</string>
+    <string name="set_logos_usb" formatted="false">Persönlicher Logo-Ordner</string>
+    <string name="set_logos_usb_sub" formatted="false">Lege MG4Launcher/loghi/&lt;Ländercode&gt;.zip auf einen USB-Stick: es installiert sich selbst, ohne Internet</string>
 </resources>

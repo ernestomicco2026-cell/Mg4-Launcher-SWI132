@@ -760,10 +760,8 @@ public final class SettingsView extends FrameLayout {
      * non c'è (nessun comando, nessuna finestra).
      */
     private void buildClusterModule(Context c, LinearLayout col) {
-        col.addView(label(c, L.s(R.string.cl_card)));
-        LinearLayout cc = card(c);
-        cc.addView(row(c, L.s(R.string.cl_title), L.s(R.string.cl_unavailable), spacer0(c), true));
-        col.addView(cc, topFull(14));
+        // 0.4.1 (come la SWI68 1.2.1 e la SWI69): senza l'app del quadro la voce resta NASCOSTA; il Controllo funzioni
+        // scrive "non disponibile su questa auto" (riga quadro). Sulla SWI132 l'app del quadro non c'è mai.
     }
 
     /** Nome del profilo per lo schermo ("Profilo N" se è vuoto). */
@@ -921,6 +919,15 @@ public final class SettingsView extends FrameLayout {
                     prefs.setCarPanel(i == 0);
                     host.settingsChanged(true);
                 }), false));
+        if (prefs.carPanel() && IndicatorCam.bridgeInstalled(c)) {
+            // 1.2.2 (PR #56 di lukeet332): telecamera degli indicatori nel riquadro auto; senza l'app 360 la voce non c'è
+            card.addView(row(c, L.s(R.string.set_ind_cam), L.f(R.string.set_ind_cam_sub, IndicatorCam.bridgeLabel(c)),
+                    toggle(c, prefs.indCam(), on -> {
+                        prefs.setIndCam(on);
+                        Diag.put("indicatore.camera", on ? "accesa" : "spenta");
+                        host.settingsChanged(true);
+                    }), false));
+        }
         if (!prefs.carPanel()) {
             String[] sv = {Prefs.SIDE_CLOCK, Prefs.SIDE_MAP, Prefs.SIDE_MEDIA, Prefs.SIDE_PHONE};
             String[] sn = {L.s(R.string.side_clock), L.s(R.string.tab_map), L.s(R.string.tab_media), L.s(R.string.tile_phone)};
@@ -1318,6 +1325,11 @@ public final class SettingsView extends FrameLayout {
         card.addView(row(c, L.s(R.string.set_logos_state), st.toString(), btns, true));
         col.addView(card, topFull(14));
 
+        // 0.4.1 (allineata alla SWI68): cartella loghi personali - solo informativa, l'installazione è automatica
+        col.addView(label(c, L.s(R.string.set_logos_usb)), top(30));
+        LinearLayout uc = card(c);
+        uc.addView(row(c, L.s(R.string.set_logos_usb), L.s(R.string.set_logos_usb_sub), spacer0(c), true));
+        col.addView(uc, topFull(14));
     }
 
     /** "Cambia" (elenco dei paesi) e, dalla 0.9.6, "Codice" per scrivere a mano un paese qualsiasi (es. US, NZ). */
@@ -1499,10 +1511,9 @@ public final class SettingsView extends FrameLayout {
             LinearLayout hc = card(c);
             hc.addView(row(c, L.s(R.string.cb_heat_title), L.s(R.string.set_heat_sub),
                     toggle(c, com.mg4.launcher.svc.VehicleClient.heatOn(heat), on -> vc.setBatteryHeat(on, (val, changed, why) -> {
-                        // 1.1.0 (issue #51): il messaggio dice il vero: auto non ferma, oppure comando non accettato
-                        if (!changed && why != com.mg4.launcher.svc.VehicleClient.HEAT_OTHER)
-                            android.widget.Toast.makeText(c, L.s(why == com.mg4.launcher.svc.VehicleClient.HEAT_NOT_STOPPED
-                                    ? R.string.heat_not_changed : R.string.heat_refused), android.widget.Toast.LENGTH_LONG).show();
+                        // 1.1.0 (issue #51): il messaggio dice il vero; 1.2.2: anche in marcia, resta solo "non accettato"
+                        if (!changed && why == com.mg4.launcher.svc.VehicleClient.HEAT_REFUSED)
+                            android.widget.Toast.makeText(c, L.s(R.string.heat_refused), android.widget.Toast.LENGTH_LONG).show();
                         if (isAttachedToWindow() && section == SEC_CHARGE) reshow();
                     })), true));
             col.addView(hc, topFull(14));

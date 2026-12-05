@@ -134,7 +134,8 @@ public final class SelfCheck {
         l.add(new Item("guida", R.string.chk_drive));
         l.add(new Item("profili", R.string.chk_profiles));
         l.add(new Item("quadro", R.string.chk_cluster));
-        if (StarKeys.AVAILABLE) l.add(new Item("tastiStella", R.string.chk_star));   // 0.4.0: esclusi per ora
+        l.add(new Item("tastiStella", R.string.chk_star_keys));   // 0.4.1 (SWI68 1.2.1): riga "esclusi"
+        l.add(new Item("telecameraIndicatori", R.string.chk_ind_cam));
         return l;
     }
 
@@ -394,15 +395,15 @@ public final class SelfCheck {
             case "gestoBordo": {
                 // 1.2.0 (punto 9): striscia del bordo basso come finestra del launcher
                 com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
-                // 0.4.0: acceso per tutti una volta sola (anche a chi aggiorna): la migrazione si vede qui
-                String mig = pr.raw().getBoolean("gestoBordoAcceso040", false) ? "acceso per tutti alla 0.4.0: fatto" : "acceso per tutti alla 0.4.0: NON ancora";
-                if (!pr.swipeBack()) { set(it, ABSENT, "opzione spenta (" + mig + ": spento poi a mano)", ""); break; }
+                // 0.4.1 (SWI68 1.2.2): acceso di serie per chi non l'aveva mai scelto (anche chi aggiorna); la scelta fatta a mano resta
+                if (!BottomSwipe.onForAllDone(c)) { set(it, FAIL, "regola di serie non applicata", ""); break; }
+                if (!pr.swipeBack()) { set(it, ABSENT, "spento a mano (Impostazioni → Gesti)", ""); break; }
                 if (EdgeGestures.mg4SwipeActive(c)) { set(it, ABSENT, "MG4 Swipe attiva: il gesto del launcher resta spento", ""); break; }
                 if (BottomSwipe.addFailed()) { set(it, FAIL, "striscia non creata (" + BottomSwipe.TYPE_NAME + ")", ""); break; }
                 String over = BottomSwipe.lastShownOver();
-                set(it, BottomSwipe.added() ? OK : ABSENT, mig + " · " + (BottomSwipe.added() ? "striscia creata (" + BottomSwipe.TYPE_NAME + ")"
+                set(it, BottomSwipe.added() ? OK : ABSENT, BottomSwipe.added() ? "striscia creata (" + BottomSwipe.TYPE_NAME + ")"
                         + (over.isEmpty() ? " · non ancora mostrata sopra un'altra app" : " · ultima volta attiva sopra " + over)
-                        : "striscia non ancora mostrata (launcher sempre davanti)"), "");
+                        : "striscia non ancora mostrata (launcher sempre davanti)", "");
                 break;
             }
             case "guida": {
@@ -424,12 +425,6 @@ public final class SelfCheck {
                 else set(it, lo == 1 ? OK : FAIL, head + " · ultima: " + DriveProfiles.lastText(), "");
                 break;
             }
-            case "tastiStella": {
-                // 0.3.9 (punto 14): sola lettura: tasti associati, azioni scelte, funzione che l'auto dà ai tasti ★
-                if (!StarKeys.enabled(c)) { set(it, ABSENT, "spenti · " + StarKeys.state(c), ""); break; }
-                set(it, StarKeys.configured(c) ? OK : ABSENT, StarKeys.state(c), "");
-                break;
-            }
             case "quadro": {
                 // 0.3.9 (SWI68 1.2.0 punto 13): sulla SWI132 l'app del quadro non c'è, il quadro disegna tutto da solo
                 boolean app;
@@ -440,6 +435,31 @@ public final class SelfCheck {
                     app = false;
                 }
                 set(it, ABSENT, "non disponibile su questa auto: " + (app ? "modulo non previsto sulla SWI132" : "app del quadro assente"), "");
+                break;
+            }
+            case "tastiStella": {
+                // 0.4.1 (SWI68 1.2.1): tasti ★ del volante esclusi (decisione di Ernesto): nessun ricevitore del launcher per i tasti
+                // del volante di SystemUI e nessuna impostazione dei tasti ★
+                java.util.List<android.content.pm.ResolveInfo> rs = c.getPackageManager().queryBroadcastReceivers(
+                        new android.content.Intent("com.saic.keyevent.hardkey.report").setPackage(c.getPackageName()), 0);
+                // SWI132: le scelte della 0.3.9 si chiamavano "stella…" (cancellate dalla 0.4.0, StarKeys.retire); e il passo
+                // guidato non deve essere attivo (StarKeys.offCheck)
+                boolean prefs = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getAll().keySet().toString().contains("stellaCodice")
+                        || !StarKeys.offCheck(c).startsWith("ok");
+                set(it, rs.isEmpty() && !prefs ? OK : FAIL, rs.isEmpty() && !prefs ? "nessun servizio dei tasti ★ attivo (esclusi per ora)"
+                        : "trovato qualcosa dei tasti ★: ricevitori " + rs.size() + (prefs ? ", impostazioni salvate" : ""), "");
+                break;
+            }
+            case "telecameraIndicatori": {
+                // 0.4.1 (SWI68 1.2.2, PR #56 di lukeet332): anteprima laterale dell'app 360 nel riquadro auto, spenta di serie
+                com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
+                if (!installed(c, "com.drivehub.kamera")) { set(it, ABSENT, "app 360 (com.drivehub.kamera) non installata: la voce non compare", ""); break; }
+                if (!pr.indCam()) { set(it, ABSENT, "spenta (di serie) · Impostazioni → Home", ""); break; }
+                if (!pr.carPanel()) { set(it, ABSENT, "riquadro auto nascosto", ""); break; }
+                String br = Diag.value("indicatore.bridge");
+                String cam = Diag.value("indicatore.camera");
+                boolean bad = br.contains("non disponibile") || br.contains("non riuscito") || br.contains("caduto");
+                set(it, bad ? FAIL : OK, "ponte: " + br + " · riquadro: " + cam, "");
                 break;
             }
             case "spegnimento": {

@@ -1780,8 +1780,8 @@ public final class VehicleClient {
      * (EvCharge: ChargeSettingFragment → CarBMSManager.setGlobalProperty(ID_DRVNG_PTC_HEAT 557904937, 1 accende, 2 spegne)).
      * 0.4.9 (issue SWI68 #51): il valore LETTO vale 0 = acceso, 1 = spento (vedi heatOn), come MG4 Energia (CarBackend,
      * stessa proprietà) la cui prova dei comandi riesce sulla SWI69. Fino alla 0.4.8 il launcher leggeva al contrario.
-     * Solo ad auto FERMA: velocità riletta qui, subito prima del comando (se non si legge non si invia). Rilettura dopo
-     * 2 s: se non è cambiato l'interruttore torna com'era. done sul thread principale. Il launcher non lo accende mai da
+     * 0.4.1 (SWI68 1.2.2): si cambia ANCHE IN MARCIA, come nell'app originale; stato riletto subito prima. Rilettura
+     * dopo 2 s: se non è cambiato l'interruttore torna com'era e il messaggio lo dice. done sul thread principale. Il launcher non lo accende mai da
      * solo: solo quando lo chiede l'utente. Log ricarica.riscaldamento.
      */
     public void setBatteryHeat(boolean on, HeatDone done) {
@@ -1800,12 +1800,9 @@ public final class VehicleClient {
                 before = batteryHeat();
                 speed = speedKmh();
                 if (!heatValid(before)) res = "valore non valido: nessun comando";
-                else if (Float.isNaN(speed)) res = "velocità non leggibile: nessun comando";   // 0.4.9: non si dice "serve l'auto ferma"
-                else if (Math.abs(speed) >= 1f) {
-                    // 0.4.0 (decisione di Ernesto): SOLO ad auto ferma, velocità riletta qui subito prima del comando
-                    res = "auto in movimento (" + String.format(java.util.Locale.US, "%.0f", Math.abs(speed)) + " km/h): nessun comando";
-                    why = HEAT_NOT_STOPPED;
-                } else if (heatOn(before) == on) res = "già così: nessun comando";
+                // 0.4.1 (SWI68 1.2.2, decisione di Ernesto, issue SWI68 #37): ANCHE IN MARCIA, come l'app originale; la
+                // velocità si legge solo per il log
+                else if (heatOn(before) == on) res = "già così: nessun comando";
                 else {
                     final int cmd = on ? 1 : 2;
                     boolean sent = bms.setInt(BMS_DRVNG_PTC_HEAT, cmd);
@@ -1817,7 +1814,7 @@ public final class VehicleClient {
                         Diag.put("ricarica.riscaldamento", "prima " + b + " (" + (heatOn(b) ? "acceso" : "spento") + ") · metodo "
                                 + "BMS DRVNG_PTC_HEAT 557904937 valore " + cmd + " (" + (on ? "accendi" : "spegni") + ")" + (sent ? "" : " (invio non riuscito)")
                                 + " · dopo " + (after == Integer.MIN_VALUE ? "non letto" : after + " (" + (!heatValid(after) ? "non disponibile" : heatOn(after) ? "acceso" : "spento") + ")")
-                                + " · velocità " + String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h · "
+                                + " · velocità " + (Float.isNaN(sp) ? "non letta" : String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h") + " · "
                                 + (ok ? "ok" : "NON accettato dall'auto: interruttore rimesso"));
                         last.batteryHeat = after == Integer.MIN_VALUE ? b : after;
                         final int a = last.batteryHeat;

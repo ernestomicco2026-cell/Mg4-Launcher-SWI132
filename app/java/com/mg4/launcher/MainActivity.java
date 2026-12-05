@@ -485,6 +485,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.4.1":
+                return new int[]{R.string.news_v041_1, R.string.news_v041_2, R.string.news_v040b_3};   // + avviso del gesto
             case "0.4.0":
                 return new int[]{R.string.news_v040b_1, R.string.news_v040b_2, R.string.news_v040b_3, R.string.news_v040b_4};
             case "0.3.9":
@@ -860,6 +862,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     @Override
     public void openSettings() {
+        // 1.2.2 (PR #56): le impostazioni coprono la home: la telecamera del riquadro si stacca e torna alla chiusura
+        com.mg4.launcher.ui.IndicatorCam.releaseActive("impostazioni", 3000);
         if (settings == null) {
             settings = new SettingsView(this, theme, prefs, this);
             root.addView(settings, new FrameLayout.LayoutParams(-1, -1));

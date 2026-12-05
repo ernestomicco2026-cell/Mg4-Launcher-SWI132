@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Ayarlar → Sistem\'de işlev kontrolü: araçta neyin çalıştığını yalnızca okuyarak dener</string>
     <string name="news_v032_5" formatted="false">Düzeltmeler: gündüz/gece teması, iç sıcaklık, açılışta Bluetooth, günlük gönderimi, istasyon listesi</string>
     <string name="set_heat" formatted="false">Koltuk ve direksiyon ısıtma</string>
-    <string name="set_heat_sub" formatted="false">Orijinal uygulamadaki gibi: açıksa araç gerektiğinde bataryayı kendisi ısıtır. Yalnızca araç dururken değiştirilir; launcher onu asla kendiliğinden açmaz.</string>
+    <string name="set_heat_sub" formatted="false">Orijinal uygulamadaki gibi: açıksa araç gerektiğinde bataryayı kendisi ısıtır. Sürüş sırasında da değiştirilebilir; launcher onu asla kendiliğinden açmaz.</string>
     <string name="set_retro" formatted="false">Geri vitesten sonra önceki uygulamaya dön</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (kutu ile de), navigasyon veya açık olan uygulama</string>
     <string name="set_quick" formatted="false">Sağ üstteki düğme</string>
@@ -837,7 +837,7 @@
     <string name="sec_drive" formatted="false">Sürüş</string>
     <string name="sec_drive_sub" formatted="false">Modlar, rejenerasyon, profiller, gösterge</string>
     <string name="set_heat_guida" formatted="false">Sürüş grubunda batarya ısıtma</string>
-    <string name="set_heat_guida_sub" formatted="false">One Pedal yanında bir düğme, açıkken sıcak renkte. Yalnızca araç dururken değişir.</string>
+    <string name="set_heat_guida_sub" formatted="false">One Pedal yanında bir düğme, açıkken tamamen kırmızı, Sürüş düğmesinde kırmızı bir nokta ile. Sürüş sırasında da değişir.</string>
     <string name="set_quick_apps" formatted="false">Hızlı uygulamalar</string>
     <string name="set_quick_apps_none" formatted="false">Uygulama seçilmedi</string>
     <string name="set_quick_apps_pick" formatted="false">Seç</string>
@@ -882,4 +882,13 @@
     <string name="news_v040b_2" formatted="false">Yeni Sürüş bölümü: sürüş modu, rejenerasyon, Custom ayarları ve sürüş profilleri (Ayarlar → Sürüş)</string>
     <string name="news_v040b_3" formatted="false">Alt kenardan hareket artık açık: geri için solda, ana ekran için sağda yukarı kaydırın. Ayarlar → Hareketler bölümünden kapatılır</string>
     <string name="news_v040b_4" formatted="false">Harita/Medya yanında hızlı uygulamalar (0 ile 3 arası) ve dokunarak kontrol edilen harita panelindeki uygulamalar</string>
+    <string name="qm_batt_heat" formatted="false">Batarya ısıtma</string>
+    <string name="set_ind_cam" formatted="false">Araç panelinde sinyal kamerası</string>
+    <string name="set_ind_cam_sub">Sinyal verildiğinde tüm araç paneli %s yan kamerasına geçer ve sonra geri döner. Varsayılan olarak kapalı</string>
+    <string name="chk_ind_cam" formatted="false">Sinyal kamerası</string>
+    <string name="chk_star_keys" formatted="false">Direksiyon ★ tuşları (hariç)</string>
+    <string name="news_v041_1" formatted="false">Akıllı batarya ısıtma sürüş sırasında da, orijinal uygulamadaki gibi: açıkken kırmızı düğme, Sürüş grubunda kırmızı nokta ve hızlı menüde yeni tuş</string>
+    <string name="news_v041_2" formatted="false">Araç panelinde sinyal kamerası: sinyal verildiğinde 360 uygulamasının yan kamerası görünür. 360 uygulaması gerekir, varsayılan olarak kapalı (Ayarlar → Ana ekran). lukeet332\'e teşekkürler</string>
+    <string name="set_logos_usb" formatted="false">Kişisel logo klasörü</string>
+    <string name="set_logos_usb_sub" formatted="false">MG4Launcher/loghi/&lt;ülke kodu&gt;.zip dosyasını bir USB belleğe koy: internet olmadan kendiliğinden kurulur</string>
 </resources>

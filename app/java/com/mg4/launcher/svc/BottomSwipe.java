@@ -85,17 +85,38 @@ public final class BottomSwipe {
         H.post(BottomSwipe::check);
     }
 
+    /** Segno che la regola di serie è già stata applicata (una volta sola); da lì conta solo la scelta a mano. */
+    static final String K_ON_040 = "gestoBordoAcceso040";
+
     /**
-     * 0.4.0 (decisione di Ernesto del 04/12, come la SWI69 0.5.0): il gesto dal bordo basso si accende per tutti, una
-     * volta sola (anche a chi aggiorna); l'avviso con il modo per spegnerlo è nelle novità della 0.4.0. Con MG4 Swipe
-     * attiva resta spento da solo. Chi poi lo spegne in Impostazioni → Gesti lo trova spento.
+     * Decisione di Ernesto del 04/12 (uguale alle 4 varianti): gesto dal bordo basso ACCESO DI SERIE anche per chi
+     * aggiorna e non l'aveva mai scelto; chi l'aveva spento a mano lo trova spento. Avviso nelle novità (Impostazioni →
+     * Gesti). Con MG4 Swipe attiva la striscia resta spenta da sola (hiddenWhy).
+     * <p>
+     * 0.4.1 (come la SWI68 1.2.2 e la SWI69 0.5.2): la 0.4.0 lo accendeva a tutti, anche a chi l'aveva spento a mano. Ora
+     * la chiave "scorriPerTornare" salvata vuol dire "scelta dell'utente" e si rispetta. Unica eccezione: la 0.3.9
+     * scriveva da sola "spento" a chi aggiornava; quel valore non è una scelta. Si riconosce dall'ultima versione delle
+     * novità ancora salvata ("0.3.9": il popup delle novità si aggiorna 1,5 s dopo, quindi qui si legge ancora quella di
+     * prima). Chi è passato dalla 0.4.0 ha già K_ON_040 e non si tocca più.
      */
     private static void defaultForNewInstall(Context c) {
         android.content.SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
-        if (sp.getBoolean("gestoBordoAcceso040", false)) return;
+        if (sp.getBoolean(K_ON_040, false)) return;
+        boolean had = sp.contains("scorriPerTornare");
+        String prevNews = sp.getString("novitaVersione", "");
+        boolean from039 = had && "0.3.9".equals(prevNews);   // scritto dalla 0.3.9, non dall'utente
+        boolean chosen = had && !from039;
         boolean before = sp.getBoolean("scorriPerTornare", false);
-        sp.edit().putBoolean("scorriPerTornare", true).putBoolean("gestoBordoAcceso040", true).apply();
-        Diag.put("home.gesto", "0.4.0: gesto dal bordo basso acceso per tutti (prima " + (before ? "acceso" : "spento") + "), avviso nelle novità");
+        android.content.SharedPreferences.Editor e = sp.edit().putBoolean(K_ON_040, true);
+        if (!chosen) e.putBoolean("scorriPerTornare", true);
+        e.apply();
+        Diag.put("home.gesto", "opzione bordo basso: " + (chosen ? "scelta a mano, lasciata " + (before ? "accesa" : "spenta")
+                : "accesa di serie (" + (had ? "valore scritto dalla 0.3.9" : "mai scelta") + ")") + ", avviso nelle novità");
+    }
+
+    /** Per il controllo automatico: la regola di serie è stata applicata. */
+    public static boolean onForAllDone(Context c) {
+        return c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean(K_ON_040, false);
     }
 
     public static String lastShownOver() {

@@ -1,6 +1,6 @@
 {
-  "version": "0.4.0",
-  "apk": "releases/MG4Launcher-SWI132-0.4.0.apk",
-  "size": 1529991,
-  "notes": "Gesto dal bordo basso acceso anche per chi aggiorna (si spegne da Impostazioni → Gesti; con MG4 Swipe attiva resta spento da solo); tasti ★ del volante tolti per ora; riscaldamento della batteria di nuovo solo ad auto ferma; il popup delle novità mostra quelle di questa versione."
+  "version": "0.4.1",
+  "apk": "releases/MG4Launcher-SWI132-0.4.1.apk",
+  "size": 1546375,
+  "notes": "Riscaldamento della batteria anche in marcia, come l'app originale: pulsante rosso quando è acceso, puntino rosso sul gruppo Guida e nuovo tasto nel menu rapido; telecamera degli indicatori nel riquadro auto (serve l'app 360, spenta di serie); il gesto dal bordo basso resta spento per chi l'aveva spento a mano; voce del quadro tolta (la SWI132 non ha l'app del quadro)."
 }

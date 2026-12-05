@@ -614,7 +614,7 @@ PL = {
     "news_v034_1": "Animacja ładowania: startuje też przy włączonym ekranie i aucie stojącym na P; zatrzymuje się tylko w READY, w ruchu lub poza P",
     "news_v034_2": "Kabel ładowania wykrywany lepiej; nowy test „READY odczytany” w Kontroli funkcji; teksty przetłumaczone na wszystkie języki",
     "set_heat": "Podgrzewane fotele i kierownica",
-    "set_heat_sub": "Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Zmiana tylko na postoju; launcher nigdy nie włącza go sam.",
+    "set_heat_sub": "Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Można zmieniać także w czasie jazdy; launcher nigdy nie włącza go sam.",
     "set_retro": "Po cofaniu wróć do poprzedniej aplikacji",
     "set_retro_sub": "CarPlay, Android Auto (także przez box), nawigacja lub aplikacja, która była otwarta",
     "set_quick": "Przycisk w prawym górnym rogu",
@@ -909,7 +909,7 @@ PL = {
     "prf_temp": "Temperatura po stronie kierowcy",
     "sec_car2": "Samochód",
     "set_heat_guida": "Grzanie baterii w grupie Jazda",
-    "set_heat_guida_sub": "Przycisk obok One Pedal, w ciepłym kolorze gdy włączony. Zmienia się tylko na postoju.",
+    "set_heat_guida_sub": "Przycisk obok One Pedal, cały czerwony gdy włączony, z czerwoną kropką na przycisku Jazda. Można zmieniać także w czasie jazdy.",
     "set_quick_apps": "Szybkie aplikacje",
     "set_quick_apps_none": "Nie wybrano aplikacji",
     "set_quick_apps_pick": "Wybierz",
@@ -957,4 +957,15 @@ PL = {
     "news_v040b_2": "Nowa sekcja Jazda: tryb jazdy, rekuperacja, ustawienia Custom i profile jazdy (Ustawienia → Jazda)",
     "news_v040b_3": "Gest od dolnej krawędzi jest teraz włączony: przesuń w górę po lewej, aby wrócić, po prawej, aby przejść do ekranu głównego. Wyłączysz go w Ustawienia → Gesty",
     "news_v040b_4": "Szybkie aplikacje obok Mapa/Media (od 0 do 3) i aplikacje w panelu mapy sterowane dotykiem",
+    # --- 0.4.1 (dalla SWI68 1.2.2): batteria in marcia, telecamera degli indicatori ---
+    "qm_batt_heat": "Ogrzewanie akumulatora",
+    "set_ind_cam": "Kamera kierunkowskazów w panelu auta",
+    "set_ind_cam_sub": "Po włączeniu kierunkowskazu cały panel auta przechodzi w kamerę boczną %s, a potem wraca. Domyślnie wyłączona",
+    "chk_ind_cam": "Kamera kierunkowskazów",
+    "chk_star_keys": "Przyciski ★ na kierownicy (wyłączone)",
+    "news_v041_1": "Inteligentne grzanie baterii także w czasie jazdy, jak w oryginalnej aplikacji: czerwony przycisk gdy włączone, czerwona kropka na grupie Jazda i nowy klawisz w szybkim menu",
+    "news_v041_2": "Kamera kierunkowskazów w panelu auta: po włączeniu kierunkowskazu pojawia się kamera boczna aplikacji 360. Wymaga aplikacji 360, domyślnie wyłączona (Ustawienia → Ekran główny). Dzięki dla lukeet332",
+    # --- 0.4.1: cartella loghi personali (come la SWI68) ---
+    "set_logos_usb": "Folder osobistych logo",
+    "set_logos_usb_sub": "Umieść MG4Launcher/loghi/<kod kraju>.zip na pamięci USB: instaluje się sam, bez internetu",
 }

@@ -472,7 +472,7 @@
     <string name="news_v032_4" formatted="false">Sprawdzanie funkcji w Ustawienia → System: sprawdza, co działa w samochodzie, tylko odczytując</string>
     <string name="news_v032_5" formatted="false">Poprawki: motyw dzień/noc, temperatura wewnątrz, Bluetooth przy uruchomieniu, wysyłanie logów, lista stacji</string>
     <string name="set_heat" formatted="false">Podgrzewane fotele i kierownica</string>
-    <string name="set_heat_sub" formatted="false">Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Zmiana tylko na postoju; launcher nigdy nie włącza go sam.</string>
+    <string name="set_heat_sub" formatted="false">Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Można zmieniać także w czasie jazdy; launcher nigdy nie włącza go sam.</string>
     <string name="set_retro" formatted="false">Po cofaniu wróć do poprzedniej aplikacji</string>
     <string name="set_retro_sub" formatted="false">CarPlay, Android Auto (także przez box), nawigacja lub aplikacja, która była otwarta</string>
     <string name="set_quick" formatted="false">Przycisk w prawym górnym rogu</string>
@@ -837,7 +837,7 @@
     <string name="sec_drive" formatted="false">Jazda</string>
     <string name="sec_drive_sub" formatted="false">Tryby, rekuperacja, profile, zegary</string>
     <string name="set_heat_guida" formatted="false">Grzanie baterii w grupie Jazda</string>
-    <string name="set_heat_guida_sub" formatted="false">Przycisk obok One Pedal, w ciepłym kolorze gdy włączony. Zmienia się tylko na postoju.</string>
+    <string name="set_heat_guida_sub" formatted="false">Przycisk obok One Pedal, cały czerwony gdy włączony, z czerwoną kropką na przycisku Jazda. Można zmieniać także w czasie jazdy.</string>
     <string name="set_quick_apps" formatted="false">Szybkie aplikacje</string>
     <string name="set_quick_apps_none" formatted="false">Nie wybrano aplikacji</string>
     <string name="set_quick_apps_pick" formatted="false">Wybierz</string>
@@ -882,4 +882,13 @@
     <string name="news_v040b_2" formatted="false">Nowa sekcja Jazda: tryb jazdy, rekuperacja, ustawienia Custom i profile jazdy (Ustawienia → Jazda)</string>
     <string name="news_v040b_3" formatted="false">Gest od dolnej krawędzi jest teraz włączony: przesuń w górę po lewej, aby wrócić, po prawej, aby przejść do ekranu głównego. Wyłączysz go w Ustawienia → Gesty</string>
     <string name="news_v040b_4" formatted="false">Szybkie aplikacje obok Mapa/Media (od 0 do 3) i aplikacje w panelu mapy sterowane dotykiem</string>
+    <string name="qm_batt_heat" formatted="false">Ogrzewanie akumulatora</string>
+    <string name="set_ind_cam" formatted="false">Kamera kierunkowskazów w panelu auta</string>
+    <string name="set_ind_cam_sub">Po włączeniu kierunkowskazu cały panel auta przechodzi w kamerę boczną %s, a potem wraca. Domyślnie wyłączona</string>
+    <string name="chk_ind_cam" formatted="false">Kamera kierunkowskazów</string>
+    <string name="chk_star_keys" formatted="false">Przyciski ★ na kierownicy (wyłączone)</string>
+    <string name="news_v041_1" formatted="false">Inteligentne grzanie baterii także w czasie jazdy, jak w oryginalnej aplikacji: czerwony przycisk gdy włączone, czerwona kropka na grupie Jazda i nowy klawisz w szybkim menu</string>
+    <string name="news_v041_2" formatted="false">Kamera kierunkowskazów w panelu auta: po włączeniu kierunkowskazu pojawia się kamera boczna aplikacji 360. Wymaga aplikacji 360, domyślnie wyłączona (Ustawienia → Ekran główny). Dzięki dla lukeet332</string>
+    <string name="set_logos_usb" formatted="false">Folder osobistych logo</string>
+    <string name="set_logos_usb_sub" formatted="false">Umieść MG4Launcher/loghi/&lt;kod kraju&gt;.zip na pamięci USB: instaluje się sam, bez internetu</string>
 </resources>
