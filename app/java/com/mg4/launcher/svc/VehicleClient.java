@@ -568,12 +568,26 @@ public final class VehicleClient {
         readCarProps(s);
         s.headlights = DayNight.headlights();
         readChargeSignals(s);
+        // 0.4.2 (SWI68 1.2.3): marcia, velocità a 10 km/h, READY e accensione nella scatola nera, solo quando cambiano
+        try {
+            long tIgn = android.os.SystemClock.uptimeMillis();
+            if (tIgn - boxIgnAt > 5000) {   // accensione riletta al massimo ogni 5 s
+                boxIgnAt = tIgn;
+                boxIgn = ignitionNow();
+            }
+            SafetyPause.vehicle(s.gear, s.speedKmh, s.ready, boxIgn);
+        } catch (Throwable ignored) {
+        }
         last = s;
         lastShared = s;
         main.post(() -> {
             if (listener != null) listener.onVehicleState(s);
         });
     }
+
+    /** 0.4.2: ultima accensione letta per la scatola nera (IGNITION_STATE), e quando. */
+    private int boxIgn = Integer.MIN_VALUE;
+    private long boxIgnAt;
 
     private boolean loopSupported = true;
     private boolean fanDirSupported = true, rearDefrostSupported = true;

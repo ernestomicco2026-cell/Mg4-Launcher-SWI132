@@ -968,4 +968,11 @@ PL = {
     # --- 0.4.1: cartella loghi personali (come la SWI68) ---
     "set_logos_usb": "Folder osobistych logo",
     "set_logos_usb_sub": "Umieść MG4Launcher/loghi/<kod kraju>.zip na pamięci USB: instaluje się sam, bez internetu",
+    # --- 0.4.2 ---
+    "set_nav_audio_title": "Nawigacja i audio",
+    "chk_unlock_boot": "Start przed odblokowaniem",
+    "chk_black_box": "Czarna skrzynka",
+    "chk_permissions": "Uprawnienia launchera",
+    "news_v123_1": "Poprawki: launcher już się nie zawiesza przy starcie, ustawienie „Domyślna nawigacja” znów w proporcjach, diagnostyka bez fałszywych błędów",
+    "news_v123_2": "Czarna skrzynka: po nieoczekiwanym restarcie systemu launcher sam wysyła, co działo się wcześniej (tylko przy włączonym „Wysyłaj logi automatycznie”)",
 }

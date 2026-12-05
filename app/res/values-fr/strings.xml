@@ -891,4 +891,10 @@
     <string name="news_v041_2" formatted="false">Caméra des clignotants dans l\'encadré voiture : au clignotant, la caméra latérale de l\'appli 360 apparaît. Nécessite l\'appli 360, désactivée par défaut (Réglages → Accueil). Merci à lukeet332</string>
     <string name="set_logos_usb" formatted="false">Dossier de logos personnels</string>
     <string name="set_logos_usb_sub" formatted="false">Mets MG4Launcher/loghi/&lt;code pays&gt;.zip sur une clé USB : il s\'installe seul, sans internet</string>
+    <string name="set_nav_audio_title" formatted="false">Navigation et audio</string>
+    <string name="chk_unlock_boot" formatted="false">Démarrage avant déverrouillage</string>
+    <string name="chk_black_box" formatted="false">Boîte noire</string>
+    <string name="chk_permissions" formatted="false">Autorisations du launcher</string>
+    <string name="news_v123_1" formatted="false">Corrections : plus de plantage du launcher au démarrage, réglage « Navigateur par défaut » de nouveau proportionné, diagnostic sans fausses erreurs</string>
+    <string name="news_v123_2" formatted="false">Boîte noire : après un redémarrage inattendu de l\'infodivertissement, le launcher envoie tout seul ce qui s\'est passé avant (seulement avec « Envoyer les journaux automatiquement » activé)</string>
 </resources>

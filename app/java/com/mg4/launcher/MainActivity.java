@@ -77,6 +77,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             root.postDelayed(saveDiag, 15000);
             return;
         }
+        com.mg4.launcher.svc.BlackBox.start(this);   // 0.4.2 (SWI68 1.2.3): scatola nera (se il servizio di accessibilità non l'ha già avviata)
         catalog = new AppCatalog(this);
         vehicle = new VehicleClient(this);
         conn = new com.mg4.launcher.svc.ConnClient(this);
@@ -94,6 +95,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         nav = new NavClient(this);
         updater = new Updater(this);
         logs = new com.mg4.launcher.svc.LogUploader(this);
+        // 0.4.2 (SWI68 1.2.3): rapporto di un riavvio inatteso (scatola nera), quando il ponte dei log è partito
+        getWindow().getDecorView().postDelayed(() -> com.mg4.launcher.svc.BlackBox.sendPendingIfAllowed(getApplicationContext()), 45_000);
         // 0.3.2: Controllo funzioni (sola lettura) e controllo automatico 60 s dopo l'avvio di una versione nuova
         com.mg4.launcher.svc.SelfCheck.bind(vehicle, media, logs);
         // 0.3.2: tasti al volante (log media.tastiVolante; avanti/indietro alla USB 2 quando serve)
@@ -485,6 +488,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.4.2":
+                return new int[]{R.string.news_v123_1, R.string.news_v123_2};
             case "0.4.1":
                 return new int[]{R.string.news_v041_1, R.string.news_v041_2, R.string.news_v040b_3};   // + avviso del gesto
             case "0.4.0":

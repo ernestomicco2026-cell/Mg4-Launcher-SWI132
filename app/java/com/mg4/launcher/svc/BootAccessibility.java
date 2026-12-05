@@ -158,6 +158,7 @@ public final class BootAccessibility extends AccessibilityService {
             Diag.put("avvio.accessibilita", "inattivo (firmware non " + Firmware.THIS + ")");
             return;
         }
+        BlackBox.start(this);   // 0.4.2 (SWI68 1.2.3): scatola nera, anche prima dello sblocco (memoria device protected)
         StartGuard.markA11y();
         BottomSwipe.start(this);   // 0.3.9 (SWI68 1.2.0): la striscia del bordo basso c'è anche prima che si apra il launcher
         CrashGuard.install(this);
@@ -243,6 +244,9 @@ public final class BootAccessibility extends AccessibilityService {
             return;
         }
         if (e == null || e.getPackageName() == null) return;
+        // 0.4.2 (SWI68 1.2.3): app davanti nella scatola nera (solo il pacchetto), anche prima dello sblocco
+        if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !StartGuard.otherDisplay(e.getPackageName().toString()))
+            BlackBox.foreground(e.getPackageName().toString());
         if (!started || !StartGuard.a11yConnected) return;   // firmware sbagliato o utente non ancora sbloccato
         String pkg = e.getPackageName().toString();
 

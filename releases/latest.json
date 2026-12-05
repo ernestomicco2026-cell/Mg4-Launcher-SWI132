@@ -1,6 +1,6 @@
 {
-  "version": "0.4.1",
-  "apk": "releases/MG4Launcher-SWI132-0.4.1.apk",
-  "size": 1546375,
-  "notes": "Riscaldamento della batteria anche in marcia, come l'app originale: pulsante rosso quando è acceso, puntino rosso sul gruppo Guida e nuovo tasto nel menu rapido; telecamera degli indicatori nel riquadro auto (serve l'app 360, spenta di serie); il gesto dal bordo basso resta spento per chi l'aveva spento a mano; voce del quadro tolta (la SWI132 non ha l'app del quadro)."
+  "version": "0.4.2",
+  "apk": "releases/MG4Launcher-SWI132-0.4.2.apk",
+  "size": 1562759,
+  "notes": "Correzioni: nessun crash del launcher all'accensione prima dello sblocco; scatola nera che dopo un riavvio inatteso manda da sola cosa è successo prima; voce Navigatore predefinito di nuovo proporzionata; diagnostica senza falsi errori."
 }

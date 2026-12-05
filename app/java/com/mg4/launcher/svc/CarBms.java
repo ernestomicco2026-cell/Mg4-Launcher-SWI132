@@ -194,13 +194,20 @@ public final class CarBms {
         Object m = bms;
         Method s = setProperty;
         if (m == null || s == null) return false;
+        long t0 = android.os.SystemClock.uptimeMillis();
+        boolean ok = false;
         try {
             s.invoke(m, Integer.class, id, 0, value);
+            ok = true;
             return true;
         } catch (Throwable e) {
             Throwable c = e.getCause() != null ? e.getCause() : e;
             Diag.error("bms.comando.0x" + Integer.toHexString(id), c.toString());
             return false;
+        } finally {
+            // 0.4.2: comando all'auto nella scatola nera (proprietà, valore, esito, millisecondi)
+            BlackBox.line("auto BMS: 0x" + Integer.toHexString(id) + " = " + value + " " + (ok ? "ok" : "errore") + " · "
+                    + (android.os.SystemClock.uptimeMillis() - t0) + " ms");
         }
     }
 

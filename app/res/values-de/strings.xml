@@ -891,4 +891,10 @@
     <string name="news_v041_2" formatted="false">Indikatorkamera im Fahrzeugbereich: beim Blinken erscheint die seitliche Kamera der 360-App. Braucht die 360-App, standardmäßig aus (Einstellungen → Startseite). Danke an lukeet332</string>
     <string name="set_logos_usb" formatted="false">Persönlicher Logo-Ordner</string>
     <string name="set_logos_usb_sub" formatted="false">Lege MG4Launcher/loghi/&lt;Ländercode&gt;.zip auf einen USB-Stick: es installiert sich selbst, ohne Internet</string>
+    <string name="set_nav_audio_title" formatted="false">Navigation und Audio</string>
+    <string name="chk_unlock_boot" formatted="false">Start vor dem Entsperren</string>
+    <string name="chk_black_box" formatted="false">Blackbox</string>
+    <string name="chk_permissions" formatted="false">Launcher-Berechtigungen</string>
+    <string name="news_v123_1" formatted="false">Korrekturen: kein Absturz des Launchers mehr beim Start, Einstellung „Standard-Navigator“ wieder ausgewogen, Diagnose ohne falsche Fehler</string>
+    <string name="news_v123_2" formatted="false">Blackbox: Nach einem unerwarteten Neustart des Infotainments sendet der Launcher selbst, was vorher passiert ist (nur mit „Logs automatisch senden“ an)</string>
 </resources>

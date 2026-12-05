@@ -891,4 +891,10 @@
     <string name="news_v041_2" formatted="false">Telecamera degli indicatori nel riquadro auto: con la freccia compare la telecamera laterale dell\'app 360. Serve l\'app 360, spenta di serie (Impostazioni → Home). Grazie a lukeet332</string>
     <string name="set_logos_usb" formatted="false">Cartella loghi personali</string>
     <string name="set_logos_usb_sub" formatted="false">Metti MG4Launcher/loghi/&lt;codice paese&gt;.zip su una chiavetta USB: si installa da solo, senza internet</string>
+    <string name="set_nav_audio_title" formatted="false">Navigazione e audio</string>
+    <string name="chk_unlock_boot" formatted="false">Avvio prima dello sblocco</string>
+    <string name="chk_black_box" formatted="false">Scatola nera</string>
+    <string name="chk_permissions" formatted="false">Permessi del launcher</string>
+    <string name="news_v123_1" formatted="false">Correzioni: niente più crash del launcher all\'accensione, voce \"Navigatore predefinito\" di nuovo proporzionata, diagnostica senza falsi errori</string>
+    <string name="news_v123_2" formatted="false">Scatola nera: dopo un riavvio inatteso dell\'infotainment il launcher manda da solo cosa è successo prima (solo con \"Invio automatico dei log\" acceso)</string>
 </resources>

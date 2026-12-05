@@ -891,4 +891,10 @@
     <string name="news_v041_2" formatted="false">Indicator camera in the car card: with the turn signal on, the 360 app side camera appears. Needs the 360 app, off by default (Settings → Home). Thanks to lukeet332</string>
     <string name="set_logos_usb" formatted="false">Personal logos folder</string>
     <string name="set_logos_usb_sub" formatted="false">Put MG4Launcher/loghi/&lt;country code&gt;.zip on a USB stick: it installs by itself, without internet</string>
+    <string name="set_nav_audio_title" formatted="false">Navigation and audio</string>
+    <string name="chk_unlock_boot" formatted="false">Start before unlock</string>
+    <string name="chk_black_box" formatted="false">Black box</string>
+    <string name="chk_permissions" formatted="false">Launcher permissions</string>
+    <string name="news_v123_1" formatted="false">Fixes: no more launcher crashes at start-up, \"Default navigator\" setting back in proportion, diagnostics without false errors</string>
+    <string name="news_v123_2" formatted="false">Black box: after an unexpected restart of the infotainment the launcher sends what happened before by itself (only with \"Send logs automatically\" on)</string>
 </resources>
