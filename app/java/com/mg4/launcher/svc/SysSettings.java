@@ -17,6 +17,17 @@ public final class SysSettings {
     private static final String BRIGHTNESS = "screen_brightness", BRIGHTNESS_MODE = "screen_brightness_mode";
     private static volatile Context app;
 
+    /**
+     * 1.3.0 (punto 3): volume della voce del navigatore, come le impostazioni audio SAIC (R69): stesso servizio, azione
+     * com.saicmotor.service.systemsettings.ISmartSoundService, interfaccia ISmartSoundService: getVolume 40 (tipo),
+     * setVolume 41 (tipo, volume, flag), getMaxVolume 42 (tipo). Tipo 4 = uso 12 (indicazioni del navigatore) nel
+     * servizio. Dipende dal firmware SWI68 (R69).
+     */
+    static final String SND = "com.saicmotor.sdk.systemsettings.ISmartSoundService";
+    private static final String SND_ACTION = "com.saicmotor.service.systemsettings.ISmartSoundService";
+    private static final int SND_GET = 40, SND_SET = 41, SND_MAX = 42, TYPE_NAV = 4;
+    private static ServiceLink sndLink;
+
     private SysSettings() {}
 
     /** Ricorda il contesto dell'app e collega il CarService per il volume della voce (una volta sola). */
@@ -70,6 +81,50 @@ public final class SysSettings {
             } catch (InterruptedException e) {
                 return;
             }
+        }
+    }
+
+    // ---- 0.5.0 (SWI68 1.3.0, tendina): stessa interfaccia della SWI68 ----------------------------------------------
+    // Sulla SWI132 il volume della voce passa dal CarAudioManager (navVoice, valori min..max): qui si porta a 0..max-min.
+
+    /** Volume della voce del navigatore (0..max), -1 se non leggibile. Da un thread di lavoro: aspetta il CarService. */
+    public static int navVolume() {
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) waitAudio(1500);
+        int[] v = navVoice();
+        return v == null ? -1 : v[0] - v[1];
+    }
+
+    public static int navVolumeMax() {
+        int[] v = navVoice();
+        return v == null ? -1 : v[2] - v[1];
+    }
+
+    public static void setNavVolume(int v) throws Exception {
+        int[] r = navVoice();
+        if (r == null) throw new IllegalStateException("volume della voce non leggibile");
+        setNavVoice(Math.max(r[1], Math.min(r[2], r[1] + v)));
+    }
+
+    /**
+     * "Spegni schermo" come la tendina di sistema SWI132 R43 (SystemUI QSPanelView → DisplayController.setScreenLockState):
+     * Settings.System "screen_off_state" = 1. La SystemUI lo osserva, spegne lo schermo e manda com.saic.conn.display.report;
+     * lo schermo si riaccende toccandolo. Serve WRITE_SETTINGS (già nel manifest). Sulla SWI68 è un broadcast di SystemUI.
+     */
+    public static void screenOff(Context c) {
+        try {
+            Settings.System.putInt(c.getContentResolver(), "screen_off_state", 1);
+        } catch (Throwable e) {
+            Diag.error("tendina.schermo", e.toString());
+        }
+    }
+
+    /** true se la SystemUI SAIC con lo spegnimento dello schermo c'è (SWI132: la SystemUI del firmware). */
+    public static boolean saicSystem(Context c) {
+        try {
+            c.getPackageManager().getPackageInfo("com.android.systemui", 0);
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 

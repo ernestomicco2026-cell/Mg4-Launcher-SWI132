@@ -1717,19 +1717,20 @@ public final class VehicleClient {
         press(BIND_HVAC, AC, AC_SWITCH_REAR_DEFROST, false, AC_GET_REAR_DEFROST, predicted(AC_GET_REAR_DEFROST, last.rearDefrostOn), "clima.lunotto");
     }
 
-    /** 0.3.5: apre o chiude una direzione dell'aria (sette modi SAIC, almeno una resta aperta). */
-    public void toggleAirDirection(int direction) {
-        if (bg == null || !last.connected || last.blowerMode < 0) return;
+    /**
+     * 0.5.0 (SWI68 1.3.0, punto 6): direzione dell'aria scelta direttamente (uno dei sette modi SAIC, 0..6, come MG4
+     * Clima), con rilettura. Usata dal tasto "Direzione dell'aria" del menu Clima (viso → viso+piedi → piedi →
+     * parabrezza+piedi) e dallo sbrinamento rapido. SWI132: ICarHvacService, codice della direzione già usato dalla 0.3.5.
+     */
+    public void setAirMode(int mode) {
+        if (bg == null || !last.connected || mode < 0 || mode > 6) return;
         bg.post(() -> {
-            int current = predicted(AC_GET_FAN_DIR, last.blowerMode);
-            int next = AirflowModes.toggle(current, direction);
-            if (next == current) return;
             try {
                 IBinder a = sub(BIND_HVAC);
                 if (a == null) return;
-                Rpc.call(a, AC, AC_SET_FAN_DIR, p -> p.writeInt(next));
-                hold(AC_GET_FAN_DIR, next);   // tocchi rapidi in ordine
-                Diag.put("comando.ultimo", "clima.direzione " + current + " → " + next);
+                Rpc.call(a, AC, AC_SET_FAN_DIR, p -> p.writeInt(mode));
+                hold(AC_GET_FAN_DIR, mode);   // tocchi rapidi in ordine
+                Diag.put("comando.ultimo", "clima.direzione → " + mode);
             } catch (Exception e) {
                 synchronized (holds) {
                     holds.remove(AC_GET_FAN_DIR);

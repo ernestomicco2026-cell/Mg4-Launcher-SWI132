@@ -861,16 +861,24 @@ public final class DayNight {
     private static double[] position(Context c, Sun s) {
         SharedPreferences sp = c.getApplicationContext().getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
         try {
-            if (c.checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                android.content.pm.PackageManager pm = c.getPackageManager();
-                pm.getClass().getMethod("grantRuntimePermission", String.class, String.class, android.os.UserHandle.class)
-                        .invoke(pm, c.getPackageName(), "android.permission.ACCESS_COARSE_LOCATION", android.os.Process.myUserHandle());
+            // 0.5.0 (come la SWI68): anche la posizione precisa, perché sull'auto la posizione arriva dal GPS (serve anche al meteo)
+            for (String perm : new String[]{"android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION"}) {
+                if (c.checkSelfPermission(perm) == android.content.pm.PackageManager.PERMISSION_GRANTED) continue;
+                try {
+                    android.content.pm.PackageManager pm = c.getPackageManager();
+                    pm.getClass().getMethod("grantRuntimePermission", String.class, String.class, android.os.UserHandle.class)
+                            .invoke(pm, c.getPackageName(), perm, android.os.Process.myUserHandle());
+                } catch (Throwable ignored) {
+                }
             }
             android.location.LocationManager lm = (android.location.LocationManager) c.getSystemService(Context.LOCATION_SERVICE);
             android.location.Location best = null;
             for (String p : lm.getProviders(true)) {
-                android.location.Location l = lm.getLastKnownLocation(p);
-                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                try {   // 0.5.0: un fornitore che rifiuta non ferma gli altri
+                    android.location.Location l = lm.getLastKnownLocation(p);
+                    if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                } catch (Throwable ignored) {
+                }
             }
             if (best != null) {
                 // un decimale (circa 10 km) basta per l'alba e il tramonto

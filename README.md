@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI132-0.4.2.apk"><img alt="Scarica / Download 0.4.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI132-0.5.0.apk"><img alt="Scarica / Download 0.5.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.5.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -42,6 +42,24 @@
 ## Schermate / Screenshots
 
 <table>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.5.0-tendina-notte.png" alt="Tendina dall'alto nuova, notte (simulazione)" width="100%"><br>
+<sub><b>Tendina dall'alto</b>: ora, meteo, luminosità e 8 riquadri da scegliere · <i><b>Top panel</b>: clock, weather, brightness and 8 tiles to choose</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.5.0-tendina-giorno.png" alt="Tendina dall'alto nuova, giorno (simulazione)" width="100%"><br>
+<sub>Tocco = accende/spegne, pressione lunga = impostazioni · <i>Tap = on/off, long press = settings</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.5.0-meteo-giorno.png" alt="Home con il meteo accanto alla temperatura (simulazione)" width="100%"><br>
+<sub><b>Meteo</b> accanto alla temperatura esterna · <i><b>Weather</b> next to the outside temperature</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.5.0-clima-notte.png" alt="Menu Clima a 8 tasti (simulazione)" width="100%"><br>
+<sub><b>Menu Clima</b>: direzione dell'aria, sbrinamento, lunotto, sbrinamento rapido · <i><b>Climate menu</b>: airflow, defrost, rear window, quick defrost</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.5.0-voci-griglia.png" alt="Da 0 a 5 pulsanti sotto l'auto (simulazione)" width="100%"><br>
+<sub><b>Pulsanti sotto l'auto</b>: da 0 a 5, scelti e ordinati da te · <i><b>Buttons under the car</b>: 0 to 5, chosen and ordered by you</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.5.0-impostazioni-voci-guida-giorno.png" alt="Impostazioni, voci del gruppo Guida (simulazione)" width="100%"><br>
+<sub><b>Voci del gruppo Guida</b>: interruttore e ordine trascinabile · <i><b>Drive group items</b>: switch and drag to reorder</i></sub></td>
+</tr>
 <tr>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.4.1-guida-notte.png" alt="Gruppo Guida con modalità, recupero, voci Custom e riscaldamento della batteria acceso (simulazione)" width="100%"><br>
 <sub>Gruppo <b>Guida</b>: modalità, recupero, voci Custom; il riscaldamento della batteria acceso è <b>rosso</b> · <i><b>Driving</b> group: drive mode, regeneration, Custom items; battery heating turns <b>red</b> when on</i></sub></td>
@@ -217,7 +235,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI132-0.4.2.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI132-0.5.0.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -234,7 +252,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.4.2.apk
+   adb install -r -f MG4Launcher-SWI132-0.5.0.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -323,6 +341,27 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.5.0
+Correzioni
+- **Scatola nera**: niente più falsi "riavvii inattesi". La "fine normale" vale anche se dopo ci sono altre righe; il log
+  automatico parte solo con un indizio vero (crash di system_server o auto accesa nell'ultima riga). Le chiamate alla
+  radio entrano solo quando cambia qualcosa, più un riassunto ogni minuto. Niente più caratteri nulli nel log. In cima al
+  log del riavvio: auto accesa o spenta, marcia, velocità e READY.
+- **Controllo funzioni**: niente ✗ per errori di altri (crash della versione di prima, app 360 senza anteprima, internet
+  assente, app rapide disinstallate, tasti non premuti).
+
+Novità
+- **Tendina dall'alto nuova** in stile Android: ora, data, meteo, icone di stato, luminosità grande e 8 riquadri (Wi-Fi,
+  Bluetooth, dati, hotspot, tema notte, gesto dal bordo, voce del navigatore, spegni schermo). Si scelgono in
+  Impostazioni → Gesti.
+- **Meteo accanto alla temperatura** esterna, con 11 icone e una parola ("poco nuvoloso", "rischio ghiaccio"…). Fonte
+  Open-Meteo, con la posizione arrotondata a circa 10 km, mai salvata né scritta nei log. Si spegne in Impostazioni → Home.
+- **Menu Clima a 8 tasti**: AUTO, A/C, ricircolo, direzione dell'aria, parabrezza, lunotto, sbrinamento rapido e apri il
+  clima (issue SWI68 #36).
+- **Voci da nascondere** (issue SWI68 #37): pulsanti sotto l'auto e voci del gruppo Guida con interruttore e ordine
+  trascinabile. Nascosti tutti, l'auto prende lo spazio.
+- MG4 Diagnostica (ritirata): se è installata, una riga nella diagnostica.
 
 #### 0.4.2
 Correzioni
@@ -749,7 +788,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI132-0.4.2.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI132-0.5.0.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -765,7 +804,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.4.2.apk
+   adb install -r -f MG4Launcher-SWI132-0.5.0.apk
    ```
 2. Make it the default home:
    ```bash
@@ -852,6 +891,26 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.5.0
+Fixes
+- **Black box**: no more false "unexpected restarts". The "normal end" counts even with lines after it; the automatic log
+  is sent only with real evidence (system_server crash or car on in the last line). Radio calls are written only when
+  something changes, plus a summary every minute. No more null characters in the log. At the top of the restart log:
+  car on or off, gear, speed and READY.
+- **Function check**: no ✗ for other people's errors (crashes of the previous version, 360 app without preview, no
+  internet, quick apps uninstalled, keys not pressed).
+
+New
+- **New top panel**, Android style: clock, date, weather, status icons, big brightness bar and 8 tiles (Wi-Fi,
+  Bluetooth, data, hotspot, night theme, edge gesture, navigation voice, screen off). Choose them in Settings → Gestures.
+- **Weather next to the outside temperature**, with 11 icons and one word ("partly cloudy", "ice risk"…). Source
+  Open-Meteo, with the position rounded to about 10 km, never saved or logged. Turn it off in Settings → Home.
+- **8-key climate menu**: AUTO, A/C, recirculation, airflow, windscreen, rear window, quick defrost and open the climate
+  app (SWI68 issue #36).
+- **Items you can hide** (SWI68 issue #37): buttons under the car and Drive group items with a switch and drag to
+  reorder. With all hidden, the car takes the space.
+- MG4 Diagnostics (retired): if installed, one line in the diagnostics.
 
 #### 0.4.2
 Fixes

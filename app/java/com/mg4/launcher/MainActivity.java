@@ -78,6 +78,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             return;
         }
         com.mg4.launcher.svc.BlackBox.start(this);   // 0.4.2 (SWI68 1.2.3): scatola nera (se il servizio di accessibilità non l'ha già avviata)
+        com.mg4.launcher.svc.Weather.start(this);    // 0.5.0 (SWI68 1.3.0, punto 5): meteo accanto alla temperatura
         catalog = new AppCatalog(this);
         vehicle = new VehicleClient(this);
         conn = new com.mg4.launcher.svc.ConnClient(this);
@@ -108,6 +109,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (!isDestroyed() && prefs.chargeAnim())
                 new Thread(() -> com.mg4.launcher.svc.ChargePack.ensure(this, Prefs.CAR_COLORS[prefs.carColorIndex()], false), "mg4-anim-avvio").start();
         }, 45_000);
+        // 0.5.0 (SWI68 1.3.0): MG4 Diagnostica ritirata: solo una riga nella diagnostica
+        later.postDelayed(this::checkRetiredDiagApp, 50_000);
         // 1.0.4 (punto D): MG4 Store contenuto nel launcher, installato una volta sola se manca o è più vecchio (30 s dopo l'avvio)
         later.postDelayed(() -> {
             if (!isDestroyed()) new Thread(() -> com.mg4.launcher.svc.StoreSetup.onStart(this), "mg4-store-avvio").start();
@@ -127,6 +130,13 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         });
         hideBarsSoon(0);
         build();
+        // 1.3.0: aperta dalla rotella della tendina quando il launcher non era in memoria
+        Intent start = getIntent();
+        if (start != null && start.hasExtra(EXTRA_SETTINGS)) {
+            int sec = start.getIntExtra(EXTRA_SETTINGS, -1);
+            if (sec >= 0) com.mg4.launcher.ui.SettingsView.openAt(sec);
+            openSettings();
+        }
         // primo avvio dopo un aggiornamento: popup "Novità" (una sola volta per versione)
         root.postDelayed(this::showNewsIfUpdated, 1500);
 
@@ -488,6 +498,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.5.0":
+                return new int[]{R.string.news_v130_1, R.string.news_v130_2, R.string.news_v130_3, R.string.news_v130_4};
             case "0.4.2":
                 return new int[]{R.string.news_v123_1, R.string.news_v123_2};
             case "0.4.1":
@@ -538,6 +550,17 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         for (int i = 0; i < ids.length; i++) items[i] = L.s(ids[i]);
         com.mg4.launcher.ui.Confirm.notice(root, theme, L.f(R.string.news_title, ver), L.s(R.string.news_sub), items,
                 L.s(R.string.btn_ok), null);
+    }
+
+    /**
+     * 0.5.0 (SWI68 1.3.0, punto 8): l'app com.mg4.diag (MG4 Diagnostica) è stata ritirata. Se è installata: solo una riga
+     * nella diagnostica (app.mg4diag). Sulla SWI68 le auto con la radio vecchia (R40–R59) vedono anche un avviso; qui il
+     * servizio radio è diverso, quindi nessun avviso. Il launcher non la disinstalla mai da solo.
+     */
+    private void checkRetiredDiagApp() {
+        if (isDestroyed() || root == null) return;
+        String line = com.mg4.launcher.svc.DeepCheck.mg4DiagLine(this);
+        Diag.put("app.mg4diag", line.startsWith("INSTALLATA") ? line + " · nessun avviso (SWI132)" : "non installata");
     }
 
     /** Ogni 15 s salva la diagnostica su file: adb pull /sdcard/Android/data/com.mg4.launcher/files/diagnostica.txt */
@@ -760,10 +783,21 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         }
     }
 
+    /** 1.3.0 (punto 3): dalla tendina, apri le impostazioni del launcher (valore = sezione, -1 = l'ultima vista). */
+    public static final String EXTRA_SETTINGS = "mg4.impostazioni";
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         if (wrongFirmware) return;
+        if (intent != null && intent.hasExtra(EXTRA_SETTINGS)) {
+            int sec = intent.getIntExtra(EXTRA_SETTINGS, -1);
+            closePopups("impostazioni dalla tendina");
+            if (sec >= 0) com.mg4.launcher.ui.SettingsView.openAt(sec);
+            if (settings != null) settings.showSectionFromOutside(sec);
+            else openSettings();
+            return;
+        }
         // tasto Home: torna sempre alla schermata principale
         // 0.4.0 (punto 3): con il launcher già davanti chiude anche ogni popup aperto (Clima, Comfort, Guida,
         // conferme, elenchi, avvisi)
