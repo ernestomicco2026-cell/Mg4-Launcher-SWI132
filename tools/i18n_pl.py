@@ -1017,4 +1017,6 @@ PL = {
     "news_v130_2": "Pogoda obok temperatury zewnętrznej, z ostrzeżeniem o oblodzeniu",
     "news_v130_3": "Menu klimatyzacji z 8 przyciskami: kierunek nawiewu, odparowanie, tylna szyba i szybkie odmrażanie",
     "news_v130_4": "Przyciski pod autem i pozycje grupy Jazda: wybierz, co pokazać i w jakiej kolejności. Poprawki czarnej skrzynki i kontroli",
+    'news_v131_1': 'Pewniejsza pogoda: w razie potrzeby pyta o przybliżoną lokalizację',
+    'news_v131_2': 'Czarna skrzynka bez fałszywych alarmów, gdy auto stoi',
 }

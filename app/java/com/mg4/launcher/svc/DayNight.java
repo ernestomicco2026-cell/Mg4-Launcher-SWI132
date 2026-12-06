@@ -857,6 +857,20 @@ public final class DayNight {
         return new double[]{(riseUtcMin / 60.0 + tzOffsetHours + 24) % 24, (setUtcMin / 60.0 + tzOffsetHours + 24) % 24};
     }
 
+    /**
+     * 0.5.1 (SWI68 1.3.1, meteo): posizione che il launcher tiene per il tema dal sole (già arrotondata a 0,1°),
+     * {lat, lon}, null se non c'è (il fuso orario non conta: non è una posizione vera). Solo per Open-Meteo.
+     */
+    public static double[] savedPosition(Context c) {
+        try {
+            SharedPreferences p = c.getApplicationContext().getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
+            if (!p.contains("dnLat")) return null;
+            return new double[]{p.getFloat("dnLat", 0), p.getFloat("dnLon", 0)};
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     /** Posizione: ultima nota del sistema (arrotondata), poi quella salvata, poi il fuso orario, poi il centro Italia. */
     private static double[] position(Context c, Sun s) {
         SharedPreferences sp = c.getApplicationContext().getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);

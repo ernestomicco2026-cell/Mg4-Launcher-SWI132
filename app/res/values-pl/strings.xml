@@ -938,4 +938,6 @@
     <string name="news_v130_2" formatted="false">Pogoda obok temperatury zewnętrznej, z ostrzeżeniem o oblodzeniu</string>
     <string name="news_v130_3" formatted="false">Menu klimatyzacji z 8 przyciskami: kierunek nawiewu, odparowanie, tylna szyba i szybkie odmrażanie</string>
     <string name="news_v130_4" formatted="false">Przyciski pod autem i pozycje grupy Jazda: wybierz, co pokazać i w jakiej kolejności. Poprawki czarnej skrzynki i kontroli</string>
+    <string name="news_v131_1" formatted="false">Pewniejsza pogoda: w razie potrzeby pyta o przybliżoną lokalizację</string>
+    <string name="news_v131_2" formatted="false">Czarna skrzynka bez fałszywych alarmów, gdy auto stoi</string>
 </resources>
