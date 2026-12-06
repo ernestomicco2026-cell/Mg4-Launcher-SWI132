@@ -1,6 +1,6 @@
 {
-  "version": "0.5.3",
-  "apk": "releases/MG4Launcher-SWI132-0.5.3.apk",
-  "size": 1645263,
-  "notes": "Loghi, preferiti ed elenco DAB in una cartella comune con MG4 Radio; il tasto Radio apre MG4 Radio quando è attiva."
+  "version": "0.5.4",
+  "apk": "releases/MG4Launcher-SWI132-0.5.4.apk",
+  "size": 1661647,
+  "notes": "Correzioni: il dock di sistema non compare più con la tendina; riavvii segnalati solo se veri; telecamera delle frecce anche con MG4 Vista; meno chiamate alla radio; Android Auto e CarPlay nel riquadro mappe senza deformazioni."
 }

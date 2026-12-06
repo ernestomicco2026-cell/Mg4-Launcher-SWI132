@@ -456,10 +456,32 @@ public final class MediaClient {
 
     private boolean radioMarked;
 
+    /** 0.5.4 (SWI68 1.3.4): lettura della stazione corrente (codice 16) al massimo una volta al secondo. */
+    static final long RADIO_CURRENT_MIN_MS = 1000;
+    private long radioCurrentReadAt;
+    /** 0.5.4 (SWI68 1.3.4): a schermo spento niente letture a ripetizione; si ricontrolla ogni 5 s se si è riacceso. */
+    static final long SCREEN_OFF_CHECK_MS = 5_000;
+
+    /** 0.5.4 (SWI68 1.3.4): schermo acceso? In dubbio (errore) sì, come prima. */
+    private boolean screenOn() {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            return pm == null || pm.isInteractive();
+        } catch (Throwable e) {
+            return true;
+        }
+    }
+
     private final Runnable loop = new Runnable() {
         @Override
         public void run() {
             if (!running) return;
+            // 0.5.4 (SWI68 1.3.4): schermo spento = nessuna lettura (solo gli eventi del servizio); si riprende appena si
+            // riaccende
+            if (!screenOn()) {
+                bg.postDelayed(this, SCREEN_OFF_CHECK_MS);
+                return;
+            }
             poll();
             if (!radioMarked && radio.binder() != null) {
                 radioMarked = true;
@@ -1072,9 +1094,14 @@ public final class MediaClient {
         Bitmap art = m == null ? null : m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
         s.playing = ps != null && ps.getState() == PlaybackState.STATE_PLAYING;
 
-        // stazione FM/AM corrente (frequenza) dal servizio radio
+        // stazione FM/AM corrente (frequenza) dal servizio radio.
+        // 0.5.4 (SWI68 1.3.4, meno chiamate alla radio): poll() gira ogni secondo e in più a ogni avviso del servizio e
+        // della sessione, quindi la lettura (codice 16) partiva anche più volte al secondo. Ora al massimo una al secondo,
+        // solo con il launcher in uso (running) e lo schermo acceso; altrimenti si tiene l'ultima letta.
         IBinder b = radio.binder();
-        if (b != null) {
+        long nowCur = SystemClock.uptimeMillis();
+        if (b != null && running && nowCur - radioCurrentReadAt >= RADIO_CURRENT_MIN_MS && screenOn()) {
+            radioCurrentReadAt = nowCur;
             try {
                 Station cur = Rpc.call(b, RAD, RAD_CURRENT, Rpc.NONE, p -> Rpc.readNullable(p, MediaClient::readRadioStation));
                 if (cur != null) fmCurrent = cur;
