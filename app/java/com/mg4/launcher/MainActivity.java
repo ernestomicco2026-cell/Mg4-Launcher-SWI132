@@ -328,8 +328,24 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             updater.statusLine("forzato in attesa: auto in movimento", r);
             root.postDelayed(forcedRetry, 60_000);
         } else {
-            updater.installForced(r);
+            // 0.5.2 (SWI68 1.3.2): con i dati dell'auto si chiede prima; dopo "Scarica ora" o col Wi-Fi si rifà il
+            // controllo "auto ferma"
+            updater.installForced(r, forcedRetry);
         }
+    }
+
+    /** 0.5.2 (SWI68 1.3.2, punto 2): scaricamento grosso con la connessione dati dell'auto: si chiede prima, col peso vero. */
+    private void askDataDownload(String what, long bytes, boolean important, Runnable now, Runnable waitWifi) {
+        if (isFinishing() || root == null) {
+            waitWifi.run();
+            return;
+        }
+        String size = com.mg4.launcher.svc.NetGate.size(bytes);
+        boolean upd = what.startsWith("MG4 Launcher");
+        String msg = important ? L.f(R.string.net_ask_important, size) : upd ? L.f(R.string.net_ask_update, size)
+                : L.f(R.string.net_ask_pack, what, size);
+        com.mg4.launcher.ui.Confirm.message(root, theme, L.s(R.string.net_ask_title), msg,
+                L.s(R.string.net_wait), waitWifi, L.s(R.string.net_now), now);
     }
 
     /** Auto ferma? true velocità 0 o marcia P, false in movimento, null se non si legge nulla. */
@@ -498,6 +514,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.5.2":
+                return new int[]{R.string.news_v132_1, R.string.news_v132_2};
             case "0.5.1":
                 return new int[]{R.string.news_v131_1, R.string.news_v131_2};
             case "0.5.0":
@@ -590,6 +608,18 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         if (d.getSystemUiVisibility() != IMMERSIVE) d.setSystemUiVisibility(IMMERSIVE);
     }
 
+    /**
+     * 1.3.2: barre rimaste visibili con i flag già giusti (barre "temporanee" di Android, che la SystemUI SAIC non
+     * rinasconde mai): per un attimo si toglie solo IMMERSIVE_STICKY (le barre restano nascoste, quelle temporanee
+     * spariscono) e poi lo si rimette. Nessun lampeggio.
+     */
+    private void forceFullscreen() {
+        if (isFinishing() || isDestroyed() || inCall()) return;
+        View d = getWindow().getDecorView();
+        d.setSystemUiVisibility(IMMERSIVE & ~View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        d.post(() -> d.setSystemUiVisibility(IMMERSIVE));
+    }
+
     // ---- 1.0.7 (PR #44 di lukeet332): barre di sistema durante le chiamate ------------------------------------------
     // La finestra della chiamata SAIC riporta le barre sopra la home: riscrivere i flag immersivi durante la chiamata le
     // fa lampeggiare e non le nasconde. Durante la chiamata i flag non si toccano; a chiamata finita, con il launcher
@@ -671,6 +701,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     protected void onPause() {
         inFront = false;
         if (front != null && front.get() == this) front = null;
+        com.mg4.launcher.svc.SystemPanels.setLauncherFullscreen(null);
+        com.mg4.launcher.svc.NetGate.setAsker(null);
         callBars.removeCallbacks(hideBars);
         super.onPause();
     }
@@ -680,6 +712,10 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         super.onResume();
         inFront = true;
         front = new java.lang.ref.WeakReference<>(this);
+        // 0.5.2 (SWI68 1.3.2, issue #57): se dopo la tendina restano dock o barra di stato, si rimette lo schermo intero
+        com.mg4.launcher.svc.SystemPanels.setLauncherFullscreen(() -> runOnUiThread(this::forceFullscreen));
+        // 0.5.2 (SWI68 1.3.2, punto 2): domanda "Scarica ora / Aspetta il Wi-Fi" con i dati dell'auto, solo col launcher davanti
+        com.mg4.launcher.svc.NetGate.setAsker(this::askDataDownload);
         // 0.3.2 (punto 7): tornando dall'app Radio l'elenco delle stazioni si rilegge subito
         if (media != null) media.refreshRadioLists("ritorno nel launcher");
         // 0.3.2 (punto 8): stato del telefono riletto (riquadro "Preferiti telefono")

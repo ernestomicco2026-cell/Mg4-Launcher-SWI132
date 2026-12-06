@@ -1,6 +1,6 @@
 {
-  "version": "0.5.1",
-  "apk": "releases/MG4Launcher-SWI132-0.5.1.apk",
-  "size": 1616591,
-  "notes": "Correzioni: meteo più affidabile (chiede la posizione approssimata quando serve), scatola nera senza falsi allarmi a auto ferma."
+  "version": "0.5.2",
+  "apk": "releases/MG4Launcher-SWI132-0.5.2.apk",
+  "size": 1637071,
+  "notes": "Correzioni: la tendina non apre più il menu laterale di sistema; aggiornamenti e pacchetti subito in Wi-Fi, con i dati dell'auto chiede prima."
 }
