@@ -144,6 +144,8 @@ public final class SelfCheck {
         l.add(new Item("tendina", R.string.chk_top_panel));
         l.add(new Item("tendinaSistema", R.string.chk_top_panel_sys));
         l.add(new Item("reteAggiornamenti", R.string.chk_net_updates));
+        l.add(new Item("radioApp", R.string.chk_radio_app));
+        l.add(new Item("cartellaComune", R.string.chk_shared_folder));
         l.add(new Item("climaMenu", R.string.chk_clima_menu));
         return l;
     }
@@ -526,6 +528,19 @@ public final class SelfCheck {
             case "tendina": {
                 // 1.3.0 (punto 3): riquadri della tendina disponibili su questa auto
                 set(it, com.mg4.launcher.ui.TopPanel.checkOk(c) ? OK : ABSENT, com.mg4.launcher.ui.TopPanel.checkText(c), "");
+                break;
+            }
+            case "radioApp": {
+                // 0.5.3 (SWI68 1.3.3, blocco 3): cosa apre il tasto Radio (MG4 Radio se attiva, altrimenti l'originale)
+                Object[] r = RadioApp.check(c);
+                int k = (Integer) r[0];
+                set(it, k < 0 ? ABSENT : OK, (String) r[1], "");
+                break;
+            }
+            case "cartellaComune": {
+                // 0.5.3 (SWI68 1.3.3, blocco 1): cartella comune MG4 (loghi, preferiti, elenco DAB): lettura e scrittura
+                String[] r = SharedMg4.permissionCheck(c);
+                set(it, "ok".equals(r[0]) ? OK : FAIL, r[1], "");
                 break;
             }
             case "reteAggiornamenti": {

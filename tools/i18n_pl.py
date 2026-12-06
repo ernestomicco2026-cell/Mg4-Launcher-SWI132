@@ -1033,4 +1033,8 @@ PL = {
     'net_what_logos': 'logo stacji radiowych (%1$s)',
     'news_v132_1': 'Górny panel nie otwiera już bocznego menu systemu',
     'news_v132_2': 'Aktualizacje i pakiety: od razu przez Wi-Fi, przez dane auta najpierw pyta',
+    'chk_radio_app': 'Przycisk Radio',
+    'chk_shared_folder': 'Wspólny folder MG4',
+    'news_v133_1': 'Loga, ulubione i lista DAB we wspólnym folderze z MG4 Radio',
+    'news_v133_2': 'Przycisk Radio otwiera MG4 Radio, gdy jest aktywne',
 }

@@ -362,6 +362,9 @@ public final class MediaClient {
             thread.start();
             bg = new Handler(thread.getLooper());
         }
+        // 0.5.3 (SWI68 1.3.3, blocco 1): preferiti ed elenco DAB nella cartella comune MG4 (spostamento una tantum)
+        bg.post(this::setupShared);
+        bg.post(() -> setResuming(false));   // 0.5.3 (SWI68 1.3.3, blocco 4): nessuna ripresa in corso all'avvio del launcher
         radio.start();
         rui.start();
         usb.connect();
@@ -524,6 +527,7 @@ public final class MediaClient {
     }
 
     private void poll() {
+        syncShared();
         State s = new State();
 
         // CarPlay / Android Auto collegato? 0.3.3 (SWI68 1.0.4 punto E5): fonte principale il servizio AllGo
@@ -812,6 +816,17 @@ public final class MediaClient {
     public boolean openApp() {
         String pkg = last.appPkg;
         if (pkg.isEmpty()) return false;
+        // 0.5.3 (SWI68 1.3.3, blocco 3): con la radio in onda il tocco apre MG4 Radio quando è attiva, altrimenti l'originale
+        if (RadioApp.ORIG_PKG.equals(pkg)) {
+            RadioApp.open(ctx, () -> {
+                try {
+                    Intent o = ctx.getPackageManager().getLaunchIntentForPackage(pkg);
+                    if (o != null) ctx.startActivity(o.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+                } catch (Exception ignored) {
+                }
+            });
+            return true;
+        }
         try {
             Intent i = ctx.getPackageManager().getLaunchIntentForPackage(pkg);
             if (i == null) return false;
@@ -1083,7 +1098,7 @@ public final class MediaClient {
             s.radioUnit = d != null ? d.ensemble : "";
             s.subtitle = !artist.isEmpty() ? artist : nz(dabText);
             s.stationKey = StationLogos.key(BAND_DAB, d != null ? d.sid : 0, 0, name);
-            if (art != null) logos.put(s.stationKey, art);
+            if (art != null) logos.put(s.stationKey, name, art);   // 0.5.3: anche in MG4/loghi/_stazioni se il pacchetto non ha il logo
             s.logo = art != null ? art : logos.get(s.stationKey, name);
         } else {
             Station f = fmCurrent;
@@ -1302,7 +1317,7 @@ public final class MediaClient {
                         java.util.Collections.sort(out, (x, y) -> x.name.compareToIgnoreCase(y.name));
                         dabList = out;
                         dabListFrom = "servizio radio (elenco DAB)";
-                        saveList("radio_dab_elenco", out);
+                        saveDab(out);
                     }
                     Diag.put("radio.dab.elenco", out.size() + " stazioni");
                     // paese RDS dalle stazioni DAB (conferma o corregge il paese automatico dei loghi)
@@ -1940,9 +1955,11 @@ public final class MediaClient {
     }
 
     private void resumeLastSource(String why, int waited) {
+        setResuming(true);   // 0.5.3 (SWI68 1.3.3, blocco 4): ripresa in corso (anche durante le attese del telefono)
         int saved = sp.getInt("mediaUltimaSorgente", 0);
         if (tripState == 0) {   // 0.3.9: l'auto si è spenta durante l'attesa del telefono
             Diag.put("media.avvio", why + " · salvata " + sourceName(ctx, saved) + " · auto spenta durante l'attesa: niente avviato · " + clock());
+            setResuming(false);
             return;
         }
         int active = prevActive;
@@ -1950,6 +1967,7 @@ public final class MediaClient {
             if (chosen == 0) chosen = active;
             Diag.put("media.avvio", why + " · salvata " + sourceName(ctx, saved) + " · già in riproduzione " + sourceName(ctx, active) + ": lasciata · " + clock());
             BootLog.mark(ctx, "ripresa", "già in riproduzione");
+            setResuming(false);
             return;
         }
         // 0.3.9 (SWI68 1.2.0, SWI69 #7/#8): mai sopra CarPlay / Android Auto già collegato, anche se in pausa
@@ -1957,11 +1975,13 @@ public final class MediaClient {
             Diag.put("media.avvio", why + " · salvata " + sourceName(ctx, saved) + " · ripresa saltata: c'è già "
                     + (last.deviceType == DEV_AAUTO ? "Android Auto" : "CarPlay") + " · " + clock());
             BootLog.mark(ctx, "ripresa", "saltata: telefono già attivo");
+            setResuming(false);
             return;
         }
         if (chosen != 0) {
             Diag.put("media.avvio", why + " · salvata " + sourceName(ctx, saved) + " · l'utente ha già scelto " + sourceName(ctx, chosen) + " · " + clock());
             BootLog.mark(ctx, "ripresa", "scelta dell'utente");
+            setResuming(false);
             return;
         }
         int target;
@@ -2013,6 +2033,44 @@ public final class MediaClient {
         boolean opened = radioOpenedFlag;
         selectSource(target);
         radioOpenedFlag = opened;   // la ripresa automatica non conta come "Radio aperta" (Controllo funzioni, punto 4)
+        resumingDone(RESUME_SETTLE_MS);
+    }
+
+    /**
+     * 0.5.3 (SWI68 1.3.3, blocco 4): ripresa della sorgente all'accensione in corso. Si scrive anche in Settings.Global
+     * "mg4_ripresa_sorgente" ("1" durante la ripresa, "0" alla fine), così MG4 Radio e MG4 Voice non fanno verifiche o
+     * comandi automatici sulla radio mentre il launcher sta riprendendo la sorgente.
+     * SWI132: la ripresa comprende le attese del telefono (fino a 90 s) e del Bluetooth (30 s); dopo il comando alla
+     * sorgente si lascia "1" ancora per RESUME_SETTLE_MS (la radio impiega qualche secondo a partire). Sicurezza: mai più
+     * di RESUME_MAX_MS di fila.
+     */
+    public static final String KEY_RESUMING = "mg4_ripresa_sorgente";
+    static final long RESUME_SETTLE_MS = 15_000, RESUME_MAX_MS = 3 * 60_000L;
+    private final Runnable resumeEnd = () -> setResuming(false);
+
+    private void setResuming(boolean on) {
+        if (bg != null) {
+            bg.removeCallbacks(resumeEnd);
+            if (on) bg.postDelayed(resumeEnd, RESUME_MAX_MS);
+        }
+        try {
+            String v = on ? "1" : "0";
+            if (!v.equals(android.provider.Settings.Global.getString(ctx.getContentResolver(), KEY_RESUMING))) {
+                android.provider.Settings.Global.putString(ctx.getContentResolver(), KEY_RESUMING, v);
+                Diag.putQuiet("media.ripresaInCorso", v);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Fine della ripresa tra ms (il tempo che la sorgente parta davvero). */
+    private void resumingDone(long ms) {
+        if (bg == null) {
+            setResuming(false);
+            return;
+        }
+        bg.removeCallbacks(resumeEnd);
+        bg.postDelayed(resumeEnd, ms);
     }
 
     private static final long PHONE_WAIT_MS = 90_000, PHONE_LATE_MS = 5 * 60_000L;
@@ -2125,6 +2183,7 @@ public final class MediaClient {
             Diag.put("media.bt.attesa", why + " · attesa " + Math.round(el / 100.0) / 10.0 + " s · A2DP "
                     + (a2dpAt < 0 ? "no" : "dopo " + a2dpAt / 1000 + " s") + " · AVRCP " + (avrcpAt < 0 ? "no" : "dopo " + avrcpAt / 1000 + " s")
                     + " · " + events + " avvisi · " + what);
+            resumingDone(target != 0 ? RESUME_SETTLE_MS + 1500 : 0);   // 0.5.3 (blocco 4): fine della ripresa
             if (target != 0) {
                 Diag.put("media.avvio", why + " · salvata BLUETOOTH · ripresa " + sourceName(ctx, target));
                 // il play dopo un attimo: la sessione Bluetooth appena ricollegata deve essere pronta
@@ -2213,7 +2272,7 @@ public final class MediaClient {
         java.util.Collections.sort(out, (x, y) -> x.name.compareToIgnoreCase(y.name));
         if (out.size() > 300) return;
         dabList = out;
-        saveList("radio_dab_elenco", out);
+        saveDab(out);
         dabListFrom = "stazioni DAB ascoltate";
     }
     private String listNote = "", sourcesNote = "";
@@ -2620,8 +2679,151 @@ public final class MediaClient {
             Diag.error("radio.preferiti.salva", e.toString());
         }
         sp.edit().putString("radio_preferiti", a.toString()).apply();
+        List<Station> before = favorites;
         favorites = list;
         Diag.put("radio.preferiti", list.size() + " stazioni");
+        // 0.5.3 (SWI68 1.3.3, blocco 1): unione nella cartella comune, con le stazioni tolte (spariscono per tutte e due
+        // le app). Thread bg: file e blocco mai sul thread dello schermo.
+        if (sharedOn) {
+            java.util.Set<String> gone = new java.util.HashSet<>();
+            for (Station x : before) gone.add(sharedKey(x));
+            for (Station x : list) gone.remove(sharedKey(x));
+            post(() -> writeShared(SharedMg4.radioFavorites(), list, gone, true));
+        }
+    }
+
+    // ---- 0.5.3 (SWI68 1.3.3, blocco 1): cartella comune MG4/radio (solo SWI69/SWI132) ----------------------------
+    //
+    // MG4/radio/preferiti.json e MG4/radio/dab-elenco.json: {"formato":1,"stazioni":[{band,khz,sid,eid,index,pty,type,
+    // channel,name,ensemble}]} (stessi campi di Station.toJson, gli stessi che il launcher usa per sintonizzare: band 1 FM,
+    // 4 DAB; khz per l'FM; per il DAB sid, eid, index, type, channel, nome ed ensemble di RadioDabStation). Chiave di una
+    // stazione: "fm:<khz>" oppure "dab:<sid>" (senza sid "dab:<nome>").
+
+    /** Cartella comune in uso per preferiti ed elenco DAB (false = preferenze del launcher, come prima). */
+    private volatile boolean sharedOn;
+    private long sharedFavStamp = -1, sharedDabStamp = -1, sharedCheckAt;
+
+    static String sharedKey(Station x) {
+        if (x.band == BAND_DAB) return x.sid != 0 ? "dab:" + x.sid : "dab:" + x.name.trim().toLowerCase(java.util.Locale.ROOT);
+        return "fm:" + x.khz;
+    }
+
+    private static String sharedKey(JSONObject o) {
+        return sharedKey(Station.fromJson(o));
+    }
+
+    /** Spostamento una tantum delle liste delle preferenze e prima lettura dalla cartella comune. Thread bg. */
+    private void setupShared() {
+        if (!SharedMg4.usable(ctx)) {
+            sharedOn = false;
+            Diag.put("radio.condivisa.radio", "preferenze del launcher (cartella comune non usabile: " + SharedMg4.lastCheck() + ")");
+            return;
+        }
+        if (!sp.getBoolean("spostamentoRadio053", false)) {
+            try {
+                int nf = favorites.size(), nd = dabList.size();
+                int inF = SharedMg4.readStations(SharedMg4.radioFavorites()).length();
+                int inD = SharedMg4.readStations(SharedMg4.radioDab()).length();
+                JSONArray f = SharedMg4.updateStations(SharedMg4.radioFavorites(), toJson(favorites), null, MediaClient::sharedKey);
+                JSONArray d = SharedMg4.updateStations(SharedMg4.radioDab(), toJson(dabList), null, MediaClient::sharedKey);
+                sp.edit().putBoolean("spostamentoRadio053", true).apply();
+                Diag.put("radio.condivisa.spostamento.radio", "fatto: preferiti " + nf + " dal launcher + " + inF + " già nella cartella comune = "
+                        + f.length() + " · elenco DAB " + nd + " + " + inD + " = " + d.length());
+            } catch (Exception e) {
+                Diag.put("radio.condivisa.spostamento.radio", "non finito: " + e.getClass().getSimpleName() + " · si riprova al prossimo avvio; intanto preferenze del launcher");
+                sharedOn = false;
+                return;
+            }
+        }
+        sharedOn = true;
+        sharedFavStamp = sharedDabStamp = -1;
+        syncShared();
+        Diag.put("radio.condivisa.radio", "cartella comune " + SharedMg4.radio().getPath() + " · preferiti " + favorites.size() + " · elenco DAB " + dabList.size());
+    }
+
+    /** Rilegge i file della cartella comune se sono cambiati (per esempio li ha scritti MG4 Radio). Thread bg, ogni 5 s al massimo. */
+    private void syncShared() {
+        if (!sharedOn) return;
+        long now = SystemClock.uptimeMillis();
+        if (sharedFavStamp >= 0 && now - sharedCheckAt < 5000) return;
+        sharedCheckAt = now;
+        java.io.File ff = SharedMg4.radioFavorites(), fd = SharedMg4.radioDab();
+        long mf = ff.lastModified(), md = fd.lastModified();
+        if (mf != sharedFavStamp) {
+            sharedFavStamp = mf;
+            if (mf > 0) {
+                List<Station> l = fromJson(SharedMg4.readStations(ff));
+                favorites = l;
+                mirror("radio_preferiti", l);
+                Diag.putQuiet("radio.preferiti", l.size() + " stazioni (cartella comune)");
+            }
+        }
+        if (md != sharedDabStamp) {
+            sharedDabStamp = md;
+            if (md > 0) {
+                List<Station> l = fromJson(SharedMg4.readStations(fd));
+                java.util.Collections.sort(l, (x, y) -> x.name.compareToIgnoreCase(y.name));
+                if (!l.isEmpty()) {
+                    dabList = l;
+                    mirror("radio_dab_elenco", l);
+                }
+            }
+        }
+    }
+
+    /** Elenco DAB: preferenze come prima e, con la cartella comune, unione (le stazioni sentite non si tolgono). */
+    private void saveDab(List<Station> out) {
+        saveList("radio_dab_elenco", out);
+        if (sharedOn) post(() -> writeShared(SharedMg4.radioDab(), out, null, false));
+    }
+
+    /** Scrittura con unione nella cartella comune e rilettura del risultato. Thread bg. */
+    private void writeShared(java.io.File f, List<Station> list, java.util.Collection<String> remove, boolean fav) {
+        try {
+            JSONArray merged = SharedMg4.updateStations(f, toJson(list), remove, MediaClient::sharedKey);
+            List<Station> l = fromJson(merged);
+            if (fav) {
+                favorites = l;
+                sharedFavStamp = f.lastModified();
+                mirror("radio_preferiti", l);
+            } else {
+                java.util.Collections.sort(l, (x, y) -> x.name.compareToIgnoreCase(y.name));
+                dabList = l;
+                sharedDabStamp = f.lastModified();
+                mirror("radio_dab_elenco", l);
+            }
+            post(this::poll);
+        } catch (Exception e) {
+            Diag.error("radio.condivisa.radio", (fav ? "preferiti" : "elenco DAB") + " non salvati nella cartella comune: " + e.getClass().getSimpleName());
+        }
+    }
+
+    /** Copia nelle preferenze (resta pronta se un giorno la cartella comune non si potesse usare). */
+    private void mirror(String key, List<Station> list) {
+        JSONArray a = new JSONArray();
+        try {
+            for (Station st : list) a.put(st.toJson());
+        } catch (Exception ignored) {
+        }
+        sp.edit().putString(key, a.toString()).apply();
+    }
+
+    private static List<JSONObject> toJson(List<Station> list) throws Exception {
+        List<JSONObject> out = new ArrayList<>();
+        for (Station st : list) out.add(st.toJson());
+        return out;
+    }
+
+    private static List<Station> fromJson(JSONArray a) {
+        List<Station> out = new ArrayList<>();
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o == null) continue;
+            Station st = Station.fromJson(o);
+            st.key = StationLogos.key(st.band, st.sid, st.khz, st.name);
+            out.add(st);
+        }
+        return out;
     }
 
     /**
