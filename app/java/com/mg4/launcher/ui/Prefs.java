@@ -183,6 +183,15 @@ public final class Prefs {
         sp.edit().putBoolean("socBig", b).apply();
     }
 
+    /** 0.5.5 (SWI69 0.6.5): luci e gomme sulla figura dell'auto, spenta di serie. */
+    public boolean carFigure() {
+        return sp.getBoolean("figuraLuciGomme", false);
+    }
+
+    public void setCarFigure(boolean b) {
+        sp.edit().putBoolean("figuraLuciGomme", b).apply();
+    }
+
     public boolean showTpms() {
         return sp.getBoolean("showTpms", true);
     }

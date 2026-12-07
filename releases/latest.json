@@ -1,6 +1,6 @@
 {
-  "version": "0.5.4",
-  "apk": "releases/MG4Launcher-SWI132-0.5.4.apk",
-  "size": 1661647,
-  "notes": "Correzioni: il dock di sistema non compare più con la tendina; riavvii segnalati solo se veri; telecamera delle frecce anche con MG4 Vista; meno chiamate alla radio; Android Auto e CarPlay nel riquadro mappe senza deformazioni."
+  "version": "0.5.5",
+  "apk": "releases/MG4Launcher-SWI132-0.5.5.apk",
+  "size": 1669839,
+  "notes": "Il tasto Home non cambia più la stazione radio; icona nuova; luci e gomme sulla figura dell'auto (da accendere in Impostazioni)."
 }

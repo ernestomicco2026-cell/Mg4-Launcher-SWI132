@@ -185,6 +185,13 @@ public final class VehicleClient {
         public String schedStart = "", schedEnd = "";
         /** 0.3.1: fari (1 accesi, 0 spenti, -1 non leggibili). */
         public int headlights = -1;
+        /**
+         * 0.5.5 (SWI69 0.6.5): figura dell'auto con «Luci e gomme» accesa. Abbaglianti 0/1 (MAIN_BEAM_LGHT), leva delle
+         * frecce 0/1/2/3 ({@link TurnSignal}), temperatura gomme in °C (AS, AD, PS, PD); -1 / NaN = non letti.
+         * Letture nuove solo in P e ferma, a schermo acceso; in marcia restano i valori che il launcher legge già.
+         */
+        public int highBeam = -1, lever = -1;
+        public float[] tireTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
         /** 0.3.1: fonte della temperatura interna ("" = nessuna fonte valida). */
         public String insideSource = "";
         public int wheelHeat = -1;                         // 1 acceso, 0 spento, -1 non disponibile
@@ -567,6 +574,11 @@ public final class VehicleClient {
         readBms(s, now);
         readCarProps(s);
         s.headlights = DayNight.headlights();
+        try {
+            readFigure(s);   // 0.5.5: solo con «Luci e gomme» accesa
+        } catch (Throwable e) {
+            Diag.error("home.figura", e.getClass().getSimpleName());   // ripiego: la figura resta com'era
+        }
         readChargeSignals(s);
         // 0.4.2 (SWI68 1.2.3): marcia, velocità a 10 km/h, READY e accensione nella scatola nera, solo quando cambiano
         try {
@@ -998,6 +1010,100 @@ public final class VehicleClient {
     }
 
     private boolean lampsReadable = true;
+
+    // ---- 0.5.5 (SWI69 0.6.5): luci e gomme sulla figura dell'auto ---------------------------------------------------------
+
+    /** Impostazioni → Home «Luci e gomme sulla figura dell'auto» (spenta di serie): la imposta la home. */
+    public static volatile boolean figureWanted;
+    /**
+     * Proprietà del firmware R43 (YFVehicleProperty / CarLampManager / CarSensorManager nella SystemUI R43, uguali alla
+     * SWI69): abbaglianti MAIN_BEAM_LGHT (booleana come DIPD_BEAM_LGHT), leva DIRCN_IND_LAMP (0 spenta, 1 sinistra,
+     * 2 destra), temperatura gomme SENSOR_TIRE_TEMP_FL/FR/RL/RR (accanto alle pressioni 557847891-894).
+     */
+    static final int MAIN_BEAM_LGHT = 555782943, DIRCN_IND_LAMP = 557880102;
+    static final int[] TIRE_TEMP = {557847899, 557847900, 557847901, 557847902};
+    private long figureTempAt;
+    private int figureHigh = -1, figureHighFails;
+    private final float[] figureTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
+    private String figureTempRaw = "", figureLast = "", figureHighFrom = "";
+
+    private boolean screenIsOn() {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            return pm == null || pm.isInteractive();
+        } catch (Throwable e) {
+            return true;
+        }
+    }
+
+    /**
+     * Valori per la figura. Con l'opzione spenta non si legge niente. In P e ferma, a schermo acceso: abbaglianti e
+     * leva a ogni giro, temperatura gomme ogni 5 s (solo proprietà che l'auto elenca: le altre non si chiamano). In
+     * marcia (o marcia non ancora letta) o a schermo spento nessuna chiamata nuova: abbaglianti e temperatura non si
+     * mostrano, la leva arriva solo dalla telecamera delle frecce se è già accesa.
+     */
+    private void readFigure(State s) {
+        if (!figureWanted) {
+            figureHigh = -1;
+            java.util.Arrays.fill(figureTemp, Float.NaN);
+            figureLast = "";
+            return;
+        }
+        boolean screen = screenIsOn();
+        boolean stopped = SafetyPause.parked() == 1 && screen;
+        String leverFrom;
+        if (stopped && props != null && props.ready()) {
+            // abbaglianti: dal gestore "lamp" come le altre luci; dopo 3 letture vuote non si chiede più
+            if (figureHighFails < 3) {
+                String[] why = new String[1];
+                Integer hb = props.readLight(MAIN_BEAM_LGHT, true, why);
+                if (hb == null) {
+                    figureHighFails++;
+                    figureHigh = -1;
+                } else {
+                    figureHighFails = 0;
+                    figureHigh = hb == 1 ? 1 : 0;
+                }
+                figureHighFrom = why[0] == null ? "" : why[0];
+            }
+            int avm = TurnSignal.read();
+            int dir = props.getIntQuiet(DIRCN_IND_LAMP);   // MIN_VALUE se l'auto non la elenca: nessuna chiamata
+            s.lever = avm != TurnSignal.OFF ? avm : dir == 1 || dir == 2 ? dir : 0;
+            leverFrom = "AVM " + avm + " / DIRCN_IND_LAMP " + (dir == Integer.MIN_VALUE ? "—" : String.valueOf(dir));
+            long now = android.os.SystemClock.uptimeMillis();
+            if (now - figureTempAt > 5000) {
+                figureTempAt = now;
+                StringBuilder raw = new StringBuilder();
+                boolean allZero = true;
+                int[] v = new int[4];
+                for (int i = 0; i < 4; i++) {
+                    v[i] = props.getIntQuiet(TIRE_TEMP[i]);
+                    if (v[i] != 0 && v[i] != Integer.MIN_VALUE) allZero = false;
+                    raw.append(i == 0 ? "" : " / ").append(v[i] == Integer.MIN_VALUE ? "?" : String.valueOf(v[i]));
+                }
+                // °C come le altre temperature del CarService; fuori da -30..110 o tutti 0 (sensore che non risponde) = non mostrata
+                for (int i = 0; i < 4; i++) figureTemp[i] = allZero || v[i] == Integer.MIN_VALUE || v[i] < -30 || v[i] > 110 ? Float.NaN : v[i];
+                figureTempRaw = raw.toString();
+            }
+        } else {
+            figureHigh = -1;
+            java.util.Arrays.fill(figureTemp, Float.NaN);
+            s.lever = screen ? com.mg4.launcher.ui.IndicatorCam.lastLever() : -1;
+            leverFrom = screen ? "telecamera frecce" : "schermo spento";
+        }
+        s.highBeam = figureHigh;
+        System.arraycopy(figureTemp, 0, s.tireTemp, 0, 4);
+        String desc = (!screen ? "schermo spento: niente letture" : stopped ? "in P" : "in marcia: niente letture nuove")
+                + " · anabbaglianti " + DayNight.lowBeam() + " · posizione " + DayNight.positionLights()
+                + " · abbaglianti " + s.highBeam + (stopped && !figureHighFrom.isEmpty() ? " (" + figureHighFrom + ")" : "")
+                + " · leva " + s.lever + " (" + leverFrom + ")"
+                + " · gomme °C grezzo " + (figureTempRaw.isEmpty() ? "—" : figureTempRaw);
+        Diag.putQuiet("home.figura", desc);
+        if (!desc.equals(figureLast)) {   // riga nel log solo quando cambia qualcosa
+            figureLast = desc;
+            Diag.put("home.figura", desc);
+        }
+    }
     private int lkaConfig = Integer.MIN_VALUE, onePedalConfig = Integer.MIN_VALUE;
     private Boolean vsValid;
 
