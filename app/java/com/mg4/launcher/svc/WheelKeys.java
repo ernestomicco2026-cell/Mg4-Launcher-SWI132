@@ -55,6 +55,44 @@ public final class WheelKeys {
 
     private WheelKeys() {}
 
+    /**
+     * 0.5.6 (SWI69 0.6.6): codici grezzi che non possono mai essere AVANTI o INDIETRO. Sono tasti di sistema e di
+     * navigazione, o codici che Android usa già per altro. Il passo guidato li rifiuta; se erano già stati imparati
+     * (fino alla 0.5.5 il passo salvava il primo tasto premuto, anche Home, che sulla SWI132 arriva dall'avviso SAIC con
+     * codice 3), all'avvio si cancellano; e non diventano mai avanti/indietro.
+     */
+    private static final android.util.SparseArray<String> EXCLUDED = new android.util.SparseArray<>();
+
+    static {
+        EXCLUDED.put(3, "Home");                 // KEYCODE_HOME
+        EXCLUDED.put(4, "Indietro");             // KEYCODE_BACK
+        EXCLUDED.put(5, "Chiamata");             // KEYCODE_CALL
+        EXCLUDED.put(6, "Riaggancia");           // KEYCODE_ENDCALL
+        EXCLUDED.put(24, "Volume +");            // KEYCODE_VOLUME_UP
+        EXCLUDED.put(25, "Volume −");            // KEYCODE_VOLUME_DOWN
+        EXCLUDED.put(26, "Accensione");          // KEYCODE_POWER
+        EXCLUDED.put(82, "Menu");                // KEYCODE_MENU
+        EXCLUDED.put(84, "Cerca");               // KEYCODE_SEARCH
+        EXCLUDED.put(85, "Play/pausa");          // KEYCODE_MEDIA_PLAY_PAUSE
+        EXCLUDED.put(86, "Stop");                // KEYCODE_MEDIA_STOP
+        EXCLUDED.put(91, "Microfono muto");      // KEYCODE_MUTE
+        EXCLUDED.put(126, "Play");               // KEYCODE_MEDIA_PLAY
+        EXCLUDED.put(127, "Pausa");              // KEYCODE_MEDIA_PAUSE
+        EXCLUDED.put(164, "Muto");               // KEYCODE_VOLUME_MUTE
+        EXCLUDED.put(187, "App recenti");        // KEYCODE_APP_SWITCH
+        EXCLUDED.put(219, "Assistente");         // KEYCODE_ASSIST
+        EXCLUDED.put(220, "Luminosità −");       // KEYCODE_BRIGHTNESS_DOWN
+        EXCLUDED.put(221, "Luminosità +");       // KEYCODE_BRIGHTNESS_UP
+        EXCLUDED.put(223, "Spegni schermo");     // KEYCODE_SLEEP
+        EXCLUDED.put(224, "Accendi schermo");    // KEYCODE_WAKEUP
+        EXCLUDED.put(231, "Assistente vocale");  // KEYCODE_VOICE_ASSIST
+    }
+
+    /** 0.5.6: nome del tasto escluso (Home, Indietro, …) oppure null se il codice grezzo può essere avanti/indietro. */
+    public static String excluded(int raw) {
+        return raw < 0 ? null : EXCLUDED.get(raw);
+    }
+
     public static synchronized void start(Context c, MediaClient m) {
         if (m != null) media = m;
         if (registered) return;
@@ -65,6 +103,7 @@ public final class WheelKeys {
         learnedPrev = sp.getInt("tastoIndietro", Integer.MIN_VALUE);
         learnedNextVia = sp.getString("tastoAvantiVia", "");
         learnedPrevVia = sp.getString("tastoIndietroVia", "");
+        repair();   // 0.5.6: prima di usarli
         if (learnedNext != Integer.MIN_VALUE || learnedPrev != Integer.MIN_VALUE) Diag.put("tasti.volante", learnedText());
         try {
             IntentFilter f = new IntentFilter(ACTION);
@@ -177,6 +216,7 @@ public final class WheelKeys {
 
     /** Codice normalizzato tenendo conto dei codici associati dal passo guidato (solo sulla stessa via). */
     private static int learned(int code, int raw, String via) {
+        if (excluded(raw) != null) return code;   // 0.5.6: Home, Indietro, Menu… non sono mai avanti/indietro, anche se imparati
         if (raw == learnedNext && via.equals(learnedNextVia)) return NEXT;
         if (raw == learnedPrev && via.equals(learnedPrevVia)) return PREV;
         return code;
@@ -188,6 +228,9 @@ public final class WheelKeys {
 
     /** 0.3.5 (punto 15): associa i codici grezzi visti nel passo guidato; next/prev = MIN_VALUE se non visti. */
     public static void learn(int next, String nextVia, int prev, String prevVia) {
+        // 0.5.6: un codice escluso non si salva mai (il passo guidato li rifiuta già; questo è il ripiego)
+        if (excluded(next) != null) next = Integer.MIN_VALUE;
+        if (excluded(prev) != null) prev = Integer.MIN_VALUE;
         // solo una coppia valida: tutti e due visti e diversi (stesso tasto premuto due volte = non si associa niente)
         if (next == Integer.MIN_VALUE || prev == Integer.MIN_VALUE || next == prev && nextVia.equals(prevVia)) {
             Diag.put("tasti.volante", "passo guidato non valido, associazione non cambiata · " + learnedText());
@@ -206,7 +249,51 @@ public final class WheelKeys {
         Diag.put("tasti.volante", learnedText());
     }
 
-    private static String learnedText() {
+    /**
+     * 0.5.6 (SWI69 0.6.6): riparazione delle auto già sbagliate. Un codice escluso salvato come avanti o indietro si
+     * cancella (con la sua via): si torna ai tasti di serie. Log tasti.volante.riparati, solo quando cancella qualcosa
+     * (poi il codice non c'è più, quindi una volta).
+     */
+    private static void repair() {
+        if (sp == null) return;
+        StringBuilder sb = new StringBuilder();
+        android.content.SharedPreferences.Editor e = sp.edit();
+        String n = learnedNext == Integer.MIN_VALUE ? null : excluded(learnedNext);
+        String p = learnedPrev == Integer.MIN_VALUE ? null : excluded(learnedPrev);
+        if (n != null) {
+            sb.append("avanti ").append(learnedNext).append(" (").append(n).append(")");
+            e.remove("tastoAvanti").remove("tastoAvantiVia");
+            learnedNext = Integer.MIN_VALUE;
+            learnedNextVia = "";
+        }
+        if (p != null) {
+            sb.append(sb.length() == 0 ? "" : " · ").append("indietro ").append(learnedPrev).append(" (").append(p).append(")");
+            e.remove("tastoIndietro").remove("tastoIndietroVia");
+            learnedPrev = Integer.MIN_VALUE;
+            learnedPrevVia = "";
+        }
+        if (sb.length() == 0) return;
+        e.apply();
+        Diag.put("tasti.volante.riparati", "tolto " + sb + ": tasto di sistema, non può essere avanti/indietro · ora in uso: " + learnedText());
+    }
+
+    /** 0.5.6: Impostazioni → Media «Azzera»: si torna ai tasti di serie. */
+    public static void reset() {
+        String was = learnedText();
+        learnedNext = Integer.MIN_VALUE;
+        learnedPrev = Integer.MIN_VALUE;
+        learnedNextVia = "";
+        learnedPrevVia = "";
+        if (sp != null) sp.edit().remove("tastoAvanti").remove("tastoIndietro").remove("tastoAvantiVia").remove("tastoIndietroVia").apply();
+        Diag.put("tasti.volante", "azzerati dalle impostazioni (prima: " + was + ") · ora in uso: " + learnedText());
+    }
+
+    /** 0.5.6: codici grezzi imparati (Integer.MIN_VALUE = nessuno): avanti, indietro. */
+    public static int[] learnedCodes() {
+        return new int[]{learnedNext, learnedPrev};
+    }
+
+    public static String learnedText() {
         return "avanti = " + (learnedNext == Integer.MIN_VALUE ? "non visto" : "codice " + learnedNext + " (" + learnedNextVia + ")")
                 + " · indietro = " + (learnedPrev == Integer.MIN_VALUE ? "non visto" : "codice " + learnedPrev + " (" + learnedPrevVia + ")");
     }

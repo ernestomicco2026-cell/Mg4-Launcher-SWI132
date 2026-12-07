@@ -106,11 +106,27 @@ public final class CheckPanel {
                 subs[ki].setText(L.f(R.string.check_press_keys, String.valueOf(seconds)));
             }
 
+            /** 0.5.6: avviso del tasto di sistema rifiutato, tenuto fino alla fine del passo in cui è arrivato. */
+            private String rejected;
+            private boolean rejectedNext;
+
             @Override
             public void onKeysStep(boolean next, int seconds) {
                 if (ki < 0 || seconds <= 0) return;
                 marks[ki].setText("…");
-                subs[ki].setText(L.f(next ? R.string.check_press_next : R.string.check_press_prev, String.valueOf(seconds)));
+                String txt = L.f(next ? R.string.check_press_next : R.string.check_press_prev, String.valueOf(seconds));
+                subs[ki].setText(rejected != null && rejectedNext == next ? rejected + " (" + seconds + " s)" : txt);
+            }
+
+            @Override
+            public void onKeysRejected(boolean next, int code, String name) {
+                if (ki < 0) return;
+                // 0.5.6 (SWI69 0.6.6): in italiano il nome della tabella, nelle altre lingue quello di Android
+                String n = "it".equals(com.mg4.launcher.L.locale().getLanguage()) ? name
+                        : android.view.KeyEvent.keyCodeToString(code).replace("KEYCODE_", "").replace('_', ' ');
+                rejected = L.f(next ? R.string.check_key_system_next : R.string.check_key_system_prev, n);
+                rejectedNext = next;
+                subs[ki].setText(rejected);
             }
 
             @Override

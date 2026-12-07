@@ -62,6 +62,10 @@ public final class SelfCheck {
         void onKeysCountdown(int seconds);
 
         /** 0.3.5: passo guidato dei tasti: next = "premi AVANTI", altrimenti "premi INDIETRO"; secondi che restano. */
+        /** 0.5.6 (SWI69 0.6.6): nel passo guidato è arrivato un tasto di sistema (Home, Indietro…): rifiutato, si aspetta ancora. */
+        default void onKeysRejected(boolean next, int code, String name) {
+        }
+
         default void onKeysStep(boolean next, int seconds) {
             onKeysCountdown(seconds);
         }
@@ -119,6 +123,7 @@ public final class SelfCheck {
         l.add(new Item("stazioni", R.string.chk_stations));
         l.add(new Item("homeRadio", R.string.chk_home_radio));   // 0.5.5 (SWI69 0.6.5): il tasto Home non cambia la stazione
         l.add(new Item("tastiVolante", R.string.chk_keys));
+        l.add(new Item("tastiValidi", R.string.chk_keys_valid));   // 0.5.6
         l.add(new Item("tastoClima", R.string.chk_sys_button));
         l.add(new Item("sediliVolante", R.string.chk_comfort));
         l.add(new Item("aggiornamento", R.string.chk_update));
@@ -713,9 +718,15 @@ public final class SelfCheck {
                     Object lock = new Object();
                     WheelKeys.setRawProbe((w, raw, down, lp) -> {
                         if (!down) return;
-                        // volume e muto non contano
-                        if (raw == android.view.KeyEvent.KEYCODE_VOLUME_UP || raw == android.view.KeyEvent.KEYCODE_VOLUME_DOWN
-                                || raw == android.view.KeyEvent.KEYCODE_VOLUME_MUTE) return;
+                        // 0.5.6 (SWI69 0.6.6): Home, Indietro, Menu, volume, chiamata… non sono mai AVANTI/INDIETRO. Fino alla
+                        // 0.5.5 qui si escludevano solo volume e muto: chi premeva Home (avviso SAIC, codice 3) durante
+                        // «premi INDIETRO» si ritrovava Home = indietro. Ora si rifiuta e si continua ad aspettare.
+                        String sys = WheelKeys.excluded(raw);
+                        if (sys != null) {
+                            Diag.put("tasti.volante", "passo guidato: rifiutato " + raw + " (" + sys + "), si aspetta " + (st == 1 ? "INDIETRO" : "AVANTI"));
+                            if (p != null) main.post(() -> p.onKeysRejected(st == 0, raw, sys));
+                            return;
+                        }
                         synchronized (lock) {
                             seenAll[st] += (seenAll[st].isEmpty() ? "" : ", ") + raw + " (" + w + ")";
                             // vale il primo codice visto; il tasto multimediale (87/88) ha la precedenza sull'avviso
@@ -751,6 +762,18 @@ public final class SelfCheck {
                 // 0.5.0 (SWI68 1.3.0): nessun tasto premuto = prova non fatta (come i fari), non un errore
                 else if (got[0] == Integer.MIN_VALUE && got[1] == Integer.MIN_VALUE) set(it, SKIPPED, "non provato: nessun tasto premuto · " + txt, "");
                 else set(it, FAIL, (same ? "stesso codice per avanti e indietro · " : "") + txt, "");
+                break;
+            }
+            case "tastiValidi": {
+                // 0.5.6 (SWI69 0.6.6): nessun tasto di sistema (Home, Indietro…) tra i codici imparati per avanti/indietro
+                int[] lc = WheelKeys.learnedCodes();
+                String bad = "";
+                for (int k : lc) if (k != Integer.MIN_VALUE && WheelKeys.excluded(k) != null) bad += (bad.isEmpty() ? "" : ", ") + k + " (" + WheelKeys.excluded(k) + ")";
+                String rep = Diag.value("tasti.volante.riparati");
+                String txt = "in uso " + WheelKeys.learnedText() + ("—".equals(rep) ? "" : " · riparati all'avvio: " + rep);
+                boolean any = lc[0] != Integer.MIN_VALUE || lc[1] != Integer.MIN_VALUE;
+                if (bad.isEmpty()) set(it, OK, txt, any ? "#" + lc[0] + "/#" + lc[1] : "87/88");
+                else set(it, FAIL, "tasti di sistema imparati: " + bad + " · " + txt, bad);
                 break;
             }
             case "ready": {
