@@ -130,6 +130,11 @@ public final class HomeMode {
     }
 
     public static void openOurs(Context c) {
+        long hold = MenuRapido.holdMs("launcher davanti (avvio/sostituzione della home)");   // 0.5.8 (SWI69 0.6.9, punto 11C)
+        if (hold > 0) {
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> openOurs(c), hold);
+            return;
+        }
         try {
             c.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(HomeDefault.ours(c))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));

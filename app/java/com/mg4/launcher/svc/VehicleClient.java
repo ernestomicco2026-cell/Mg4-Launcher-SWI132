@@ -415,11 +415,6 @@ public final class VehicleClient {
         }
     };
 
-    /** 0.5.8: proprietà del CarService per gli studi in sola lettura (Studio); null se non ancora create. */
-    CarProps propsForStudy() {
-        return props;
-    }
-
     /** 0.3.6 (diagnostica completa): servizio del hub (BIND_CODE_CAR_*) per le sole letture; null se non raggiungibile. */
     public IBinder subService(int code) {
         try {
@@ -517,6 +512,7 @@ public final class VehicleClient {
                     int readFan = !power ? FAN_OFF : auto ? FAN_AUTO : speed;
                     s.fanLevel = (now < fanHoldUntil && heldFan >= 0) ? heldFan : readFan;
                     s.hvacPower = power ? 1 : 0;
+                    Studio.hvacPower(s.hvacPower);   // 0.5.8 (SWI69 0.6.8/0.6.9): studio della SystemUI (nessuna lettura in più)
                     s.outsideTemp = Rpc.callFloat(a, AC, AC_GET_OUT_TEMP);
                     // 0.9.3: valore non valido (flag del firmware, come il SystemUI originale) o -40 di "nessun dato": non si mostra
                     float rawOut = s.outsideTemp;
@@ -593,6 +589,7 @@ public final class VehicleClient {
                 boxIgn = ignitionNow();
             }
             SafetyPause.vehicle(s.gear, s.speedKmh, s.ready, boxIgn);
+            if (s.gear >= 0) VehicleEvents.setGear(s.gear);   // 0.5.8 (SWI69 0.6.9): stessa marcia per la rete di sicurezza della retromarcia
         } catch (Throwable ignored) {
         }
         last = s;

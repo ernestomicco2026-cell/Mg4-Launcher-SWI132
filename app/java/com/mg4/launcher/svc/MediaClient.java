@@ -627,7 +627,8 @@ public final class MediaClient {
         Diag.put("media.attiva", sourceName(ctx, active));
         rememberSource(active);
         if (active != studyActive) {   // 0.5.8 (SWI68 1.3.7 punto 9): ora del cambio di sorgente per lo studio della SystemUI
-            Studio.audio(sourceName(ctx, studyActive) + " → " + sourceName(ctx, active));
+            Studio.audioSource(sourceName(ctx, active));
+            MenuRapido.audioSource(sourceName(ctx, active));   // 0.5.8 (SWI69 0.6.9, punto 11C): per dire cosa ha chiuso il pannello rapido
             studyActive = active;
         }
         if (s.deviceType != 0) Diag.put("carplay.riproduzione", remote.stateName());
@@ -1737,6 +1738,13 @@ public final class MediaClient {
     }
 
     private void startRadio(String why, int attempt, boolean keepRun) {
+        if (attempt > 0) {
+            long hold = MenuRapido.holdMs("nuovo tentativo di avvio della radio");   // 0.5.8 (SWI69 0.6.9, punto 11C)
+            if (hold > 0) {
+                bg.postDelayed(() -> startRadio(why, attempt, keepRun), hold);
+                return;
+            }
+        }
         if (attempt == 0 && !keepRun) radioRun++;
         final int run = radioRun;
         final long[] waits = radioWaits;
@@ -2056,6 +2064,12 @@ public final class MediaClient {
     }
 
     private void resumeLastSource(String why, int waited) {
+        // 0.5.8 (SWI69 0.6.9, punto 11C): con il pannello rapido della SystemUI appena aperto il cambio di audio lo richiuderebbe: si aspetta
+        long hold = MenuRapido.holdMs("ripresa dell'audio all'accensione");
+        if (hold > 0) {
+            bg.postDelayed(() -> resumeLastSource(why, waited), hold);
+            return;
+        }
         setResuming(true);   // 0.5.3 (SWI68 1.3.3, blocco 4): ripresa in corso (anche durante le attese del telefono)
         int saved = sp.getInt("mediaUltimaSorgente", 0);
         if (tripState == 0) {   // 0.3.9: l'auto si è spenta durante l'attesa del telefono
@@ -2574,6 +2588,11 @@ public final class MediaClient {
     }
 
     private void resumeIfStillHijacked(int src) {
+        long hold = MenuRapido.holdMs("ripresa automatica di " + sourceName(ctx, src));   // 0.5.8 (SWI69 0.6.9) (punto 4C)
+        if (hold > 0) {
+            bg.postDelayed(() -> resumeIfStillHijacked(src), hold);
+            return;
+        }
         resumePending = false;
         Browser b = musicBrowser(src);
         String what = sourceName(ctx, src) + " dopo cambio a RADIO";

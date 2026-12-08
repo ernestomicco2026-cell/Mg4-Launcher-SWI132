@@ -462,9 +462,27 @@ public final class Prefs {
         sp.edit().putString("widgetSinistra", s).apply();
     }
 
-    /** 1.0.6 (issue SWI69 #2): "Scorri in su per tornare" sopra le altre app (predefinito: spento). */
+    /** 1.0.6 (issue SWI69 #2): "Scorri in su per tornare" sopra le altre app. 0.6.9: acceso di serie. */
     public boolean swipeBack() {
-        return sp.getBoolean("scorriPerTornare", false);
+        return sp.getBoolean("scorriPerTornare", true);
+    }
+
+    /** 0.5.8 (SWI69 0.6.9) (come SWI68 1.3.8, punto 3): i quattro gesti accesi di serie, una volta per tutti (anche per chi li aveva spenti). */
+    static final String GESTURES_ONCE = "gestiSerie059";
+
+    /**
+     * 0.5.8 (SWI69 0.6.9) (come SWI68 1.3.8, punto 3): accende UNA volta bordo basso, bordo basso sopra AA/CarPlay, tendina dall'alto e
+     * menu rapido, e salva il segno: dopo si rispetta la scelta dell'utente. true = accesi adesso (per la riga nelle novità e il log).
+     */
+    public synchronized boolean gesturesOnOnce() {
+        if (sp.getBoolean(GESTURES_ONCE, false)) return false;
+        sp.edit().putBoolean("scorriPerTornare", true).putBoolean("gestoSopraProiezione", true).putBoolean("tendinaDallAlto", true)
+                .putBoolean("menuRapido", true).putBoolean(GESTURES_ONCE, true).commit();
+        return true;
+    }
+
+    public boolean gesturesOnceDone() {
+        return sp.getBoolean(GESTURES_ONCE, false);
     }
 
     public void setSwipeBack(boolean b) {
@@ -490,9 +508,9 @@ public final class Prefs {
         sp.edit().putBoolean("gestoApertura", b).apply();
     }
 
-    /** Gesto del bordo basso anche sopra Android Auto / CarPlay (predefinito: spento). */
+    /** Gesto del bordo basso anche sopra Android Auto / CarPlay. 0.6.9: acceso di serie. */
     public boolean gestureOverProjection() {
-        return sp.getBoolean("gestoSopraProiezione", false);
+        return sp.getBoolean("gestoSopraProiezione", true);   // 0.5.8 (SWI69 0.6.9): acceso di serie
     }
 
     public void setGestureOverProjection(boolean b) {
@@ -522,7 +540,7 @@ public final class Prefs {
 
     /** Menu rapido dal bordo sinistro (predefinito: spento). */
     public boolean quickMenu() {
-        return sp.getBoolean("menuRapido", false);
+        return sp.getBoolean("menuRapido", true);   // 0.5.8 (SWI68 1.3.8, punto 10): acceso di serie
     }
 
     public void setQuickMenu(boolean b) {
@@ -531,7 +549,7 @@ public final class Prefs {
 
     /** 1.0.6 (issue #42): tendina dall'alto a schermo intero (predefinito: spento). */
     public boolean topSwipe() {
-        return sp.getBoolean("tendinaDallAlto", false);
+        return sp.getBoolean("tendinaDallAlto", true);   // 0.5.8 (SWI68 1.3.8, punto 10): accesa di serie
     }
 
     public void setTopSwipe(boolean b) {
@@ -539,6 +557,14 @@ public final class Prefs {
     }
 
     /** SWI68 1.3.4 (issue #57): «Nascondi sempre il dock di sistema», spenta di serie (vedi DockHide). */
+    public boolean wirelessIcon() {
+        return sp.getBoolean("iconaRicaricaWireless", false);   // 0.5.8 (SWI68 1.3.8, punto 11A): spenta di serie
+    }
+
+    public void setWirelessIcon(boolean b) {
+        sp.edit().putBoolean("iconaRicaricaWireless", b).apply();
+    }
+
     public boolean hideDock() {
         return sp.getBoolean("nascondiDock", false);
     }

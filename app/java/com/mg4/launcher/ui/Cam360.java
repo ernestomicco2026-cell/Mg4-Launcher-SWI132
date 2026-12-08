@@ -87,7 +87,7 @@ public final class Cam360 {
         return s == null ? "nessuna" : s;
     }
 
-    static boolean installed(Context c, String pkg) {
+    public static boolean installed(Context c, String pkg) {
         try {
             // 0.3.7: anche se un'altra app l'ha spenta (si riaccende con CameraGuard)
             c.getPackageManager().getPackageInfo(pkg, PackageManager.MATCH_DISABLED_COMPONENTS);

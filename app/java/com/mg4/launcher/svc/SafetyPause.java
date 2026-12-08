@@ -75,7 +75,9 @@ public final class SafetyPause {
 
     /** 0.5.8 (SWI68 1.3.7): retromarcia inserita (ultima lettura). */
     public static synchronized boolean reverse() {
-        return lastGear == 2;
+        // 0.5.8 (SWI69 0.6.9) (come SWI68 1.3.8): con il launcher in secondo piano la marcia arriva da VehicleEvents (lettura ogni 1 s)
+        int g = VehicleEvents.gear();
+        return g != Integer.MIN_VALUE ? g == 2 : lastGear == 2;
     }
 
     /** 0.5.8 (SWI68 1.3.7): riga dell'auto con l'ultimo stato letto (per la fine normale), null se l'auto non è ancora stata letta. */

@@ -1,6 +1,6 @@
 {
-  "version": "0.5.8",
-  "apk": "releases/MG4Launcher-SWI132-0.5.8.apk",
-  "size": 1714895,
-  "notes": "CarPlay e Android Auto interi nel riquadro mappe, app che restano davanti, tasto 360 con «Automatica», nuova opzione per AA/CarPlay nel riquadro al collegamento, riavvii in marcia spiegati meglio."
+  "version": "0.5.9",
+  "apk": "releases/MG4Launcher-SWI132-0.5.9.apk",
+  "size": 1747817,
+  "notes": "Gesti accesi per tutti, telecamera sempre in retromarcia, icona della ricarica wireless (spenta di serie), menu rapido della barra di sistema che non si richiude più, Android Auto rimesso a posto nel riquadro mappe."
 }

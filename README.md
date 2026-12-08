@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI132-0.5.8.apk"><img alt="Scarica / Download 0.5.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.5.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI132-0.5.9.apk"><img alt="Scarica / Download 0.5.9" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.5.9-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -235,7 +235,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI132-0.5.8.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI132-0.5.9.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -252,7 +252,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.5.8.apk
+   adb install -r -f MG4Launcher-SWI132-0.5.9.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -341,6 +341,17 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.5.9
+Correzioni
+- Android Auto nel riquadro mappe: il launcher misura dove arriva davvero il video e lo rimette al suo posto
+- CarPlay o Android Auto partiti nel riquadro al collegamento non vengono più chiusi dopo 6 secondi
+- Il menu rapido della barra di sistema non si richiude più per colpa del launcher
+
+Novità
+- Gesti accesi per tutti (bordo basso anche sopra Android Auto e CarPlay, tendina dall'alto, menu rapido); si spengono da Impostazioni → Gesti
+- Retromarcia: se dopo 3 secondi non compare nessuna telecamera, il launcher apre quella originale
+- Nuova opzione, spenta di serie: icona della ricarica wireless del telefono, solo sulle auto con il caricatore
 
 #### 0.5.8
 Correzioni
@@ -837,7 +848,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI132-0.5.8.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI132-0.5.9.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -853,7 +864,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.5.8.apk
+   adb install -r -f MG4Launcher-SWI132-0.5.9.apk
    ```
 2. Make it the default home:
    ```bash
@@ -940,6 +951,17 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.5.9
+Fixes
+- Android Auto in the map tile: the launcher measures where the video really is and puts it back in place
+- CarPlay or Android Auto started in the tile on connection are no longer closed after 6 seconds
+- The system bar quick menu no longer closes because of the launcher
+
+New
+- Gestures on for everyone (bottom edge also over Android Auto and CarPlay, top shade, quick menu); turn them off in Settings → Gestures
+- Reverse: if no camera appears after 3 seconds, the launcher opens the original one
+- New option, off by default: phone wireless charging icon, only on cars with the charger
 
 #### 0.5.8
 Fixes

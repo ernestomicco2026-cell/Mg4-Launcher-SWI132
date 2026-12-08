@@ -658,7 +658,7 @@
     <string name="gest_bottom_sub_rhd" formatted="false">Dentro das outras apps, desliza para cima a partir da margem inferior: à direita voltas atrás, à esquerda voltas ao launcher (volante à direita)</string>
     <string name="gest_other_card" formatted="false">OUTROS GESTOS</string>
     <string name="gest_projection" formatted="false">Também sobre Android Auto e CarPlay</string>
-    <string name="gest_projection_sub" formatted="false">Desligado por defeito: sobre o telemóvel a margem inferior fica livre</string>
+    <string name="gest_projection_sub" formatted="false">Ligado por padrão: sobre o telefone fica só uma faixa fina na borda inferior</string>
     <string name="gest_quick_sub" formatted="false">Desliza a partir da margem esquerda: teclas grandes para launcher como início, tema, LKA, One Pedal e Desligar o carro</string>
     <string name="gest_right" formatted="false">A zona do launcher abre</string>
     <string name="gest_right_app" formatted="false">Uma app…</string>
@@ -1000,4 +1000,22 @@
     <string name="news_v138_2" formatted="false">Nova opção: CarPlay ou Android Auto no painel do mapa ao ligar o telemóvel (desligada de origem)</string>
     <string name="news_v138_3" formatted="false">Botão 360: escolhe que app abre (Automática, 360 original, MG4 Vista e as outras apps 360)</string>
     <string name="news_v138_4" formatted="false">As apps abertas ficam à frente: Voltar e gestos já não desaparecem sobre as apps</string>
+    <string name="set_wireless_icon" formatted="false">Ícone de carregamento sem fios do telefone</string>
+    <string name="set_wireless_icon_sub" formatted="false">No canto superior direito do ecrã inicial: telefone a carregar ou um aviso (toque no ícone para ver o motivo)</string>
+    <string name="wl_icon_desc" formatted="false">Carregamento sem fios do telefone</string>
+    <string name="wl_fod" formatted="false">Verifique se não há objetos na base de carregamento</string>
+    <string name="wl_over_voltage" formatted="false">Carregamento sem fios parado: tensão demasiado alta</string>
+    <string name="wl_low_voltage" formatted="false">Carregamento sem fios parado: tensão demasiado baixa</string>
+    <string name="wl_over_temp" formatted="false">Carregamento sem fios parado: temperatura demasiado alta</string>
+    <string name="wl_fault" formatted="false">Carregamento sem fios parado: avaria do carregador</string>
+    <string name="chk_wireless" formatted="false">Carregamento sem fios do telefone</string>
+    <string name="chk_reverse" formatted="false">Câmara em marcha-atrás</string>
+    <string name="chk_gestures058" formatted="false">Gestos ligados por padrão</string>
+    <string name="set_phone_card" formatted="false">Telefone</string>
+    <string name="chk_quick_panel" formatted="false">Menu rápido da SystemUI</string>
+    <string name="news_v138_5" formatted="false">Gestos ligados para todos: deslizar a partir da borda inferior (também sobre Android Auto e CarPlay), painel superior e menu rápido a partir da borda esquerda. Desligam-se em Definições → Gestos</string>
+    <string name="news_v138_6" formatted="false">Android Auto no quadro do mapa: o launcher mede onde o vídeo fica realmente e volta a colocá-lo no lugar (sem faixa preta em cima)</string>
+    <string name="news_v138_7" formatted="false">Marcha-atrás: se ao fim de 3 segundos não aparecer nenhuma câmara, o launcher abre a original</string>
+    <string name="news_v138_8" formatted="false">Nova opção, desligada por padrão (Definições → Carro): ícone de carregamento sem fios do telefone, só nos carros com carregador</string>
+    <string name="news_v138_9" formatted="false">Menu rápido da barra do sistema: o launcher já não o faz fechar com as suas ações automáticas</string>
 </resources>

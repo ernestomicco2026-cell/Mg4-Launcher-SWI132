@@ -335,28 +335,26 @@ public final class CarProps {
         return null;
     }
 
-    /**
-     * 0.5.8: valore intero per ogni area della proprietà (area → valore), vuoto se non c'è. Solo lettura
-     * (getIntProperty), nessun errore nel log. Per lo studio dei finestrini (WINDOW_POS per area).
-     */
-    public synchronized Map<Integer, Integer> intsAllAreas(int prop) {
-        Map<Integer, Integer> out = new java.util.LinkedHashMap<>();
-        if (unsupported.contains(prop) || denied.contains(prop)) return out;
+    /** 0.5.8 (SWI69 0.6.8): decimale per un'area, senza righe nel log; NaN se non leggibile (studio dei finestrini). */
+    public float getFloatQuiet(int prop, int areaId) {
+        if (unsupported.contains(prop) || denied.contains(prop)) return Float.NaN;
         try {
             Object p = pm();
-            if (p == null || !has(prop)) return out;
-            Method m = p.getClass().getMethod("getIntProperty", int.class, int.class);
-            int[] as = allAreas.get(prop);
-            if (as == null) as = new int[]{0};
-            for (int a : as) {
-                try {
-                    out.put(a, (Integer) m.invoke(p, prop, a));
-                } catch (Throwable ignored) {
-                }
-            }
-        } catch (Throwable ignored) {
+            if (p == null) return Float.NaN;
+            area(prop);
+            if (!areas.containsKey(prop)) return Float.NaN;
+            Method m = p.getClass().getMethod("getFloatProperty", int.class, int.class);
+            return (Float) m.invoke(p, prop, areaId == Integer.MIN_VALUE ? area(prop) : areaId);
+        } catch (Throwable e) {
+            return Float.NaN;
         }
-        return out;
+    }
+
+    /** 0.5.8 (SWI69 0.6.8): aree configurate di una proprietà (vuoto se non c'è). */
+    public int[] areasOf(int prop) {
+        area(prop);
+        int[] a = allAreas.get(prop);
+        return a == null ? new int[0] : a;
     }
 
     /** Valore decimale per ogni area della proprietà (area → valore), vuoto se non c'è. Nessun errore nel log. */
