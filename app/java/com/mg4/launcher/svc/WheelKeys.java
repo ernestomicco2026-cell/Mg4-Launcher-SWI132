@@ -315,6 +315,7 @@ public final class WheelKeys {
     }
 
     private static synchronized void note(String via, int raw, int code, boolean down, boolean lp) {
+        if (down && !lp) Studio.key(via, raw);   // 0.5.8 (SWI68 1.3.7): studio della SystemUI (solo l'ora del tasto)
         count++;
         String k = name(code) + " [" + via + " " + raw + "]";
         Integer n = perCode.get(k);

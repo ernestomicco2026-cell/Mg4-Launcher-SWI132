@@ -59,6 +59,11 @@
     <uses-permission android:name="android.permission.SET_PREFERRED_APPLICATIONS" />
     <!-- avvio sicuro: disattiva solo la schermata della home MG (firma platform) -->
     <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
+    <!-- 0.5.8 (SWI68 1.3.7): READ_LOGS e PACKAGE_USAGE_STATS per leggere il DropBox di Android dopo un riavvio inatteso (firma platform) -->
+    <uses-permission android:name="android.permission.READ_LOGS" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <!-- 0.5.8 (SWI68 1.3.7): studio della SystemUI (dumpsys statusbar una volta all'avvio, solo lettura) -->
+    <uses-permission android:name="android.permission.DUMP" />
     <!-- attivazione permanente del servizio di accessibilità (concesso dalla firma platform) -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <!-- aggiornamento da GitHub senza conferma (permesso di sistema, concesso dalla firma platform) -->

@@ -599,6 +599,7 @@ public final class MediaClient {
         if (s.deviceType == DEV_CARPLAY) s.sources.add(SRC_CARPLAY);
         if (s.deviceType == DEV_AAUTO) s.sources.add(SRC_AAUTO);
         if (radioInsteadOfPhoneAt != 0 && s.deviceType != 0) phoneArrivedLate(s);
+        AaConnect.onDevice(ctx, s.deviceType);   // 0.5.8 (SWI68 1.3.7 punto 8C): collegamento del telefono
         // 0.3.7 (SWI68 1.0.8 punto 12): "App in riproduzione", solo con una sessione attiva di un'app non di sistema
         MediaController app = appSession();
         appController = app;
@@ -625,6 +626,10 @@ public final class MediaClient {
         appWasPlaying = appPlaying;
         Diag.put("media.attiva", sourceName(ctx, active));
         rememberSource(active);
+        if (active != studyActive) {   // 0.5.8 (SWI68 1.3.7 punto 9): ora del cambio di sorgente per lo studio della SystemUI
+            Studio.audio(sourceName(ctx, studyActive) + " → " + sourceName(ctx, active));
+            studyActive = active;
+        }
         if (s.deviceType != 0) Diag.put("carplay.riproduzione", remote.stateName());
         // quando il telefono (CarPlay / Android Auto) inizia a suonare diventa la sorgente attiva: i tasti comandano lui
         if ((active == SRC_CARPLAY || active == SRC_AAUTO) && prevActive != active && chosen != active) {
@@ -748,6 +753,7 @@ public final class MediaClient {
 
     // ---- 0.3.7 (SWI68 1.0.8 punto 12): sorgente "App in riproduzione" ------------------------------------------
     private volatile MediaController appController;
+    private int studyActive;   // 0.5.8: sorgente in riproduzione vista l'ultima volta (solo per Studio)
     private boolean appWasPlaying;
     private String appLog = "";
     private final java.util.Map<String, String> appLabels = new java.util.HashMap<>();
@@ -3457,6 +3463,7 @@ public final class MediaClient {
 
     /** Apre CarPlay o Android Auto a schermo intero. */
     public boolean openProjection() {
+        AaConnect.userOpened();   // 0.5.8 (SWI68 1.3.7): aperta dall'utente: niente riquadro automatico
         // 1.1.0: se AA/CarPlay è nel riquadro mappe (schermo virtuale) lo si chiude prima, così si apre davvero a tutto
         // schermo e non resta "agganciato" allo schermo del riquadro
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper())

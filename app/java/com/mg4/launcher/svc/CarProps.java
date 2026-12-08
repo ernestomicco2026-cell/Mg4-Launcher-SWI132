@@ -335,6 +335,30 @@ public final class CarProps {
         return null;
     }
 
+    /**
+     * 0.5.8: valore intero per ogni area della proprietà (area → valore), vuoto se non c'è. Solo lettura
+     * (getIntProperty), nessun errore nel log. Per lo studio dei finestrini (WINDOW_POS per area).
+     */
+    public synchronized Map<Integer, Integer> intsAllAreas(int prop) {
+        Map<Integer, Integer> out = new java.util.LinkedHashMap<>();
+        if (unsupported.contains(prop) || denied.contains(prop)) return out;
+        try {
+            Object p = pm();
+            if (p == null || !has(prop)) return out;
+            Method m = p.getClass().getMethod("getIntProperty", int.class, int.class);
+            int[] as = allAreas.get(prop);
+            if (as == null) as = new int[]{0};
+            for (int a : as) {
+                try {
+                    out.put(a, (Integer) m.invoke(p, prop, a));
+                } catch (Throwable ignored) {
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
     /** Valore decimale per ogni area della proprietà (area → valore), vuoto se non c'è. Nessun errore nel log. */
     public synchronized Map<Integer, Float> floatsAllAreas(int prop) {
         Map<Integer, Float> out = new java.util.LinkedHashMap<>();

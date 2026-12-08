@@ -415,6 +415,11 @@ public final class VehicleClient {
         }
     };
 
+    /** 0.5.8: proprietà del CarService per gli studi in sola lettura (Studio); null se non ancora create. */
+    CarProps propsForStudy() {
+        return props;
+    }
+
     /** 0.3.6 (diagnostica completa): servizio del hub (BIND_CODE_CAR_*) per le sole letture; null se non raggiungibile. */
     public IBinder subService(int code) {
         try {

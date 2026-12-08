@@ -1,6 +1,6 @@
 {
-  "version": "0.5.7",
-  "apk": "releases/MG4Launcher-SWI132-0.5.7.apk",
-  "size": 1686223,
-  "notes": "Elenco delle stazioni e ricerca FM sistemati."
+  "version": "0.5.8",
+  "apk": "releases/MG4Launcher-SWI132-0.5.8.apk",
+  "size": 1714895,
+  "notes": "CarPlay e Android Auto interi nel riquadro mappe, app che restano davanti, tasto 360 con «Automatica», nuova opzione per AA/CarPlay nel riquadro al collegamento, riavvii in marcia spiegati meglio."
 }

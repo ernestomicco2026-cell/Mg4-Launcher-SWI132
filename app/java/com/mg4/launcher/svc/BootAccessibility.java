@@ -182,6 +182,7 @@ public final class BootAccessibility extends AccessibilityService {
         if (started) return;
         started = true;
         StartGuard.a11yConnected = true;
+        Studio.start(this);   // 0.5.8 (SWI68 1.3.7, punti 8A, 8B, 9): studi in sola lettura
         Diag.put("avvio.accessibilita", "attivo");
         ReverseReturn.init(this, null);
         HomeMode.checkExpiry(this);
@@ -242,21 +243,36 @@ public final class BootAccessibility extends AccessibilityService {
         // 0.3.7 (SWI68 1.0.8): tastiera aperta/chiusa → i gesti si nascondono/ricompaiono. Prima del controllo sul
         // pacchetto: l'evento "finestre cambiate" di Android arriva senza nome del pacchetto.
         if (e != null && e.getEventType() == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
-            if (started && StartGuard.a11yConnected) EdgeGestures.onWindowsChanged(this);
+            if (started && StartGuard.a11yConnected) {
+                Studio.onWindows();   // 0.5.8: dialoghi del clima e pannello rapido della SystemUI (solo lettura)
+                EdgeGestures.onWindowsChanged(this);
+            }
             return;
         }
         if (e == null || e.getPackageName() == null) return;
+        // 0.5.8 (SWI68 1.3.7, issue #59): una finestra del launcher SOPRA un'altra app (striscia del gesto, «Apertura…»,
+        // Indietro galleggiante, menu rapido, tendina) non vuol dire che il launcher è tornato davanti. Prima contava come
+        // «davanti: com.mg4.launcher» 0,3 s dopo l'app aperta: Indietro galleggiante e gesti sparivano sopra l'app e il
+        // ritorno dopo la retromarcia non la riapriva. Contano solo le attività vere del launcher.
+        if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && getPackageName().equals(e.getPackageName().toString())
+                && !ourActivity(this, e.getClassName())) {
+            overlayEvent(e.getClassName());
+            return;
+        }
         // 0.4.2 (SWI68 1.2.3): app davanti nella scatola nera (solo il pacchetto), anche prima dello sblocco
         if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !StartGuard.otherDisplay(e.getPackageName().toString())) {
             String fp = e.getPackageName().toString();
             // 0.5.4 (SWI68 1.3.4): per la SystemUI anche il nome della finestra (classe, titolo noto, tipo): mai il contenuto
             BlackBox.foreground(fp, "com.android.systemui".equals(fp) ? SystemPanels.describe(this, e) : null);
+            AaConnect.onForeground(this, fp);   // 0.5.8 (punto 8C)
+            Studio.onForeground(fp, e.getClassName());
         }
         if (!started || !StartGuard.a11yConnected) return;   // firmware sbagliato o utente non ancora sbloccato
         String pkg = e.getPackageName().toString();
 
         if (e.getEventType() == AccessibilityEvent.TYPE_VIEW_CLICKED) {
             if (!"com.android.systemui".equals(pkg)) return;
+            Studio.sysUiClick();   // 0.5.8: per sapere se un pannello della SystemUI è sceso dopo un tocco
             android.view.accessibility.AccessibilityNodeInfo src = e.getSource();
             if (src == null) return;
             try {
@@ -283,6 +299,41 @@ public final class BootAccessibility extends AccessibilityService {
         // il nostro launcher deve restare in primo piano 5 s: si ricontrolla senza aspettare un altro evento
         if (getPackageName().equals(pkg) && StartGuard.windowOpen()) {
             h.postDelayed(() -> StartGuard.onForeground(this, StartGuard.topPackage(this)), 5200);
+        }
+    }
+
+    // ---- 0.5.8 (SWI68 1.3.7, issue #59): finestre del launcher sopra le altre app -------------------------------------
+
+    private static volatile java.util.Set<String> activities;
+    private int overlayEvents;
+    private String lastOverlay = "";
+
+    /** true se la classe è un'attività del launcher (MainActivity, BootSplashActivity…), letta dal manifest una volta. */
+    static boolean ourActivity(Context c, CharSequence cls) {
+        if (cls == null) return false;
+        java.util.Set<String> a = activities;
+        if (a == null) {
+            a = new java.util.HashSet<>();
+            try {
+                android.content.pm.ActivityInfo[] ai = c.getPackageManager().getPackageInfo(c.getPackageName(),
+                        android.content.pm.PackageManager.GET_ACTIVITIES).activities;
+                if (ai != null) for (android.content.pm.ActivityInfo x : ai) a.add(x.name);
+            } catch (Throwable ignored) {
+            }
+            // riserva: se il manifest non si legge, conta tutto come prima
+            if (a.isEmpty()) return true;
+            activities = a;
+        }
+        return a.contains(cls.toString());
+    }
+
+    private void overlayEvent(CharSequence cls) {
+        overlayEvents++;
+        String k = String.valueOf(cls);
+        if (!k.equals(lastOverlay)) {
+            lastOverlay = k;
+            Diag.putQuiet("davanti.finestraLauncher", "finestra del launcher sopra l'app davanti (" + k + "): non conta come launcher davanti · "
+                    + overlayEvents + " eventi");
         }
     }
 
