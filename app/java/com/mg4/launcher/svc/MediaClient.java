@@ -80,7 +80,7 @@ public final class MediaClient {
     // --- radio: IRadioManager (com.android.car.radio.service) ----------------------------------
     private static final String RADIO_ACTION = "com.saicmotor.IRadioService";
     private static final String RAD = "com.android.car.radio.service.IRadioManager";
-    private static final int RAD_TUNE = 1, RAD_SCAN = 8, RAD_ADD_CB = 14, RAD_CURRENT = 16, RAD_ADD_DAB_CB = 37,
+    private static final int RAD_TUNE = 1, RAD_SEEK_FWD = 2, RAD_SCAN = 8, RAD_ADD_CB = 14, RAD_CURRENT = 16, RAD_ADD_DAB_CB = 37,
             RAD_DAB_TUNE = 41, RAD_DAB_QUERY_LIST = 46;
     private static final String RAD_CB = "com.android.car.radio.service.IRadioCallback";
     private static final String DAB_CB = "com.android.car.radio.service.IDabCallback";
@@ -154,6 +154,8 @@ public final class MediaClient {
         public List<Station> favorites = new ArrayList<>();
         public List<Station> stations = new ArrayList<>();   // elenco della banda in onda (FM o DAB)
         public boolean scanning;                              // ricerca stazioni in corso
+        /** 0.5.7 (SWI69 0.6.7): ricerche non riuscite da quando il launcher è partito (la home mostra un avviso quando cresce). */
+        public int scanFailures;
         public int radioKhz;                                  // frequenza FM in onda (per evidenziarla)
         public int deviceType;             // 0 nessuno, 1 CarPlay, 2 Android Auto
         public String deviceName = "";
@@ -1171,8 +1173,9 @@ public final class MediaClient {
         }
         s.stations = list;
         noteList(band, from, list.size());
-        if (scanning && SystemClock.uptimeMillis() > scanUntil) scanning = false;
+        scanTimeouts();
         s.scanning = scanning;
+        s.scanFailures = scanFailures;
         Diag.put("radio.corrente", "banda " + band + ", " + s.radioFreq + " " + s.radioUnit + ", " + s.title
                 + (ps != null ? " (stato " + ps.getState() + ")" : ""));
 
@@ -1284,19 +1287,34 @@ public final class MediaClient {
                         radioCurrentAt = SystemClock.uptimeMillis();
                     }
                 } else if (code == 4) {            // onScanStarted(int banda)
-                    scanning = true;
-                    scanUntil = SystemClock.uptimeMillis() + 120_000;
-                    Diag.put("radio.ricerca", "avviata, banda " + data.readInt());
+                    // 0.5.7: la risposta arriva; i tempi restano quelli della richiesta (prima 120 s da qui)
+                    int band = data.readInt();
+                    scanStartedSeen = true;
+                    Station fc = fmCurrent;
+                    scanStartKhz = fc != null && fc.khz > 0 ? fc.khz : walkOrig;   // stazione di partenza (letta alla richiesta)
+                    scanStartedAt = SystemClock.uptimeMillis();
+                    // ricerca avviata da altri (app Radio di serie): sulla R43 con DAB l'elenco non arriva mai, quindi la
+                    // home non mostra "Ricerca…" né l'avviso; solo la riga nel log
+                    Diag.put("radio.ricerca", "avviata (callback del servizio), banda " + band + (scanning ? "" : " · non chiesta dal launcher"));
                 } else if (code == 5) {            // onScanFinished(int banda, List<RadioStation>)
                     int band = data.readInt();
                     int n = data.readInt();
                     List<Station> found = new ArrayList<>();
                     for (int i = 0; i < n && i < 200; i++) if (data.readInt() != 0) found.add(readRadioStation(data));
-                    scanning = false;
-                    Diag.put("radio.ricerca", "finita, banda " + band + ": " + found.size() + " stazioni");
+                    boolean wasOurs = scanning;
                     if (!found.isEmpty() && band != BAND_DAB) {
                         mergeFm(found, true);
-                        fmListFrom = "ricerca completa";
+                        fmListFrom = "servizio radio (ricerca)";
+                    }
+                    // 0.5.7: sulla R43 il servizio manda l'elenco solo con la ricerca "esterna" (auto senza DAB, isOuterRadio);
+                    // se la ricerca si interrompe (una sintonia, un'altra sorgente) manda null (n = -1)
+                    if (n < 0) {
+                        boolean byTune = SystemClock.uptimeMillis() - tuneAt < 3000;
+                        scanEnd(!byTune && wasOurs ? 0 : -1, "interrotta: il servizio non ha mandato l'elenco"
+                                + (byTune ? " (una stazione sintonizzata durante la ricerca)" : ""), wasOurs && !byTune);
+                    } else {
+                        scanEnd(found.isEmpty() ? 0 : 1, "finita con " + found.size() + " stazioni, banda " + band
+                                + " (elenco mandato dal servizio)", wasOurs && found.isEmpty());
                     }
                     radioListWhy = "evento del servizio: ricerca finita" + askedBy();   // 0.5.5
                     if (band != BAND_DAB) LogoPacks.noteStations(BAND_FM, found);
@@ -1350,6 +1368,7 @@ public final class MediaClient {
                     }
                     Diag.put("radio.dab.elenco", out.size() + " stazioni");
                     radioListWhy = "evento del servizio: elenco DAB" + askedBy();   // 0.5.5
+                    if (scanning && scanBand == BAND_DAB) scanEnd(out.isEmpty() ? 0 : 1, "finita con " + out.size() + " stazioni DAB (elenco del servizio)", out.isEmpty());
                     // paese RDS dalle stazioni DAB (conferma o corregge il paese automatico dei loghi)
                     LogoPacks.noteStations(BAND_DAB, out);
                 } else if (code == 3) {            // notifyDabMainInfoChanged(RadioDabStation)
@@ -2409,10 +2428,11 @@ public final class MediaClient {
         Handler h = bg;
         String before = stationId(last);
         if (h == null || before.isEmpty() || !"ritorno nel launcher".equals(why)) return;
+        if (scanning) return;   // 0.5.7: durante la ricerca le stazioni cambiano apposta, non conta
         homeStationBefore = before;
         h.postDelayed(() -> {
             String after = stationId(last);
-            if (after.isEmpty() || homeStationBefore.isEmpty()) return;
+            if (after.isEmpty() || homeStationBefore.isEmpty() || scanning) return;
             homeReturns++;
             if (!after.equals(homeStationBefore)) {
                 homeChanges++;
@@ -2601,6 +2621,12 @@ public final class MediaClient {
 
     /** Sintonizza una stazione dei preferiti e passa alla radio. */
     public void tune(Station st) {
+        tuneAt = SystemClock.uptimeMillis();
+        if (scanning && scanBand != BAND_DAB) {   // 0.5.7: stazione toccata durante la ricerca FM: si ferma lì, senza tornare indietro
+            walkSeq++;
+            walkActive = false;
+            scanEnd(-1, "interrotta: stazione toccata durante la ricerca (" + st.label() + ")", false);
+        }
         chosen = SRC_RADIO;
         markRadioByUser();
         post(() -> {
@@ -2706,30 +2732,296 @@ public final class MediaClient {
         mergeFm(one, false);
     }
 
-    /** FM: ricerca completa delle stazioni (scan dell'app Radio). DAB: aggiorna l'elenco dal servizio. */
+    // ---- 0.5.7 (SWI69 0.6.7, issue #11): tocco sull'elenco e ricerca --------------------------------------------------
+
+    /** La ricerca FM dura al massimo 150 s (prima 120 s senza esito); senza risposta del servizio in 10 s non è partita. */
+    static final long SCAN_TIMEOUT_MS = 150_000, SCAN_START_MS = 10_000, TAP_CHECK_MS = 2000;
+    /** Ricerca del launcher: attesa del cambio di stazione per ogni passo, pausa per il nome RDS, passi al massimo. */
+    static final long WALK_STEP_MS = 6000, WALK_DWELL_MS = 1200, WALK_SCAN_WAIT_MS = 45_000;
+    static final int WALK_MAX = 80;
+    private volatile long tuneAt, scanRequestedAt, scanStartedAt;
+    private volatile boolean scanStartedSeen, walkActive;
+    private volatile int scanBand = -1, scanFailures, scanResult = -1, tapResult = -1, tapSeq, walkSeq, walkOrig, scanStartKhz;
+    private volatile String scanLast = "", tapLast = "";
+    private volatile long dabEventsAtScan;
+
+    /**
+     * 0.5.7: tocco su una riga dell'elenco stazioni. Si sintonizza esattamente quella stazione (stessa frequenza FM,
+     * stesso servizio DAB); 2 s dopo si rilegge la stazione in onda: se non è quella, si riprova UNA volta con la stessa
+     * sintonia diretta (RAD_TUNE / RAD_DAB_TUNE) e poi si lascia stare. Log radio.tocco.
+     */
+    public void tuneFromList(Station st, int row, int rows) {
+        final int seq = ++tapSeq;
+        final String asked = st.band == BAND_DAB ? "DAB " + st.label() + " (servizio " + st.sid + ")"
+                : String.format(java.util.Locale.ROOT, "FM %s %.2f MHz (%d)", st.label(), st.khz / 1000f, st.khz);
+        tapLast = asked + " · riga " + (row + 1) + " di " + rows;
+        Diag.put("radio.tocco", "toccata " + tapLast + " · sintonia inviata");
+        tune(st);
+        Handler h = bg;
+        if (h != null) h.postDelayed(() -> tapCheck(st, seq, asked, false), TAP_CHECK_MS);
+    }
+
+    /** Stazione in onda letta dal servizio (FM: frequenza; DAB: servizio) e uguale/diversa da quella toccata. */
+    private void tapCheck(Station st, int seq, String asked, boolean retried) {
+        if (seq != tapSeq) return;   // un altro tocco nel frattempo: vale l'ultimo
+        String now;
+        boolean same;
+        if (st.band == BAND_DAB) {
+            Station d = dabCurrent;
+            same = d != null && (st.sid != 0 ? d.sid == st.sid : d.name.equalsIgnoreCase(st.name));
+            now = d == null ? "nessuna stazione DAB" : "DAB " + d.name + " (servizio " + d.sid + ")";
+        } else {
+            Station cur = readCurrentFm();
+            if (cur != null) fmCurrent = cur;
+            Station f = fmCurrent;
+            same = f != null && f.khz == st.khz;
+            now = f == null ? "non letta" : String.format(java.util.Locale.ROOT, "FM %.2f MHz (%d)", f.khz / 1000f, f.khz);
+        }
+        String line = "toccata " + tapLast + " · in onda dopo 2 s: " + now + " · uguale " + (same ? "sì" : "no") + " · riprovato "
+                + (retried ? "sì" : "no");
+        if (!same && !retried) {
+            Diag.put("radio.tocco", line + " → riprovo una volta con la sintonia diretta");
+            tune(st);
+            Handler h = bg;
+            if (h != null) h.postDelayed(() -> tapCheck(st, seq, asked, true), TAP_CHECK_MS);
+            return;
+        }
+        tapResult = same ? 1 : 0;
+        Diag.put("radio.tocco", line);
+        Diag.put("verifica.radio.tocco", (same ? "✓ uguale: " : "✗ diverso: ") + line);
+        post(this::poll);
+    }
+
+    /** Stazione FM in onda letta adesso dal servizio (codice 16), null se non si legge. */
+    private Station readCurrentFm() {
+        IBinder b = radio.binder();
+        try {
+            if (b != null) return Rpc.call(b, RAD, RAD_CURRENT, Rpc.NONE, p -> Rpc.readNullable(p, MediaClient::readRadioStation));
+        } catch (Exception e) {
+            Diag.putQuiet("radio.tocco.lettura", e.getClass().getSimpleName());
+        }
+        return null;
+    }
+
+    /**
+     * FM: ricerca completa. DAB: aggiorna l'elenco dal servizio (codice 46, solo a richiesta). 0.5.7: è un tocco
+     * dell'utente, quindi si manda sempre al servizio, anche con la radio in onda (la regola della 0.5.5 vale per le
+     * richieste automatiche).
+     * <p>
+     * FM sulla R43: il servizio fa la ricerca (scan, codice 8). Nelle auto senza DAB (isOuterRadio) manda l'elenco
+     * (onScanFinished, codice 5) e basta. Nelle auto con DAB la ricerca è "interna": l'elenco resta all'app Radio
+     * (RadioStorage, stazioni pre-ricercate), il servizio non lo manda a nessuno e sintonizza la prima stazione trovata.
+     * Allora il launcher legge quell'elenco da solo: ricerca avanti (seekForward, codice 2), che sulla R43 salta alla
+     * stazione successiva dell'elenco pre-ricercato (getNextValidStation, in fondo torna alla prima), una stazione alla
+     * volta finché torna alla prima; poi rimette la stazione di prima. Log radio.ricerca a ogni fase.
+     */
     public void searchStations() {
         markRadioByUser();
         int band = last.radioBand;
+        scanBand = band;
+        scanRequestedAt = SystemClock.uptimeMillis();
+        scanUntil = scanRequestedAt + (band == BAND_DAB ? 30_000 : SCAN_TIMEOUT_MS);
+        scanStartedSeen = false;
+        dabEventsAtScan = dabEventAt;
+        scanning = true;
+        final int seq = ++walkSeq;
+        walkActive = false;
+        Station fc = fmCurrent;
+        walkOrig = fc != null && fc.khz > 0 ? fc.khz : last.radioKhz;
         post(() -> {
             try {
                 IBinder b = radio.binder();
                 if (b == null) throw new RemoteException("servizio radio non collegato");
                 radioListWhy = "utente: ricerca / Aggiorna elenco";   // 0.5.5: unica strada che chiede l'elenco con la radio in onda
                 lastAsk = "utente";
+                // la riga prima della chiamata: la risposta del servizio (onScanStarted) può arrivare già durante la chiamata
                 if (band == BAND_DAB) {
+                    Diag.put("radio.ricerca", "richiesta DAB (utente) · inviata al servizio (codice 46)");
                     Rpc.call(b, RAD, RAD_DAB_QUERY_LIST, Rpc.NONE);
+                    Handler h = bg;
+                    if (h != null) h.postDelayed(this::scanTimeouts, 31_000);   // chiusura a 30 s anche senza il giro normale
                 } else {
-                    scanning = true;
-                    scanUntil = SystemClock.uptimeMillis() + 120_000;
+                    if (walkOrig <= 0) {   // stazione di prima non ancora letta: si legge adesso (serve per rimetterla)
+                        Station cur = readCurrentFm();
+                        if (cur != null && cur.khz > 0) walkOrig = cur.khz;
+                    }
+                    Diag.put("radio.ricerca", "richiesta FM (utente) · inviata al servizio (codice 8) · stazione di prima "
+                            + String.format(java.util.Locale.ROOT, "%.2f MHz", walkOrig / 1000f));
                     Rpc.call(b, RAD, RAD_SCAN, Rpc.NONE);
+                    Handler h = bg;
+                    if (h != null) h.postDelayed(() -> walkWaitScan(seq), 500);
                 }
-                Diag.put("radio.ricerca", "richiesta, banda " + band);
             } catch (Exception e) {
-                scanning = false;
-                Diag.error("radio.ricerca", e.toString());
+                scanEnd(0, "non inviata: " + e.getClass().getSimpleName(), true);
             }
             poll();
         });
+    }
+
+    /** Fase 1: aspetta che la ricerca del servizio parta (10 s) e finisca (cambio di stazione, al massimo 45 s). */
+    private void walkWaitScan(int seq) {
+        if (seq != walkSeq || !scanning) return;   // finita col codice 5, interrotta o un'altra ricerca
+        Handler h = bg;
+        if (h == null) return;
+        long now = SystemClock.uptimeMillis();
+        if (!scanStartedSeen) {
+            if (now - scanRequestedAt > SCAN_START_MS) {
+                scanEnd(0, "non partita: nessuna risposta del servizio in 10 s (ricerca già in corso o radio senza fuoco audio)", true);
+                return;
+            }
+            h.postDelayed(() -> walkWaitScan(seq), 500);
+            return;
+        }
+        Station f = fmCurrent;
+        boolean moved = f != null && f.khz > 0 && f.khz != scanStartKhz && now - scanStartedAt > 1000;
+        if (!moved && now - scanStartedAt < WALK_SCAN_WAIT_MS) {
+            h.postDelayed(() -> walkWaitScan(seq), 500);
+            return;
+        }
+        Diag.put("radio.ricerca", "ricerca del servizio finita senza elenco (R43 con DAB: elenco tenuto dall'app Radio) · "
+                + (moved ? "radio sulla prima stazione trovata" : "nessun cambio di stazione in 45 s")
+                + " · il launcher legge l'elenco con la ricerca avanti");
+        walkActive = true;
+        List<Station> found = new ArrayList<>();
+        Station first = readCurrentFm();
+        if (first == null) first = fmCurrent;
+        if (first != null && first.khz > 0) found.add(copyFm(first));
+        walkStep(seq, found, found.isEmpty() ? 0 : found.get(0).khz, 0);
+    }
+
+    /** Fase 2: un passo della ricerca avanti; si ferma quando torna a una stazione già vista (giro completo). */
+    private void walkStep(int seq, List<Station> found, int prevKhz, int steps) {
+        if (seq != walkSeq || !walkActive) return;
+        if (steps >= WALK_MAX || SystemClock.uptimeMillis() > scanUntil - 5000) {
+            walkFinish(seq, found, false, steps >= WALK_MAX ? "fermata dopo " + WALK_MAX + " passi" : "tempo massimo");
+            return;
+        }
+        IBinder b = radio.binder();
+        try {
+            if (b == null) throw new RemoteException("servizio radio non collegato");
+            Rpc.call(b, RAD, RAD_SEEK_FWD, Rpc.NONE);
+        } catch (Exception e) {
+            walkFinish(seq, found, false, "ricerca avanti non riuscita: " + e.getClass().getSimpleName());
+            return;
+        }
+        walkWait(seq, found, prevKhz, steps, SystemClock.uptimeMillis());
+    }
+
+    /** Aspetta il cambio di stazione dopo la ricerca avanti (callback 1/9, o lettura diretta dopo 3 s). */
+    private void walkWait(int seq, List<Station> found, int prevKhz, int steps, long since) {
+        if (seq != walkSeq || !walkActive) return;
+        Handler h = bg;
+        if (h == null) return;
+        long waited = SystemClock.uptimeMillis() - since;
+        Station f = fmCurrent;
+        if ((f == null || f.khz == prevKhz) && waited > 3000) {
+            Station r = readCurrentFm();
+            if (r != null) fmCurrent = f = r;
+        }
+        if (f != null && f.khz > 0 && f.khz != prevKhz) {
+            int khz = f.khz;
+            for (Station x : found) {
+                if (x.khz == khz) {   // tornata a una stazione già vista: giro completo
+                    walkFinish(seq, found, true, "giro completo");
+                    return;
+                }
+            }
+            found.add(copyFm(f));
+            Diag.putQuiet("radio.ricerca.passo", found.size() + " stazioni · ultima " + String.format(java.util.Locale.ROOT, "%.2f MHz", khz / 1000f));
+            // breve pausa sulla stazione: arriva il nome RDS (codice 19) e il giro normale lo ricorda
+            h.postDelayed(() -> walkStep(seq, found, khz, steps + 1), WALK_DWELL_MS);
+            return;
+        }
+        if (waited > WALK_STEP_MS) {
+            walkFinish(seq, found, found.size() >= 2, "nessuna stazione nuova in 6 s");
+            return;
+        }
+        h.postDelayed(() -> walkWait(seq, found, prevKhz, steps, since), 250);
+    }
+
+    private static Station copyFm(Station f) {
+        Station st = new Station();
+        st.band = BAND_FM;
+        st.khz = f.khz;
+        st.name = f.name == null ? "" : f.name;
+        return st;
+    }
+
+    /** Fine della ricerca del launcher: elenco salvato, stazione di prima rimessa, esito nel log. */
+    private void walkFinish(int seq, List<Station> found, boolean complete, String why) {
+        if (seq != walkSeq) return;
+        walkActive = false;
+        // nomi RDS già ricordati durante il giro
+        for (Station st : found) for (Station old : fmList) if (old.khz == st.khz && st.name.isEmpty()) st.name = old.name;
+        if (found.size() >= 2) {
+            mergeFm(found, complete);
+            fmListFrom = "servizio radio (ricerca)";
+            LogoPacks.noteStations(BAND_FM, found);
+        }
+        int back = walkOrig;
+        boolean tunedBack = false;
+        IBinder b = radio.binder();
+        if (back > 0 && b != null) {
+            try {
+                Rpc.call(b, RAD, RAD_TUNE, p -> {
+                    p.writeInt(1);             // non null
+                    p.writeInt(back);
+                    p.writeInt(0);
+                    p.writeInt(BAND_FM);
+                    p.writeString(null);       // RadioRds assente
+                });
+                tunedBack = true;
+            } catch (Exception e) {
+                Diag.error("radio.ricerca.ritorno", e.getClass().getSimpleName());
+            }
+        }
+        String tail = " · " + why + (tunedBack ? String.format(java.util.Locale.ROOT, " · rimessa la stazione di prima (%.2f MHz)", back / 1000f) : "");
+        if (found.size() >= 2) scanEnd(1, "finita con " + found.size() + " stazioni (lette con la ricerca avanti)" + tail, false);
+        else scanEnd(0, "scaduta: " + found.size() + " stazioni lette" + tail, true);
+    }
+
+    /**
+     * 0.5.7: scadenze, a ogni giro. DAB: la R43 non manda l'elenco ai client (nei log SWI132 nessuna risposta al codice
+     * 46); si chiude a 30 s, riuscita se nel frattempo il sintonizzatore DAB ha dato segni di vita. FM: il tempo massimo
+     * (la ricerca del launcher si chiude da sola prima; questo è il ripiego).
+     */
+    private void scanTimeouts() {
+        if (!scanning) return;
+        long now = SystemClock.uptimeMillis();
+        if (scanBand == BAND_DAB) {
+            if (now - scanRequestedAt > 30_000) {
+                boolean alive = dabEventAt > dabEventsAtScan;
+                scanEnd(alive ? 1 : 0, alive ? "finita: elenco non mandato dal servizio (R43), " + dabList.size()
+                        + " stazioni DAB note (sintonizzate e ricordate)" : "scaduta: nessuna risposta del sintonizzatore DAB in 30 s", !alive);
+            }
+        } else if (now > scanUntil + 10_000) {
+            walkSeq++;
+            walkActive = false;
+            scanEnd(0, "scaduta: tempo massimo della ricerca", true);
+        }
+    }
+
+    /** 0.5.7: fine della ricerca (1 = finita, 0 = non riuscita, -1 = interrotta da una sintonia: non conta). */
+    private void scanEnd(int result, String why, boolean warn) {
+        scanning = false;
+        scanUntil = 0;
+        List<Station> list = scanBand == BAND_DAB ? dabList : fmList;
+        String src = scanBand == BAND_DAB ? dabListFrom : fmListFrom;
+        String line = why + " · elenco riletto: " + list.size() + " stazioni (fonte " + src + ")";
+        if (warn) scanFailures++;
+        if (result >= 0) {
+            scanResult = result;
+            scanLast = line;
+            Diag.put("verifica.radio.ricerca", (result == 1 ? "✓ " : "✗ ") + line);
+        }
+        Diag.put("radio.ricerca", line + (warn ? " · avviso «Ricerca non riuscita»" : ""));
+        listNote = "";   // la riga radio.elenco si riscrive al prossimo giro
+        post(this::poll);
+    }
+
+    /** 0.5.7: per il Controllo funzioni: {esito ultimo tocco (-1/0/1), riga, esito ultima ricerca (-1/0/1), riga}. */
+    public Object[] radioChecks() {
+        return new Object[]{tapResult, Diag.value("radio.tocco"), scanResult, scanLast};
     }
 
     /** Aggiunge o toglie dai preferiti una stazione dell'elenco. @return true se ora è tra i preferiti */

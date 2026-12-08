@@ -1063,4 +1063,8 @@ PL = {
     'set_keys_learned_none': 'Brak: używane są kody fabryczne (87/88 i 299/300)',
     'btn_reset_keys': 'Wyzeruj',
     'news_v136_1': 'Przycisk Home nie zmienia już stacji: poprawiono uczenie przycisków na kierownicy',
+    'radio_search_failed': 'Wyszukiwanie nie powiodło się',
+    'chk_radio_tap': 'Dotknięcie listy stacji',
+    'chk_radio_search': 'Wyszukiwanie stacji',
+    'news_v137_1': 'Poprawiono listę stacji i wyszukiwanie FM',
 }
