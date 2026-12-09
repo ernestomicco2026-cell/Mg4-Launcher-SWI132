@@ -8,6 +8,9 @@ import android.os.Looper;
  * SWI132 0.5.8: portato dalla SWI69 0.6.9 (stessa SystemUI famiglia B; firmware SWI132 R43 controllato: stessi titoli
  * delle finestre, stesse proprietà e stessi servizi). Sotto, le note della SWI69.
  * <p>
+ * 0.6.0 (SWI68 1.3.9, punto 3): senza interruttore, l'icona compare da sola quando il piatto carica (2) o avvisa (3-7),
+ * nella fila di Bluetooth e Wi-Fi della home e nella barra in alto della tendina. Senza piatto (configurazione 0 o -1) mai.
+ * <p>
  * 0.5.8 (SWI69 0.6.9) (come SWI68 1.3.8, punto 4A): icona della ricarica wireless del telefono nella barra del launcher. Opzione
  * SPENTA di serie.
  * <p>
@@ -71,7 +74,7 @@ public final class WirelessCharge {
         }
     }
 
-    /** Opzione cambiata: la barra si ridisegna con l'ultimo valore. */
+    /** La barra si ridisegna con l'ultimo valore. */
     public static void refreshUi() {
         Listener l = ui;
         int v = value;
@@ -95,8 +98,9 @@ public final class WirelessCharge {
         return seen ? (wasPresent ? "presente" : "presente (primo valore diverso da 0, configurazione non letta)") : "non ancora visto (configurazione non letta)";
     }
 
-    /** Cosa mostra l'icona per un valore. */
+    /** Cosa mostra l'icona per un valore. 0.6.0: senza piatto (configurazione 0 o -1) l'icona non compare mai. */
     public static int state(int v) {
+        if (!present()) return HIDDEN;
         if (v == 2) return CHARGING;
         if (v >= 3 && v <= 7) return WARNING;
         return HIDDEN;   // 0, 1, 8 e valori sconosciuti
@@ -109,15 +113,14 @@ public final class WirelessCharge {
         return true;
     }
 
-    /** verifica.ricaricaWireless: [ok, testo]. */
+    /** verifica.ricaricaWireless: [ok, testo]. 0.6.0 (SWI68 1.3.9): piatto presente sì/no, icona mostrata sì/no (niente interruttore). */
     public static Object[] check(Context c) {
-        boolean on = new com.mg4.launcher.ui.Prefs(c).wirelessIcon();
-        String v = value == Integer.MIN_VALUE ? "non ancora letta" : Studio.wirelessText(value);
         if (value == Integer.MIN_VALUE) return new Object[]{false, "non disponibile: lettura della ricarica wireless non riuscita finora ("
                 + VehicleEvents.mode("ricarica") + ")"};
-        if (!present()) return new Object[]{true, "caricatore " + presenceText(false) + " · valore " + v + ": voce nascosta"};
-        return new Object[]{true, "caricatore presente · valore " + v + " · icona " + (on ? "accesa" : "spenta (di serie)")
-                + " · " + VehicleEvents.mode("ricarica")};
+        boolean pres = present();
+        boolean shown = pres && state(value) != HIDDEN;
+        return new Object[]{true, "piatto presente " + (pres ? "sì" : "no") + " (" + presenceText(pres) + ")"
+                + " · icona mostrata " + (shown ? "sì" : "no") + " · valore " + Studio.wirelessText(value) + " · " + VehicleEvents.mode("ricarica")};
     }
 
     /** Per le prove. */

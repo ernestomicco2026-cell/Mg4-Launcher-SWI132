@@ -471,6 +471,11 @@ public final class DeepCheck {
 
     static {
         OPTIONAL.put("android.permission.READ_CONTACTS", "i nomi della rubrica nelle chiamate");
+        // 0.6.0: CAR_ENERGY resta dichiarato (su alcune auto Android lo concede), ma nessuna lettura del launcher ne ha
+        // bisogno: nei log SWI132 (cb2eced2) e SWI69 la carica e la ricarica wireless si leggono anche senza (controllo.bms ✓)
+        // 0.6.0: se MG4 ADB si installa dopo il launcher Android non concede il permesso finché il launcher non si aggiorna
+        OPTIONAL.put("com.mg4.adb.permission.CONTROLLO", "la voce Debug ADB con MG4 ADB");
+        OPTIONAL.put("android.car.permission.CAR_ENERGY", "letture della batteria che il launcher fa già anche senza");
         OPTIONAL.put("android.permission.WRITE_EXTERNAL_STORAGE", "esportare i profili e salvare il log su chiavetta");
         OPTIONAL.put("android.permission.READ_EXTERNAL_STORAGE", "i loghi radio personali e importare i profili");
         OPTIONAL.put("android.permission.ACCESS_COARSE_LOCATION", "la posizione del sole nel tema automatico");

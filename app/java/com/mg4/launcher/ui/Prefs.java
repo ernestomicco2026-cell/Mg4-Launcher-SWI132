@@ -556,13 +556,13 @@ public final class Prefs {
         sp.edit().putBoolean("tendinaDallAlto", b).apply();
     }
 
-    /** SWI68 1.3.4 (issue #57): «Nascondi sempre il dock di sistema», spenta di serie (vedi DockHide). */
-    public boolean wirelessIcon() {
-        return sp.getBoolean("iconaRicaricaWireless", false);   // 0.5.8 (SWI68 1.3.8, punto 11A): spenta di serie
+    /** 0.6.0 (SWI68 1.3.9) (punto 1): «Nel riquadro mostra solo la mappa (senza la barra di CarPlay)», spenta di serie. */
+    public boolean projBarCrop() {
+        return sp.getBoolean("riquadroSenzaBarra", false);
     }
 
-    public void setWirelessIcon(boolean b) {
-        sp.edit().putBoolean("iconaRicaricaWireless", b).apply();
+    public void setProjBarCrop(boolean b) {
+        sp.edit().putBoolean("riquadroSenzaBarra", b).apply();
     }
 
     public boolean hideDock() {

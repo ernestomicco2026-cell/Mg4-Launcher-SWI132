@@ -516,6 +516,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.6.0":
+                return new int[]{R.string.news_v139_1, R.string.news_v139_2, R.string.news_v139_3, R.string.news_v139_4};
             case "0.5.9":
                 return new int[]{R.string.news_v138_5, R.string.news_v138_6, R.string.news_v138_7, R.string.news_v138_8, R.string.news_v138_9};
             case "0.5.8":

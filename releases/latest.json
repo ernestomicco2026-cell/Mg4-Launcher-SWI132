@@ -1,6 +1,6 @@
 {
-  "version": "0.5.9",
-  "apk": "releases/MG4Launcher-SWI132-0.5.9.apk",
-  "size": 1747817,
-  "notes": "Gesti accesi per tutti, telecamera sempre in retromarcia, icona della ricarica wireless (spenta di serie), menu rapido della barra di sistema che non si richiude più, Android Auto rimesso a posto nel riquadro mappe."
+  "version": "0.6.0",
+  "apk": "releases/MG4Launcher-SWI132-0.6.0.apk",
+  "size": 1776489,
+  "notes": "Android Auto e CarPlay che riempiono il riquadro mappe senza fascia vuota, icona della ricarica wireless che compare da sola accanto a Bluetooth e Wi-Fi, voce Debug ADB, app CarPlay/Android Auto tra i navigatori, telecamera di riserva in retromarcia dopo 1,5 secondi."
 }

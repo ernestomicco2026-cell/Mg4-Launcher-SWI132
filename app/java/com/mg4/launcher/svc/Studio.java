@@ -433,9 +433,27 @@ public final class Studio {
                 String w = hvacState();
                 sb.append(sb.length() == 0 ? "" : " · ").append(at[k]).append(" ms ").append(w);
                 if (k == at.length - 1) sysuiLine("clima acceso (lettura ogni 2 s: ora entro 2 s) alle " + ms(t) + " · davanti " + fg
-                        + " · dialogo clima: " + sb);
+                        + " · dialogo clima: " + sb + " · " + expectText(-1, sb.toString()));
             }, at[i]);
         }
+    }
+
+    /**
+     * 0.6.0 (punto «studio SystemUI da correggere»): nei log della SWI69 0.6.9 la serie «200 ms no · 500 ms no · 1000 ms no ·
+     * 2000 ms no» sembrava un riconoscimento mancato. Riletti i log (c9ea995c, 4b86b690): il dialogo grande è la finestra
+     * di tipo 2002 della SystemUI con titolo HvacLargeDialogImplEH32 e viene riconosciuto (7 serie «grande visibile
+     * 1920×720 a y 0» dopo «funzione 0 → 2»). Le serie tutte «no» sono quelle in cui il dialogo NON si apre: funzione 1 o
+     * 2 → 0 (chiusura) e clima acceso con un'app davanti (MG4 Clima, launcher, MG4 Control). Ora la riga dice cosa ci si
+     * aspettava e se è andata così. v = nuova funzione del comando al volante, -1 = clima acceso.
+     */
+    static String expectText(int v, String series) {
+        boolean seen = series.contains("visibile");
+        String exp;
+        if (v == 2) exp = "atteso: dialogo aperto (funzione 2 = clima)";
+        else if (v >= 0) exp = "atteso: nessun dialogo (funzione " + v + " non apre il clima)";
+        else return "dialogo " + (seen ? "visto" : "non visto") + " (si apre solo dal tasto o dalla funzione 2, non da un'app davanti)";
+        boolean want = v == 2;
+        return exp + " · " + (seen == want ? "come atteso" : "DIVERSO dall'atteso");
     }
 
     /** 0.5.8 (SWI69 0.6.8) (famiglia B): dialogo grande o piccolo del clima, con la misura; "no" se nessuno dei due. 0.6.9: dumpsys mirato. */
@@ -709,7 +727,7 @@ public final class Studio {
             hh.postDelayed(() -> {
                 sb.append(sb.length() == 0 ? "" : " · ").append(at[k]).append(" ms ").append(hvacState());
                 if (k == at.length - 1) sysuiLine("comando al volante · funzione " + before + " → " + v + (v == 2 ? " (clima)" : "")
-                        + " alle " + ms(t) + " (lettura ogni 1 s) · davanti " + fg + kind + " · dialogo clima: " + sb);
+                        + " alle " + ms(t) + " (lettura ogni 1 s) · davanti " + fg + kind + " · dialogo clima: " + sb + " · " + expectText(v, sb.toString()));
             }, at[i]);
         }
     }

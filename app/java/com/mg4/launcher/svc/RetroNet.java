@@ -13,7 +13,7 @@ import com.mg4.launcher.ui.Cam360;
  * delle finestre, stesse proprietà e stessi servizi). Sotto, le note della SWI69.
  * <p>
  * 0.5.8 (SWI69 0.6.9) (come SWI68 1.3.8, punto 6): rete di sicurezza della retromarcia. Regola di sempre: in retromarcia una telecamera deve SEMPRE
- * comparire. Se 3 s dopo l'inserimento della R davanti non c'è nessuna app delle telecamere (originale, MG4 Vista,
+ * comparire. Se 1,5 s (0.5.9: 3 s) dopo l'inserimento della R davanti non c'è nessuna app delle telecamere (originale, MG4 Vista,
  * com.drivehub.kamera, com.mg4mod.view360, retrocamera originale), il launcher apre direttamente la schermata della
  * telecamera originale, senza toccare i ricevitori di altre app. SWI69: le app originali sono com.saicmotor.evs,
  * com.saicmotor.avm e com.saicmotor.hmi.aroundview (OrigCamera.ORIGINALS): si apre l'attività principale della prima
@@ -28,7 +28,8 @@ import com.mg4.launcher.ui.Cam360;
  * launcher in secondo piano (la lettura ogni 2 s del launcher si ferma quando non è visibile).
  */
 public final class RetroNet {
-    static final long WAIT_MS = 3000, AFTER_MS = 2500;
+    // 0.6.0 (SWI68 1.3.9) (punto 8): 1,5 s invece di 3 (nei log con CarPlay davanti la telecamera è arrivata a 5,6 s)
+    static final long WAIT_MS = 1500, AFTER_MS = 2500;
     static final int REVERSE = 2;
 
     private static volatile Context app;

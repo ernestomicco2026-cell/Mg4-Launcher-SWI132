@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI132-0.5.9.apk"><img alt="Scarica / Download 0.5.9" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.5.9-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI132-0.6.0.apk"><img alt="Scarica / Download 0.6.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.6.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -235,7 +235,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI132-0.5.9.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI132-0.6.0.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -252,7 +252,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.5.9.apk
+   adb install -r -f MG4Launcher-SWI132-0.6.0.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -341,6 +341,20 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.6.0
+Correzioni
+- Android Auto e CarPlay nel riquadro mappe: niente più fascia vuota in alto né zona nera, il video riempie il riquadro e i tocchi arrivano al punto giusto
+- Il riquadro di CarPlay o Android Auto parte anche quando il telefono si collega prima che la home sia pronta
+- Il pulsante «a tutto schermo» del riquadro sta in basso a destra, non più sotto la fila Bluetooth/Wi-Fi
+
+Novità
+- L'icona della ricarica wireless compare da sola accanto a Bluetooth e Wi-Fi (anche nella tendina dall'alto) quando il telefono si carica o c'è un avviso; niente più interruttore
+- Nuova opzione, spenta di serie: nel riquadro solo la mappa, senza la barra di CarPlay
+- Navigatore predefinito: in «Altra app…» anche le app CarPlay / Android Auto (come MG4CPlay) e «Mostra tutte le app»
+- Nuova voce «Debug ADB» in Impostazioni → Sistema (serve l'app MG4 ADB)
+- Retromarcia: la telecamera originale di riserva arriva dopo 1,5 secondi invece di 3
+- Icone con lo stesso tratto ovunque, X e ingranaggio sul modello comune delle app MG4
 
 #### 0.5.9
 Correzioni
@@ -848,7 +862,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI132-0.5.9.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI132-0.6.0.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -864,7 +878,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI132-0.5.9.apk
+   adb install -r -f MG4Launcher-SWI132-0.6.0.apk
    ```
 2. Make it the default home:
    ```bash
@@ -951,6 +965,20 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.6.0
+Fixes
+- Android Auto and CarPlay in the map tile: no more empty band at the top or black area, the video fills the tile and touches land in the right place
+- The CarPlay or Android Auto tile also starts when the phone connects before the home screen is ready
+- The tile's «full screen» button is now bottom right, no longer under the Bluetooth/Wi-Fi row
+
+New
+- The wireless charging icon appears by itself next to Bluetooth and Wi-Fi (also in the top shade) when the phone is charging or there is a warning; no more switch
+- New option, off by default: only the map in the tile, without the CarPlay bar
+- Default navigator: «Other app…» also lists CarPlay / Android Auto apps (like MG4CPlay) and «Show all apps»
+- New «ADB debugging» item in Settings → System (needs the MG4 ADB app)
+- Reverse: the original backup camera comes after 1.5 seconds instead of 3
+- Icons with the same stroke everywhere, X and gear on the common model of the MG4 apps
 
 #### 0.5.9
 Fixes
