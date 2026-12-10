@@ -117,6 +117,13 @@ public final class AaConnect {
             Diag.put("aa.avvio", type + " al collegamento: tutto schermo (chiamata)");
             return;
         }
+        // 0.6.1 (SWI68 1.4.0, punto 1): mai sopra una telecamera (anche nei 3 s dopo la R)
+        String camNo = Front.blockReason(c, false);
+        if (camNo != null) {
+            Diag.put("aa.avvio", type + " al collegamento: tutto schermo, launcher non riportato davanti (" + camNo + ")");
+            Diag.put("front.bloccato", "AA/CarPlay al collegamento · fermato: " + camNo);
+            return;
+        }
         // 0.5.8 (SWI69 0.6.9): la proiezione è già nel riquadro (partita in questo collegamento) e sullo schermo centrale non c'è: niente da fare
         java.util.function.Supplier<String> tt = testTop;
         String top = tt != null ? tt.get() : StartGuard.topPackage(c);
@@ -147,6 +154,12 @@ public final class AaConnect {
                 if (releaseOld && t == null) {
                     com.mg4.launcher.ui.NavWindow.releaseActive("al collegamento: la proiezione è passata a tutto schermo, riparte nel riquadro");
                     tileStartedAt = 0;   // 0.6.0: il riquadro vecchio non conta come «partito e poi chiuso»
+                }
+                // 0.6.1 (punto 1, SWI132): dopo l'attesa del menu rapido si ricontrolla la regola «mai sopra una telecamera»
+                if (t == null && !Front.canTakeFront(c, "launcher davanti al collegamento del telefono (dopo il menu rapido)", false)) {
+                    pending = false;
+                    Diag.put("aa.avvio", type + " al collegamento: launcher non riportato davanti (regola «mai sopra una telecamera»): resta a tutto schermo");
+                    return;
                 }
                 if (t != null) t.run();
                 else c.startActivity(new Intent(c, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
@@ -242,6 +255,10 @@ public final class AaConnect {
             Diag.put("aa.avvio", type + " al collegamento: " + why + " · retromarcia o chiamata: non si riapre adesso");
             return;
         }
+        if (!Front.canTakeFront(c, "AA/CarPlay a tutto schermo dopo il riquadro non partito", false)) {
+            Diag.put("aa.avvio", type + " al collegamento: " + why + " · telecamera: non si riapre adesso");
+            return;
+        }
         Diag.put("aa.avvio", type + " al collegamento: " + why + " · riaperta a tutto schermo come prima");
         long hold = MenuRapido.holdMs("proiezione riaperta a tutto schermo");   // 0.5.8 (SWI69 0.6.9) (punto 4C)
         H.postDelayed(() -> {
@@ -251,6 +268,8 @@ public final class AaConnect {
                     t.run();
                     return;
                 }
+                // 0.6.1 (punto 1, SWI132): ricontrollo dopo l'attesa del menu rapido
+                if (!Front.canTakeFront(c, "AA/CarPlay a tutto schermo (dopo il menu rapido)", false)) return;
                 com.mg4.launcher.ui.NavWindow.releaseActive("al collegamento: riquadro non partito");
                 c.startActivity(new Intent(Intent.ACTION_MAIN).setComponent(MediaClient.projectionComponent(lastType == 1
                         ? MediaClient.DEV_CARPLAY : MediaClient.DEV_AAUTO)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

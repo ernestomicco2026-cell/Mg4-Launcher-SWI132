@@ -224,6 +224,8 @@ public final class StarKeys {
     // ---- azioni (thread di lavoro) --------------------------------------------------------------------------------
 
     private static String exec(Context c, String a) {
+        // 0.6.1 (SWI68 1.4.0, punto 1): tasto premuto dall'utente, ma mai in R né nei 3 s dopo (tasti ★ esclusi per ora)
+        if ((A_HOME.equals(a) || A_CLIMA.equals(a) || a.startsWith(A_APP)) && !Front.canTakeFront(c, "tasto ★ (" + a + ")", true)) return "fermato: regola «mai sopra una telecamera»";
         VehicleClient v = SelfCheck.vehicle();
         switch (a) {
             case A_HOME: {

@@ -66,7 +66,7 @@ public final class ReverseReturn {
     }
 
     static boolean isCamera(String pkg) {
-        return EVS.equals(pkg);
+        return EVS.equals(pkg) || Cameras.isKnown(pkg);   // 0.6.1 (SWI68 1.4.0): elenco unico (MG4 Vista, EVS, app 360 di altri)
     }
 
     /** Home MG, nostro launcher, barre di sistema: non sono app "da riaprire". */
@@ -225,6 +225,30 @@ public final class ReverseReturn {
             Diag.put("retro.ritorno", base + " · non riaperta: " + why);
             return false;
         }
+        // 0.6.1 (SWI68 1.4.0, punto 1): mai nei 3 s dopo la R né sopra una telecamera; si riprova una volta quando si può
+        final String rem = remembered;
+        if (!Front.canTakeFront(app, "ritorno dopo la retromarcia (" + rem + ")", false, () -> reopenLater(base, rem))) {
+            Diag.put("retro.ritorno", base + " · rimandato: regola «mai sopra una telecamera»");
+            return false;
+        }
+        return reopen(base, rem);
+    }
+
+    /** 0.6.1: secondo e ultimo tentativo, quando la R è finita da 3 s; solo se nel frattempo l'utente non ha fatto altro. */
+    private static synchronized void reopenLater(String base, String rem) {
+        if (userAction || cameraOn || rem == null || !rem.equals(remembered)) {
+            Diag.put("retro.ritorno", base + " · ripresa annullata: nel frattempo è cambiato qualcosa");
+            return;
+        }
+        String top = StartGuard.topPackage(app);
+        if (top != null && !isHomeOrSystem(top) && !isCamera(top)) {
+            Diag.put("retro.ritorno", base + " · non riaperta: l'utente ha scelto " + top);
+            return;
+        }
+        reopen(base + " · ripresa dopo la R", rem);
+    }
+
+    private static boolean reopen(String base, String remembered) {
         boolean ok;
         String how;
         if (isProjection(remembered)) {

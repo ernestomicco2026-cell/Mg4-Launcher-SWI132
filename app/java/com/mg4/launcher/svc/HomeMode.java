@@ -135,6 +135,9 @@ public final class HomeMode {
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> openOurs(c), hold);
             return;
         }
+        // 0.6.1 (punto 1, SWI132): chi chiama controlla la regola prima, ma dopo l'attesa del menu rapido la R può essere
+        // già inserita: si ricontrolla qui, subito prima di aprire
+        if (!Front.canTakeFront(c, "launcher davanti (avvio/sostituzione della home)", false)) return;
         try {
             c.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(HomeDefault.ours(c))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));

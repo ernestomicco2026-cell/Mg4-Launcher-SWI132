@@ -23,7 +23,8 @@ import java.util.Locale;
  * niente CommandQueue né setSystemUiVisibility), quindi restavano lì.
  * <p>
  * SWI132 R43, finestre della SystemUI: "NavigationBar" (dock), "StatusBarPanel" (barra di stato), "QSPanel" (menu SAIC
- * che scende dall'alto, si chiude col broadcast com.system.menu.visibility, visibility=1), "HvacLargeDialogImplEH32"
+ * che scende dall'alto, si chiude col broadcast com.system.menu.visibility, visibility=3: 0.6.1, prima 1 che però vuol dire
+ * «alterna» e poteva riaprirlo), "HvacLargeDialogImplEH32"
  * (pannello del clima: nella R43 non c'è un comando per chiuderlo da fuori).
  * <p>
  * Qui: elenco delle finestre della SystemUI visibili (dal servizio di accessibilità, solo nome e misura, nessun
@@ -163,6 +164,11 @@ public final class SystemPanels {
                     : "circa " + (r[1] - r[0] + SAMPLE_MS) + " ms") + " (comparso dopo " + r[0] + " ms)");
         }
         lastOpenOk = false;   // è comparso qualcosa: il controllo lo segnala anche se poi è sparito
+        // 1.4.0 (punto 7, issue #57): riga dedicata al menu SAIC a sinistra (il dock)
+        // 0.6.1 (SWI132): sulla famiglia B il menu SAIC è la finestra QSPanel (sulla SWI68 il dock NavigationBar)
+        for (String k : seen.keySet()) if (k.startsWith("NavigationBar") || k.toLowerCase(Locale.ROOT).contains("qspanel"))
+            Diag.put("tendina.menuSaic", "comparso all'apertura della tendina" + (still.contains(k) ? " (ancora visibile)" : " (sparito da solo)")
+                    + (act != null ? " → " + act : ""));
         lastOpen = "comparsi all'apertura: " + android.text.TextUtils.join(", ", parts);
         Diag.put("tendina.sistema", "apertura: comparso " + android.text.TextUtils.join(", ", parts)
                 + (act != null ? " → " + act : ""));
@@ -177,6 +183,10 @@ public final class SystemPanels {
                 return;
             }
             String act = fix(s, left);
+            // 0.6.1 (SWI68 1.4.0, punto 7): sulla SWI132 il menu SAIC (QSPanel) si chiude con com.system.menu.visibility = 3,
+            // il comando già usato da MenuRapido; il dock (NavigationBar) con lo schermo intero del launcher. Niente altri comandi
+            for (String k : left) if (k.startsWith("NavigationBar") || k.toLowerCase(Locale.ROOT).contains("qspanel"))
+                Diag.put("tendina.menuSaic", "rimasto dopo la chiusura → " + act);
             MAIN.postDelayed(() -> {
                 List<String> still = added(visible(s), beforeOpen);
                 Diag.put("tendina.sistema", "chiusura: rimasti " + list(left) + " → " + act + " · dopo 300 ms: "
@@ -197,7 +207,7 @@ public final class SystemPanels {
         boolean bars = false;
         for (String x : extra) {
             String l = x.toLowerCase(Locale.ROOT);
-            if (l.contains("qspanel")) done.add(closeMenu(s) ? "menu SAIC chiuso (com.system.menu.visibility 1)" : "menu SAIC: comando non inviato");
+            if (l.contains("qspanel")) done.add(closeMenu(s) ? "menu SAIC chiuso (com.system.menu.visibility 3)" : "menu SAIC: comando non inviato");
             else if (l.contains("hvac")) done.add("pannello clima: nessun comando di chiusura sulla R43");
             else if (x.startsWith("NavigationBar") || x.startsWith("StatusBar")) bars = true;
         }
@@ -216,7 +226,8 @@ public final class SystemPanels {
     private static boolean closeMenu(AccessibilityService s) {
         if (s == null) return false;
         try {
-            s.sendBroadcast(new android.content.Intent(ACTION_MENU).setPackage(SYSUI).putExtra("visibility", 1));
+            // 0.6.1 (punto 7): 3 = chiudi (come MenuRapido, comando già usato); 1 = alterna, poteva riaprire un menu già chiuso
+            s.sendBroadcast(new android.content.Intent(ACTION_MENU).setPackage(SYSUI).putExtra("visibility", 3));
             return true;
         } catch (Throwable e) {
             return false;

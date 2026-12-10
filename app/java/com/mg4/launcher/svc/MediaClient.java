@@ -705,7 +705,10 @@ public final class MediaClient {
             if (ps != null) {
                 s.playing = ps.getState() == PlaybackState.STATE_PLAYING;
                 // 0.3.7 (SWI68 1.0.8, issue #46): AA manda la posizione di rado (e a volte velocità 0): avanza da sola
-                s.positionMs = position(ps, s.durationMs);
+                // 0.6.1 (SWI68 1.4.0, punto 5): e per CarPlay/AA non torna indietro per sbaglio (Spotify su CarPlay tornava a zero)
+                long rawPos = position(ps, s.durationMs);
+                s.positionMs = (src == SRC_CARPLAY || src == SRC_AAUTO)
+                        ? POS.next(src == SRC_CARPLAY ? "CarPlay" : "Android Auto", s.title, s.durationMs, ps, rawPos) : rawPos;
                 Diag.put("media." + b.name + ".stato", ps.getState());
             }
         } else if (b != null) {
@@ -750,6 +753,81 @@ public final class MediaClient {
             if (el > 0) pos += (long) (el * (ps.getPlaybackSpeed() > 0 ? ps.getPlaybackSpeed() : 1f));
         }
         return durationMs > 0 ? Math.min(pos, durationMs) : pos;
+    }
+
+    static final PosGuard POS = new PosGuard();
+
+    /**
+     * 0.6.1 (SWI68 1.4.0, punto 5, SWI68 #59 W4DDA): posizione del brano di CarPlay / Android Auto. La barra avanza da sola
+     * dall'ultima posizione valida; torna indietro solo se cambia il brano, oppure se la posizione nuova è aggiornata
+     * davvero (lastPositionUpdateTime più recente) e diversa di oltre 3 s. Una posizione rimandata a 0 con lo stesso brano
+     * in riproduzione non conta (è il ritorno a zero segnalato). Log media.posizione: una riga per brano e una a ogni
+     * posizione che torna indietro (sorgente, posizione, durata, velocità, età dell'aggiornamento, stato; nessun titolo).
+     */
+    static final class PosGuard {
+        static final long BACK_MS = 3000;
+        private String track;
+        private long accPos = -1, accAt, accUpd;
+        private float speed = 1f;
+        private boolean playing;
+        private int ignored;
+        /** Per le prove: ora finta (elapsedRealtime). */
+        java.util.function.LongSupplier testNow;
+
+        private long now() {
+            java.util.function.LongSupplier t = testNow;
+            return t != null ? t.getAsLong() : android.os.SystemClock.elapsedRealtime();
+        }
+
+        synchronized long next(String src, String title, long dur, PlaybackState ps, long raw) {
+            long now = now();
+            String key = src + "|" + title + "|" + dur;
+            long upd = ps.getLastPositionUpdateTime();
+            float sp = ps.getPlaybackSpeed() > 0 ? ps.getPlaybackSpeed() : 1f;
+            boolean play = ps.getState() == PlaybackState.STATE_PLAYING;
+            String info = src + " · posizione " + (raw < 0 ? "?" : raw / 1000 + " s") + " (inviata " + Math.max(-1, ps.getPosition() / 1000)
+                    + " s) · durata " + (dur > 0 ? dur / 1000 + " s" : "?") + " · velocità " + sp + " · aggiornata "
+                    + (upd > 0 ? (now - upd) + " ms fa" : "mai") + " · stato " + ps.getState();
+            if (!key.equals(track) || accPos < 0 || raw < 0) {
+                boolean newTrack = !key.equals(track);
+                track = key;
+                accept(raw, now, upd, sp, play);
+                if (newTrack) {
+                    ignored = 0;
+                    Diag.put("media.posizione", "brano nuovo · " + info);
+                }
+                return raw;
+            }
+            long predicted = playing ? accPos + (long) ((now - accAt) * speed) : accPos;
+            if (dur > 0) predicted = Math.min(predicted, dur);
+            if (raw >= predicted - 1000) {   // avanti, o quasi uguale: va bene
+                accept(raw, now, upd, sp, play);
+                return raw;
+            }
+            boolean fresher = upd > accUpd;
+            boolean bigJump = predicted - raw > BACK_MS;
+            boolean toZero = ps.getPosition() == 0 && play && predicted > BACK_MS;
+            if (fresher && bigJump && !toZero) {
+                accept(raw, now, upd, sp, play);
+                Diag.put("media.posizione", "indietro (aggiornata davvero, spostata dall'utente?) da " + predicted / 1000 + " s · " + info);
+                return raw;
+            }
+            ignored++;
+            if (ignored == 1 || ignored == 10 || ignored % 100 == 0)   // una riga, non a ogni lettura
+                Diag.put("media.posizione", "indietro IGNORATA ×" + ignored + " (resta " + predicted / 1000 + " s"
+                    + (toZero ? ": rimandata a 0 con lo stesso brano" : !fresher ? ": aggiornamento non più recente" : ": meno di 3 s") + ") · " + info);
+            // si resta sulla posizione prevista; stato e velocità nuovi valgono da adesso
+            accept(predicted, now, accUpd, sp, play);
+            return predicted;
+        }
+
+        private void accept(long pos, long now, long upd, float sp, boolean play) {
+            accPos = pos;
+            accAt = now;
+            accUpd = upd;
+            speed = sp;
+            playing = play;
+        }
     }
 
     // ---- 0.3.7 (SWI68 1.0.8 punto 12): sorgente "App in riproduzione" ------------------------------------------
@@ -848,6 +926,7 @@ public final class MediaClient {
     public boolean openApp() {
         String pkg = last.appPkg;
         if (pkg.isEmpty()) return false;
+        if (!Front.canTakeFront(ctx, "app che suona (tocco)", true)) return false;   // 0.6.1 (SWI68 1.4.0): in R o subito dopo no
         // 0.5.3 (SWI68 1.3.3, blocco 3): con la radio in onda il tocco apre MG4 Radio quando è attiva, altrimenti l'originale
         if (RadioApp.ORIG_PKG.equals(pkg)) {
             RadioApp.open(ctx, () -> {
@@ -1610,6 +1689,10 @@ public final class MediaClient {
                 return;
             }
             Diag.put("media.bt.esito", "non partito dopo " + attempt + " tentativi" + (sent ? "" : " (sessione non collegata)") + ": apro la pagina Bluetooth dell'app Media");
+            if (!Front.canTakeFront(ctx, "pagina Bluetooth dell'app Media (Bluetooth non partito)", false)) {   // 0.6.1 (SWI68 1.4.0)
+                poll();
+                return;
+            }
             try {
                 Intent i = new Intent(Intent.ACTION_MAIN)
                         .setComponent(new android.content.ComponentName(com.mg4.launcher.apps.MgApps.MEDIA_PKG, com.mg4.launcher.apps.MgApps.MEDIA_CLS))
@@ -2145,6 +2228,14 @@ public final class MediaClient {
         BootLog.mark(ctx, "ripresa", sourceName(ctx, target));
         if (target == SRC_RADIO) radioPowerOn = true;
         launcherStartedSrc = target;
+        // 0.6.1 (SWI68 1.4.0, punto 6, SWI133 e43336ec): se la radio è GIÀ in onda (anche su un'altra stazione) la ripresa
+        // non la risintonizza: il cambio di stazione a 1–2 s dalla ripresa veniva da qui
+        State nowSt = last;
+        if (target == SRC_RADIO && nowSt != null && nowSt.source == SRC_RADIO && nowSt.playing && !stationId(nowSt).isEmpty()) {
+            Diag.put("media.ripresa", "radio già in onda su " + stationId(nowSt) + ": nessun cambio di stazione · " + clock());
+            resumingDone(RESUME_SETTLE_MS);
+            return;
+        }
         boolean opened = radioOpenedFlag;
         selectSource(target);
         radioOpenedFlag = opened;   // la ripresa automatica non conta come "Radio aperta" (Controllo funzioni, punto 4)
@@ -2163,7 +2254,13 @@ public final class MediaClient {
     static final long RESUME_SETTLE_MS = 15_000, RESUME_MAX_MS = 3 * 60_000L;
     private final Runnable resumeEnd = () -> setResuming(false);
 
+    /** 0.6.1 (SWI68 1.4.0, punto 6): ripresa in corso e sua fine (uptime), per non contarla come «ritorno nella home». */
+    private volatile boolean resumingNow;
+    private volatile long resumeEndAt;
+
     private void setResuming(boolean on) {
+        if (resumingNow && !on) resumeEndAt = android.os.SystemClock.uptimeMillis();
+        resumingNow = on;
         if (bg != null) {
             bg.removeCallbacks(resumeEnd);
             if (on) bg.postDelayed(resumeEnd, RESUME_MAX_MS);
@@ -2449,6 +2546,11 @@ public final class MediaClient {
         String before = stationId(last);
         if (h == null || before.isEmpty() || !"ritorno nel launcher".equals(why)) return;
         if (scanning) return;   // 0.5.7: durante la ricerca le stazioni cambiano apposta, non conta
+        // 0.6.1 (SWI68 1.4.0, punto 6): la ripresa dell'accensione (e i 10 s dopo) non è un «ritorno nella home»
+        if (resumingNow || resumeEndAt > 0 && android.os.SystemClock.uptimeMillis() - resumeEndAt < 10_000) {
+            Diag.put("radio.ritornoHome", "non contato: ripresa della sorgente all'accensione in corso o appena finita");
+            return;
+        }
         homeStationBefore = before;
         h.postDelayed(() -> {
             String after = stationId(last);
@@ -3482,6 +3584,7 @@ public final class MediaClient {
 
     /** Apre CarPlay o Android Auto a schermo intero. */
     public boolean openProjection() {
+        if (!Front.canTakeFront(ctx, "CarPlay/Android Auto a tutto schermo", true)) return false;   // 0.6.1 (SWI68 1.4.0, punto 1)
         AaConnect.userOpened();   // 0.5.8 (SWI68 1.3.7): aperta dall'utente: niente riquadro automatico
         // 1.1.0: se AA/CarPlay è nel riquadro mappe (schermo virtuale) lo si chiude prima, così si apre davvero a tutto
         // schermo e non resta "agganciato" allo schermo del riquadro

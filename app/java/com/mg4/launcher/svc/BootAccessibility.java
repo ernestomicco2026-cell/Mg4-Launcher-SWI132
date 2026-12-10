@@ -130,6 +130,10 @@ public final class BootAccessibility extends AccessibilityService {
                 return;
             }
             result = "non serviva (launcher già davanti)";
+        } else if (BootWatcher.MG_HOME.equals(top) && Front.blockReason(this, false) != null) {
+            // 0.6.1 (punto 1): in R o nei 3 s dopo, Home porterebbe il launcher sopra la telecamera che sta arrivando
+            result = "no: " + Front.blockReason(this, false) + " (riprovo una volta quando la R è finita)";
+            Front.canTakeFront(this, "Home all'avvio", false, autoHome);
         } else if (BootWatcher.MG_HOME.equals(top)) {
             boolean ok = performGlobalAction(GLOBAL_ACTION_HOME);
             result = ok ? "premuto Home (c'era la home MG)" : "Home non riuscito";
@@ -190,6 +194,7 @@ public final class BootAccessibility extends AccessibilityService {
         VehicleEvents.start();   // 0.5.8 (SWI68 1.3.8 / SWI69 0.6.9): marcia e ricarica wireless anche con il launcher in secondo piano
         Studio.start(this);   // 0.5.8 (SWI68 1.3.7, punti 8A, 8B, 9): studi in sola lettura
         RetroNet.start(this);   // 0.5.8 (SWI68 1.3.8, punto 13): rete di sicurezza della retromarcia
+        Front.start();   // 0.6.1 (SWI68 1.4.0, punto 1): regola «mai sopra una telecamera» (uscita dalla R anche in secondo piano)
         WirelessCharge.start(this);   // 0.5.8 (SWI68 1.3.8, punto 11A): icona della ricarica wireless (spenta di serie)
         MenuRapido.start(this);   // 0.5.8 (SWI69 0.6.9, punto 11C): il pannello rapido della SystemUI non si richiude per colpa nostra
         Diag.put("avvio.accessibilita", "attivo");
