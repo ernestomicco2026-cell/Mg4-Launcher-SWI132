@@ -213,7 +213,15 @@ public final class OrigCamera {
             return st;
         }
         String sub = substitute(c);
-        if (sub != null) {   // c'è un'app 360 sostitutiva: decide lei, non si tocca niente
+        // 0.6.3 (SWI68 1.4.2, punto 1b): con «Telecamera» = Originale scelta si riaccende anche con un'app esterna installata
+        boolean origChosen = com.mg4.launcher.ui.Prefs.CAM_ORIGINAL.equals(new com.mg4.launcher.ui.Prefs(c).cam360());
+        // 0.6.3 (revisione): con un'app esterna installata la riaccensione per «Originale» si fa solo ad auto ferma in P
+        // (la fa CameraGuard al controllo in P); dagli altri chiamanti (avvio, pacchetto cambiato) mai in marcia o in R
+        if (sub != null && origChosen && !CameraGuard.stillParked()) {
+            log("telecamera originale " + before + " · Originale scelta, c'è " + sub + ": si riaccende alla prossima P a veicolo fermo", why);
+            return st;
+        }
+        if (sub != null && !origChosen) {   // c'è un'app 360 sostitutiva: decide lei, non si tocca niente
             log("telecamera originale " + before + " · non toccata: c'è " + sub, why);
             return st;
         }

@@ -45,7 +45,13 @@ public final class Cam360 {
 
     private Cam360() {}
 
-    /** 0.5.8: app 360 note installate e apribili (pacchetto, nome), nell'ordine di {@link #KNOWN}. */
+    /** 1.4.2: nome di un'app 360 nota ({@link #KNOWN}), altrimenti il pacchetto. */
+    public static String nameOf(String pkg) {
+        for (String[] k : KNOWN) if (k[0].equals(pkg)) return k[1];
+        return pkg == null ? "" : pkg;
+    }
+
+    /** 1.3.7: app 360 note installate e apribili (pacchetto, nome), nell'ordine di {@link #KNOWN}. */
     public static java.util.List<String[]> knownInstalled(Context c) {
         java.util.List<String[]> l = new java.util.ArrayList<>();
         for (String[] k : KNOWN) if (installed(c, k[0]) && launchable(c, k[0])) l.add(k);
@@ -122,14 +128,18 @@ public final class Cam360 {
         String note = "";
         if (Prefs.CAM_HIDDEN.equals(v)) {
             t = new Target(HIDDEN, null, null, "");
-        } else if (Prefs.CAM_AUTO.equals(v)) {
-            // 0.5.8: automatica
+        } else if (Prefs.CAM_AUTO.equals(v) || v.isEmpty()) {   // 1.4.2: Automatica è la scelta di serie
+            // 1.3.7: automatica
             String pkg = autoPackage(c);
             if (pkg != null) t = new Target(APP, pkg, null, label(c, pkg));
             else {
-                // SWI132: senza app sostitutive l'originale se c'è (EvsService), altrimenti nascosto come il predefinito
-                t = orig ? new Target(ORIGINAL, ORIG_PKG, ORIG_CLS, "") : def(false);
-                note = " (automatica: nessuna app 360 sostitutiva installata, " + (orig ? "originale)" : "originale assente: nascosto)");
+                // SWI132: senza app sostitutive l'originale se c'è (EvsService), altrimenti nascosto come il predefinito.
+                // 0.6.3: con la scelta vuota (mai toccata) il tasto resta nascosto come prima: sulla SWI132 di solito c'è
+                // solo la retrocamera. Per la retromarcia la scelta vuota vale comunque «Automatica» (CameraGuard)
+                boolean never = v.isEmpty();
+                t = orig && !never ? new Target(ORIGINAL, ORIG_PKG, ORIG_CLS, "") : def(false);
+                note = never ? " (scelta mai fatta: nessuna app 360 sostitutiva, tasto nascosto come prima)"
+                        : " (automatica: nessuna app 360 sostitutiva installata, " + (orig ? "originale)" : "originale assente: nascosto)");
             }
         } else if (Prefs.CAM_MG4.equals(v)) {
             String pkg = mg4Package(c);

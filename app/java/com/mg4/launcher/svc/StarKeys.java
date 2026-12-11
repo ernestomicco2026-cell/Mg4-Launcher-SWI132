@@ -225,7 +225,8 @@ public final class StarKeys {
 
     private static String exec(Context c, String a) {
         // 0.6.1 (SWI68 1.4.0, punto 1): tasto premuto dall'utente, ma mai in R né nei 3 s dopo (tasti ★ esclusi per ora)
-        if ((A_HOME.equals(a) || A_CLIMA.equals(a) || a.startsWith(A_APP)) && !Front.canTakeFront(c, "tasto ★ (" + a + ")", true)) return "fermato: regola «mai sopra una telecamera»";
+        // 0.6.3 (SWI68 1.4.2, punto 1): anche la telecamera del tasto ★ non si apre in R né nei 3 s dopo (in R risponde l'auto)
+        if ((A_HOME.equals(a) || A_CLIMA.equals(a) || A_CAM.equals(a) || a.startsWith(A_APP)) && !Front.canTakeFront(c, "tasto ★ (" + a + ")", true)) return "fermato: regola «mai sopra una telecamera»";
         VehicleClient v = SelfCheck.vehicle();
         switch (a) {
             case A_HOME: {
@@ -243,11 +244,13 @@ public final class StarKeys {
             case A_CAM: {
                 com.mg4.launcher.ui.Cam360.Target t = com.mg4.launcher.ui.Cam360.resolve(c, new com.mg4.launcher.ui.Prefs(c));
                 if (t.kind == com.mg4.launcher.ui.Cam360.ORIGINAL) {
+                    Front.noteUser360(com.mg4.launcher.ui.Cam360.ORIG_PKG);   // 0.6.3: aperta dall'utente, protetta dal tasto Home
                     Intent i = new Intent().setComponent(new ComponentName("com.saicmotor.evs", "com.saicmotor.evs.service.EvsService"))
                             .putExtra("state", 1);
                     return c.startService(i) != null ? "360 originale aperta" : "360 originale non aperta";
                 }
                 if (t.pkg == null) return "tasto 360 nascosto: niente da aprire";
+                Front.noteUser360(t.pkg);
                 return open(c, t.pkg);
             }
             case A_PROFILE: {

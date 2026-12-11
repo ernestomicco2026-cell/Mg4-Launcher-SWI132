@@ -1,7 +1,7 @@
 {
-  "version": "0.6.2",
-  "apk": "releases/MG4Launcher-SWI132-0.6.2.apk",
-  "size": 1842025,
-  "notes": "Sicurezza: in retromarcia la telecamera torna sempre davanti, anche se Android rimette il launcher o un'altra app; aggiornamenti controllati con lo sha256. CarPlay e Android Auto nel riquadro mappe con la forma giusta: mappa intera in alto e musica sotto. Tema delle feste fino al 6 gennaio. Clima scorrendo dall'alto al centro, Wi-Fi della tendina che non sparisce, barra laterale SAIC che resta nel launcher originale, tema giorno/notte più rapido e senza lampeggi.",
-  "sha256": "d7dacd5644cc126386220acb313fb11a0ac53c6897eec53b1cbf36704f02e807"
+  "version": "0.6.3",
+  "apk": "releases/MG4Launcher-SWI132-0.6.3.apk",
+  "size": 1891177,
+  "notes": "Sicurezza: in retromarcia il launcher non apre e non forza mai una telecamera (la gestisce l'auto o l'app scelta); scelta unica «Telecamera» e controllo della telecamera a veicolo fermo in P. CarPlay e Android Auto nel riquadro senza fasce vuote. Temi delle feste: Natale, Capodanno, San Valentino, Carnevale, Pasqua, Halloween e festa nazionale, ognuno con il suo interruttore e «Prova».",
+  "sha256": "157c312addb1cf2f227dcff2f30d40789fe203053b76fc7954ecc12f8fa3d77e"
 }
