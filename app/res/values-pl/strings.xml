@@ -708,7 +708,7 @@
     <string name="news_v037_3" formatted="false">LKA i One Pedal można zmieniać także w czasie jazdy; inteligentne grzanie baterii w ustawieniach (gdy samochód stoi)</string>
     <string name="news_v037_4" formatted="false">Motyw launchera obowiązuje też w systemie i wraca, gdy inna aplikacja go zmieni; kolorowe strzałki temperatury</string>
     <string name="news_v037_5" formatted="false">Nowe źródło Odtwarzana aplikacja; przy starcie czeka się na telefon dla AA/CarPlay; oryginalna kamera 360 zawsze wraca, jeśli inna aplikacja ją wyłączyła</string>
-    <string name="aa_panel" formatted="false">Android Auto w panelu mapy</string>
+    <string name="aa_panel" formatted="false">Android Auto / CarPlay w panelu mapy</string>
     <string name="aa_panel_launcher" formatted="false">Z launchera</string>
     <string name="aa_panel_sub" formatted="false">Przy podłączonym telefonie pokazuje Android Auto (lub CarPlay) w panelu mapy; dotknięcie otwiera go na pełnym ekranie. Nigdy podczas rozmowy ani na biegu wstecznym.</string>
     <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto lub CarPlay w panelu, z launchera. MG4Link: mapa Android Auto dostarczana przez MG4Link. Dotknięcie otwiera pełny ekran; nigdy podczas rozmowy ani na biegu wstecznym.</string>
@@ -1018,12 +1018,29 @@
     <string name="news_v138_7" formatted="false">Bieg wsteczny: jeśli po 3 sekundach nie pojawi się żadna kamera, launcher otworzy oryginalną</string>
     <string name="news_v138_8" formatted="false">Nowa opcja, domyślnie wyłączona (Ustawienia → Samochód): ikona ładowania bezprzewodowego telefonu, tylko w autach z ładowarką</string>
     <string name="news_v138_9" formatted="false">Szybkie menu paska systemowego: launcher nie zamyka go już swoimi automatycznymi działaniami</string>
+    <string name="proj_connecting" formatted="false">Łączenie…</string>
+    <string name="gest_top_center" formatted="false">Przesunięcie z góry na środku</string>
+    <string name="gest_top_center_sub" formatted="false">Środkowa jedna trzecia górnej krawędzi otwiera panel lub klimatyzację; po bokach zostaje panel</string>
+    <string name="gest_top_center_panel" formatted="false">Szybki panel</string>
+    <string name="gest_top_center_clima" formatted="false">Klimatyzacja</string>
+    <string name="holiday_greeting" formatted="false">Wesołych Świąt</string>
+    <string name="set_holiday" formatted="false">Motyw świąteczny</string>
+    <string name="holiday_auto" formatted="false">Automatyczny</string>
+    <string name="holiday_on" formatted="false">Włączony</string>
+    <string name="holiday_off" formatted="false">Wyłączony</string>
+    <string name="holiday_from" formatted="false">Włącza się od 8 grudnia</string>
+    <string name="holiday_until" formatted="false">Włączony do 6 stycznia</string>
+    <string name="holiday_clock" formatted="false">Czekam na właściwą godzinę w aucie</string>
+    <string name="holiday_snow" formatted="false">Padający śnieg</string>
+    <string name="holiday_snow_sub" formatted="false">Zatrzymuje się w jeździe powyżej 5 km/h, podczas rozmowy i na wstecznym</string>
+    <string name="chk_holiday" formatted="false">Motyw świąteczny</string>
+    <string name="news_v141_1" formatted="false">CarPlay i Android Auto w panelu mapy mają właściwy kształt: cała mapa u góry, pod nią muzyka z przyciskami</string>
+    <string name="news_v141_2" formatted="false">Motyw świąteczny do 6 stycznia (Ustawienia → Wygląd i język)</string>
+    <string name="news_v141_3" formatted="false">Przesunięcie z góry na środku może otworzyć klimatyzację (Ustawienia → Gesty); panel zjeżdża łatwiej</string>
+    <string name="news_v141_4" formatted="false">Motyw dzień/noc szybszy o świcie i zmierzchu, bez przełączania tam i z powrotem</string>
+    <string name="news_v141_5" formatted="false">Kafelek Wi-Fi w panelu już nie znika; boczny pasek SAIC zostaje w oryginalnym launcherze</string>
+    <string name="news_v141_6" formatted="false">Bezpieczeństwo: na wstecznym kamera zawsze wraca na wierzch, nawet gdy Android przywróci launcher lub inną aplikację</string>
     <string name="chk_reverse_start" formatted="false">Kamera nigdy niezasłonięta przez launcher</string>
-    <string name="set_fit" formatted="false">Dopasowanie w kafelku</string>
-    <string name="set_fit_sub" formatted="false">Jak CarPlay i Android Auto mieszczą się w kafelku mapy</string>
-    <string name="fit_fill" formatted="false">Wypełnij</string>
-    <string name="fit_whole" formatted="false">Całość</string>
-    <string name="fit_stretch" formatted="false">Rozciągnij</string>
     <string name="prf_auto_applied">Profil %d zastosowany</string>
     <string name="prf_auto_rest">Profil %d: reszta na pierwszym postoju</string>
     <string name="prf_rest_manual" formatted="false">Zastosowano; reszta na pierwszym postoju w P</string>

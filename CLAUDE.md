@@ -42,6 +42,13 @@
 ./build.sh
 ```
 - Serve Java (JDK 17 o più recente), `python3`, `zip`, `unzip`, `curl`.
+- Serve anche `tools/MG4Store.apk` (escluso da git): l'ultimo `MG4Store-<versione>.apk` del repository Store
+  (`github.com/ernestomicco2026-cell/Store`, cartella `apk/store/`), con la firma platform del launcher. Senza,
+  `build.sh` si ferma e dice da dove prenderlo (una copia è anche in `Occorrente/strumenti/MG4Store.apk`).
+- `build.sh` scrive lo sha256 dell'APK accanto all'APK e in `releases/latest.json` (se l'APK indicato è in
+  `releases/`): dalla 0.6.2 il launcher rifiuta un aggiornamento senza sha256. Alla pubblicazione: copiare l'APK in
+  `releases/`, scrivere latest.json, rilanciare `./build.sh`, poi commit.
+- Prove veloci senza Android: `python3 -m unittest discover tests` (testi in 8 lingue, latest.json e sha256).
 - La versione viene letta da `version.properties`.
 - Se mancano `tools/android.jar` o `tools/d8.jar`, `build.sh` li scarica da dl.google.com
   (piattaforma Android API 28 `platform-28_r06` e R8/D8 8.5.35 da Google Maven) e controlla l'hash SHA-256.

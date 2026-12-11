@@ -126,7 +126,15 @@ public final class LogUploader {
     private static volatile int lastSendOk = -2;
     private static volatile String lastSendText = "";
 
+    /** 0.6.2 (SWI68 1.4.1, punto 6): almeno un invio riuscito da quando il launcher è partito. */
+    private static volatile boolean everOk;
+
+    public static boolean everOk() {
+        return everOk;
+    }
+
     private void lastSend(boolean ok, String what) {
+        if (ok) everOk = true;
         lastSendOk = ok ? 1 : 0;
         lastSendText = what + " alle " + now("dd/MM HH:mm");
         sp.edit().putInt("logUltimaRisposta", lastSendOk).putString("logUltimaRispostaTesto", lastSendText).apply();

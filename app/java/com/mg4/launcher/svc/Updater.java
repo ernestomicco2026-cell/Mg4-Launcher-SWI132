@@ -41,6 +41,8 @@ public final class Updater {
         public String apkUrl;       // URL API dell'allegato
         public String apkName = "";
         public long apkSize;
+        /** 1.4.1 (punto 10b): sha256 dell'APK da latest.json (o dal «digest» dell'allegato), minuscolo; "" = assente. */
+        public String sha256 = "";
         public boolean newer;
         boolean raw;                // file del repository (API contents) invece di allegato di release
         String repo = "", path = "";  // per il download di riserva da raw.githubusercontent.com
@@ -194,6 +196,10 @@ public final class Updater {
                 Diag.error("aggiornamenti.download", "file non valido, " + apk.length + " byte");
                 return;
             }
+            if (shaCheck(apk, r) != null) {   // 1.4.1 (punto 10b)
+                status(L.f(R.string.upd_invalid_apk, apk.length), r, false);
+                return;
+            }
             String version = checkPackage(apk);
             if (version == null) {
                 status(L.s(R.string.upd_wrong_package), r, false);
@@ -258,6 +264,7 @@ public final class Updater {
                         r.apkUrl = "https://api.github.com/repos/" + com.mg4.launcher.ui.Prefs.DEFAULT_REPO + "/contents/" + apk;
                         r.apkName = apk.substring(apk.lastIndexOf('/') + 1);
                         r.apkSize = o.optLong("size");
+                        r.sha256 = o.optString("sha256", "").trim().toLowerCase(java.util.Locale.ROOT);   // 0.6.2 (punto 10b)
                         r.raw = true;
                         r.repo = com.mg4.launcher.ui.Prefs.DEFAULT_REPO;
                         r.path = apk;
@@ -352,6 +359,8 @@ public final class Updater {
                 byte[] apk = download(OWN_RAW + r.path, r, "", "application/octet-stream");
                 if (!isApk(apk)) throw new IOException("file non valido (" + apk.length + " byte)");
                 if (r.apkSize > 0 && apk.length != r.apkSize) throw new IOException("dimensione " + apk.length + " invece di " + r.apkSize);
+                String sha = shaCheck(apk, r);   // 0.6.2 (SWI68 1.4.1, punto 10b)
+                if (sha != null) throw new IOException(sha);
                 String sig = sameSignature(apk);
                 if (sig != null) throw new IOException(sig);
                 statusLine("forzato: installazione (tentativo " + (tries + 1) + ")", r);
@@ -579,7 +588,36 @@ public final class Updater {
 
     // ------------------------------------------------------------------------------------------
 
+    /**
+     * 0.6.2 (SWI68 1.4.1, punto 10b): l'APK scaricato deve avere lo sha256 scritto in latest.json (o nel «digest»
+     * dell'allegato). Se manca o è diverso l'APK si rifiuta (scelta di Ernesto). null = va bene, altrimenti il motivo.
+     * Riga aggiornamento.sha256. La firma da sola non protegge: la chiave di prova è pubblica.
+     */
+    static String shaCheck(byte[] apk, Release r) {
+        String want = r == null ? "" : r.sha256;
+        String got = sha256(apk);
+        String res;
+        if (want == null || !want.matches("[0-9a-f]{64}")) res = "sha256 mancante in latest.json";
+        else if (!want.equals(got)) res = "sha256 diverso (atteso " + want.substring(0, 12) + "…, scaricato " + got.substring(0, Math.min(12, got.length())) + "…)";
+        else res = null;
+        Diag.put("aggiornamento.sha256", (r == null ? "?" : r.tag) + " · " + (res == null ? "corrisponde (" + got.substring(0, 12) + "…)" : res + ": APK rifiutato"));
+        return res;
+    }
+
+    static String sha256(byte[] b) {
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(b);
+            StringBuilder sb = new StringBuilder();
+            for (byte x : d) sb.append(String.format(java.util.Locale.ROOT, "%02x", x));
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     private static final class HttpError extends IOException {
+        private static final long serialVersionUID = 1L;
+
         HttpError(String m) {
             super(m);
         }
@@ -641,6 +679,7 @@ public final class Updater {
             r.apkUrl = base + apk;
             r.apkName = apk.substring(apk.lastIndexOf('/') + 1);
             r.apkSize = o.optLong("size");
+            r.sha256 = o.optString("sha256", "").trim().toLowerCase(java.util.Locale.ROOT);
             r.raw = true;
             r.repo = repo;
             r.path = apk;
@@ -678,6 +717,8 @@ public final class Updater {
                     r.apkUrl = a.optString("url");
                     r.apkName = a.optString("name");
                     r.apkSize = a.optLong("size");
+                    String dg = a.optString("digest", "");
+                    if (dg.startsWith("sha256:")) r.sha256 = dg.substring(7).trim().toLowerCase(java.util.Locale.ROOT);
                     break;
                 }
             }

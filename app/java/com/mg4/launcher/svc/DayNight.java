@@ -40,9 +40,28 @@ import java.util.TimeZone;
  * Galleria: col sole alto si passa a notte solo se il sensore di luce dice buio per almeno 10 s, e si torna a giorno dopo
  * 10 s di luce. Il sensore conta solo se su questa auto ha già misurato la luce del giorno. Mai più di un cambio al minuto
  * (tranne la galleria). Log tema.decisione quando cambia la scelta o il motivo.
+ * <p>
+ * 0.6.2 (dalla SWI68 1.4.1, punto 9): più veloce e senza cambi avanti e indietro.
+ * <ul>
+ * <li>fasce del sole: sotto −2° notte, sopra +6° giorno; in mezzo decidono i fari (e l'auto), con UN SOLO passaggio:
+ * all'alba solo verso il giorno, al tramonto solo verso la notte (salvo gallerie, col sole alto);</li>
+ * <li>fari cambiati: il tema segue dopo circa 5 s (prima 60 s più il giro di 10 s), al massimo un cambio ogni 2 minuti;
+ * la galleria resta rapida;</li>
+ * <li>avvio e ripartenza: si parte con il tema dell'ultimo viaggio e la prima decisione si prende quando i fari sono
+ * leggibili (al massimo 3 s); nessun lampeggio;</li>
+ * <li>il sistema che cambia il tema da solo (uiMode o SKIN_THEME_CONFIG non scritti dal launcher): col tema automatico
+ * il launcher lo segue e NON lo ribalta, fino al prossimo cambio vero di fari o di fascia del sole. La scelta manuale
+ * si rimette come prima.</li>
+ * </ul>
+ * La regola è in {@link Brain} (pura, per le prove), uguale alla SWI68 1.4.1.
  */
 public final class DayNight {
-    private static final long STABLE_MS = 60_000;
+    /** 0.6.2: conferma 5 s (prima 60). */
+    static final long CONFIRM_MS = 5_000;
+    private static final long STABLE_MS = CONFIRM_MS;
+    /** 0.6.2: avvio: attesa massima dei fari leggibili; tema dell'ultimo viaggio. */
+    static final long START_WAIT_MS = 3_000;
+    static final String K_LAST_DAY = "temaUltimoViaggio";
     /** Intorno ad alba e tramonto (minuti) i fari decidono; fuori da qui decide il sole. */
     private static final int TWILIGHT_MIN = 75;
 
@@ -65,7 +84,17 @@ public final class DayNight {
         if (before < 0 && now >= 0 && !lightsSeen) {
             lightsSeen = true;
             redecideNow("fari leggibili (" + (now == 1 ? "accesi" : "spenti") + ")");
+        } else if (before >= 0 && now >= 0 && before != now) {
+            lightsChanged(now);   // 0.6.2 (SWI68 1.4.1, punto 9a): il tema segue in ~5 s
         }
+    }
+
+    /** 0.6.2 (punto 9a): i fari sono cambiati: la home ricontrolla subito e dopo i 5 s di conferma. */
+    static void lightsChanged(int now) {
+        Runnable r = onChange;
+        if (r == null) return;
+        MAIN.postDelayed(r, 300);
+        MAIN.postDelayed(r, CONFIRM_MS + 300);
     }
 
     private static volatile boolean lightsSeen;
@@ -81,8 +110,9 @@ public final class DayNight {
      * 0.3.5 (punto 0c, da SWI68 1.0.6): i fari sono diventati leggibili o è cambiata la fonte nelle impostazioni: si rilegge
      * e si ridecide SUBITO, senza i 60 s di conferma; se il tema cambia la home si ricostruisce. Log tema.ridecisione.
      */
-    public static void redecideNow(String why) {
+    public static void redecideNow(String why0) {
         MAIN.post(() -> {
+            String why = why0;
             Context c = appCtx;
             if (c == null) return;
             boolean changed;
@@ -96,8 +126,16 @@ public final class DayNight {
                     return;
                 }
                 pending = null;
+                boolean wasStart = startWaiting;
+                startWaiting = false;
+                brain.pending = null;
+                brain.follow = false;
                 changed = applied == null || applied != e.day;
                 applied = e.day;
+                brain.applied = e.day;
+                if (changed) brain.appliedAt = SystemClock.elapsedRealtime();
+                saveLast(c, e.day);
+                if (wasStart) why = "avvio: " + why;
                 source = e.source;
                 lastDetail = e.detail;
                 src = e.source + " → " + (e.day ? "giorno" : "notte");
@@ -171,47 +209,123 @@ public final class DayNight {
         return stuckNow;
     }
 
-    /** Giorno secondo la catena (con l'attesa di 60 s). Va chiamato spesso (ogni 10 s) e a ogni costruzione della home. */
+    /** 0.6.2: regola con il suo stato (conferma, passaggio unico, seguito dell'auto, storia per il controllo). */
+    private static final Brain brain = new Brain();
+    /** 0.6.2: avvio con il tema dell'ultimo viaggio, in attesa dei fari leggibili. */
+    private static boolean startWaiting;
+    private static volatile boolean sunRising;
+    private static String lastWhyLogged = "";
+
+    private static void saveLast(Context c, boolean day) {
+        try {
+            c.getApplicationContext().getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).edit().putBoolean(K_LAST_DAY, day).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Giorno secondo la regola. Va chiamato spesso (ogni 10 s, al cambio dei fari) e a ogni costruzione della home.
+     * 0.6.2 (punto 9b): al primo uso, se il sole è nella fascia dei fari e i fari non sono ancora leggibili, si parte con
+     * il tema dell'ultimo viaggio e si decide quando i fari si leggono (al massimo 3 s).
+     */
     public static synchronized boolean isDay(Context c) {
         if (appCtx == null) appCtx = c.getApplicationContext();
+        if (startWaiting) return applied == null || applied;
         Eval e = evaluate(c);
-        long now = SystemClock.uptimeMillis();
+        long now = SystemClock.elapsedRealtime();
         if (applied == null) {
-            applied = e.day;
+            SharedPreferences sp = c.getApplicationContext().getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
+            Boolean saved = sp.contains(K_LAST_DAY) ? sp.getBoolean(K_LAST_DAY, true) : null;
+            double el = lastSunElevation;
+            boolean band = !Double.isNaN(el) && el >= SUN_NIGHT && el <= SUN_HIGH;
+            if (saved != null && band && headlights() < 0) {
+                applied = saved;
+                startWaiting = true;
+                lastChange = stamp() + " (avvio: tema dell'ultimo viaggio)";
+                Diag.put("tema.decisione", "avvio con il tema dell'ultimo viaggio (" + (saved ? "giorno" : "notte") + ") · sole "
+                        + String.format(Locale.US, "%.1f", el) + "° · aspetto i fari (al massimo 3 s)");
+                MAIN.postDelayed(() -> {
+                    if (startWaiting) redecideNow("3 s senza fari leggibili");
+                }, START_WAIT_MS);
+            } else {
+                applied = e.day;
+                lastChange = stamp() + " (avvio)";
+                saveLast(c, e.day);
+            }
+            brain.applied = applied;
+            brain.appliedAt = now;
             source = e.source;
-            lastChange = stamp() + " (avvio)";
-            appliedAt = now;
             syncSystem(c, "avvio");
             startDriftWatch(appCtx);
             startLightSensor(appCtx);
-        } else if (e.day != applied) {
-            if (e.tunnel) {
-                // 0.3.8: galleria (o uscita): il sensore ha già i suoi 10 s di conferma, si applica subito
-                applied = e.day;
-                source = e.source;
-                lastChange = stamp() + " (galleria, sensore di luce 10 s)";
-                appliedAt = now;
-                pending = null;
-                syncSystem(c, "decisione del launcher (galleria)");
-                Runnable r = onChange;
-                if (r != null) MAIN.post(r);
-            } else if (pending == null || pending != e.day) {
-                pending = e.day;
-                pendingSince = now;
-            } else if (now - pendingSince >= STABLE_MS && now - appliedAt >= MIN_GAP_MS) {
-                applied = e.day;
-                source = e.source;
-                lastChange = stamp();
-                appliedAt = now;
-                pending = null;
-                syncSystem(c, "decisione del launcher (" + e.source + ")");
-            }
-        } else {
-            pending = null;
-            source = e.source;
+            lastDetail = e.detail;
+            return applied;
+        }
+        Brain.Out o = brain.step(now, lastSunElevation, sunRising, headlights(), luxState(lastSunElevation), e.day, clock());
+        if (o.why != null && !o.why.equals(lastWhyLogged)) {
+            lastWhyLogged = o.why;
+            Diag.put("tema.decisione", "regola: " + o.why);
+        }
+        pending = brain.pending;
+        pendingSince = brain.pending == null ? 0 : SystemClock.uptimeMillis() - (now - brain.pendingSince);
+        source = e.source;
+        if (o.changed) {
+            applied = brain.applied;
+            appliedAt = SystemClock.uptimeMillis();
+            lastChange = stamp() + (e.tunnel ? " (galleria, sensore di luce 10 s)" : "");
+            saveLast(c, applied);
+            syncSystem(c, "decisione del launcher (" + (e.tunnel ? "galleria" : e.source) + ")");
+            Runnable r = onChange;
+            if (r != null) MAIN.post(r);
+        } else if (brain.pending != null) {
+            Runnable r = onChange;   // conferma tra 5 s: la home ricontrolla allora, non al prossimo giro di 10 s
+            if (r != null) MAIN.postDelayed(r, Math.max(300, CONFIRM_MS - (now - brain.pendingSince) + 300));
         }
         lastDetail = e.detail;
         return applied;
+    }
+
+    /** Per le prove: ora finta (0 = ora vera). */
+    static volatile long testWall;
+
+    static long wall() {
+        return testWall != 0 ? testWall : System.currentTimeMillis();
+    }
+
+    /** Per le prove: altezza del sole adesso con la posizione che usa il tema. */
+    static double elevationNow(Context c) {
+        Sun s = sun(c);
+        return elevation(s.lat, s.lon, wall());
+    }
+
+    private static String clock() {
+        return new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
+    }
+
+    /** 0.6.2: per controllo.tema. */
+    public static synchronized String historyCheck() {
+        return brain.history();
+    }
+
+    public static synchronized boolean historyOk() {
+        return brain.reversal == null && brain.late == null;
+    }
+
+    /** Per le prove. */
+    static synchronized void resetForTest() {
+        applied = null;
+        pending = null;
+        startWaiting = false;
+        lightsSeen = false;
+        dipped = side = switchPos = Integer.MIN_VALUE;
+        lastWhyLogged = "";
+        brain.applied = brain.pending = null;
+        brain.follow = false;
+        brain.lastLights = -2;
+        brain.lightsChangedAt = brain.lastOurAt = 0;
+        brain.reversal = brain.late = null;
+        brain.changes = brain.lightsSeen = 0;
+        brain.appliedAt = Long.MIN_VALUE / 4;
     }
 
     /** Riga per tema.stato (senza la parte della scelta manuale, che aggiunge Theme). */
@@ -241,8 +355,9 @@ public final class DayNight {
                 .append(uiModeMoved ? " (cambiato)" : " (fermo)");
         // d) sole (serve anche ai fari e al controllo di uiMode)
         Sun sun = sun(c);
-        double elev = elevation(sun.lat, sun.lon, System.currentTimeMillis());
+        double elev = elevation(sun.lat, sun.lon, wall());
         lastSunElevation = elev;
+        sunRising = elevation(sun.lat, sun.lon, wall() + 10 * 60_000L) > elev;   // 0.6.2: alba o tramonto
         // 0.3.2: uiMode fermo da 12 h di accensione che contraddice il sole → bloccato, ignorato
         int uiNight = night == Configuration.UI_MODE_NIGHT_YES ? 1 : night == Configuration.UI_MODE_NIGHT_NO ? 0 : -1;
         SharedPreferences sp = c.getApplicationContext().getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
@@ -296,8 +411,10 @@ public final class DayNight {
     // ---- 0.3.8 (SWI68 1.1.0 / SWI69 0.4.9): decide il sole ------------------------------------------------------
     /** Soglie del sole (gradi): sopra SUN_HIGH giorno; sotto l'orizzonte (rifrazione compresa) notte. */
     public static final double SUN_HIGH = 6, HORIZON = -0.833;
+    /** 0.6.2 (SWI68 1.4.1): sotto −2° notte; tra −2° e 6° decidono i fari. */
+    public static final double SUN_NIGHT = -2;
     /** Non più di un cambio al minuto (tranne la galleria); galleria: 10 s di buio o di luce. */
-    private static final long MIN_GAP_MS = 60_000, TUNNEL_MS = 10_000;
+    private static final long MIN_GAP_MS = 120_000, TUNNEL_MS = 10_000;   // 0.6.2: al massimo un cambio ogni 2 minuti
     /** Sensore di luce: buio sotto LUX_DARK, luce sopra LUX_LIGHT; affidabile dopo averne visto almeno LUX_DAY col sole alto. */
     static final float LUX_DARK = 30, LUX_LIGHT = 100, LUX_DAY = 300;
     private static final String K_LUX_OK = "temaSensoreLuceAffidabile";
@@ -338,9 +455,9 @@ public final class DayNight {
             if (lux == LUX_BRIGHT) return new Decision(true, true, "sole alto, sensore di luce in luce da 10 s");
             return new Decision(true, false, lights == 1 ? "sole alto: giorno anche con i fari accesi" : "sole alto");
         }
-        if (elevation < HORIZON) return new Decision(false, false, "sole sotto l'orizzonte");
-        if (lights == 1) return new Decision(false, false, "sole basso e fari accesi: notte anticipata");
-        return new Decision(true, false, "sole basso, fari " + (lights == 0 ? "spenti" : "non leggibili"));
+        if (elevation < SUN_NIGHT) return new Decision(false, false, "sole sotto −2°");
+        if (lights == 1) return new Decision(false, false, "sole tra −2° e 6°, fari accesi");
+        return new Decision(true, false, "sole tra −2° e 6°, fari " + (lights == 0 ? "spenti" : "non leggibili"));
     }
 
     private static android.hardware.SensorManager luxSm;
@@ -597,6 +714,117 @@ public final class DayNight {
 
     // ---- 0.3.7 (SWI68 1.0.8 punto 3): tema del sistema cambiato da un'altra app ---------------------------------
     //
+    /**
+     * 1.4.1 (punto 9): la regola, pura (per le prove). Prende ogni volta sole, verso del sole, fari, sensore di luce e la
+     * decisione delle fasce; tiene la conferma di 5 s, il massimo di un cambio ogni 2 minuti, il passaggio unico all'alba
+     * e al tramonto, il seguito dell'auto e la storia per il Controllo funzioni.
+     */
+    static final class Brain {
+        Boolean applied, pending;
+        long appliedAt = Long.MIN_VALUE / 4, pendingSince;
+        /** Seguito del cambio fatto dall'auto: fino al prossimo cambio di fari o di fascia. */
+        boolean follow;
+        int followLights, followBand;
+        int lastLights = -2;
+        long lightsChangedAt;
+        /** Storia: ultimo cambio nostro (ora di sistema), ritorno indietro entro 2 minuti, fari seguiti in ritardo. */
+        long lastOurAt;
+        String reversal, late;
+        int changes, lightsSeen;
+
+        static final class Out {
+            boolean changed;
+            String why;
+        }
+
+        static int band(double el) {
+            return el > SUN_HIGH ? 2 : el < SUN_NIGHT ? 0 : 1;
+        }
+
+        /** Il sistema è passato a day da solo: si segue (niente ribaltamento). */
+        void carSays(boolean day, double el, int lights) {
+            applied = day;
+            pending = null;
+            follow = true;
+            followLights = lights;
+            followBand = band(el);
+        }
+
+        Out step(long now, double el, boolean rising, int lights, int lux, boolean target, String clock) {
+            Out o = new Out();
+            if (lights != lastLights) {
+                if (lastLights >= 0 && lights >= 0) {
+                    lightsChangedAt = now;
+                    lightsSeen++;
+                }
+                lastLights = lights;
+            }
+            Decision d = decide(el, lights, lux);
+            String why = d.reason;
+            int b = band(el);
+            if (follow) {
+                if (lights != followLights || b != followBand) {
+                    follow = false;
+                    why += " · fine del seguito dell'auto (" + (lights != followLights ? "fari cambiati" : "fascia del sole cambiata") + ")";
+                } else {
+                    target = applied;
+                    why = "seguo il cambio fatto dall'auto";
+                }
+            }
+            if (applied == null) {
+                applied = target;
+                appliedAt = now;
+                o.changed = true;
+                o.why = why;
+                return o;
+            }
+            long sinceLights = lightsChangedAt == 0 ? -1 : (now - lightsChangedAt) / 1000;
+            String lt = sinceLights >= 0 && sinceLights < 600 ? " · fari cambiati " + sinceLights + " s fa" : "";
+            if (target == applied) {
+                pending = null;
+                o.why = (applied ? "giorno" : "notte") + " · " + why + lt;
+                return o;
+            }
+            // passaggio unico nella fascia dei fari: all'alba solo verso il giorno, al tramonto solo verso la notte
+            if (!d.tunnel && b == 1 && !follow) {
+                if (rising && !target || !rising && target) {
+                    pending = null;
+                    o.why = (applied ? "giorno" : "notte") + " · " + (rising ? "alba" : "tramonto") + ": " + why
+                            + " ma il passaggio di " + (rising ? "questa alba" : "questo tramonto") + " è già fatto (un solo passaggio)" + lt;
+                    return o;
+                }
+            }
+            boolean go;
+            if (d.tunnel) go = true;
+            else if (pending == null || pending != target) {
+                pending = target;
+                pendingSince = now;
+                go = false;
+            } else go = now - pendingSince >= CONFIRM_MS && now - appliedAt >= MIN_GAP_MS;
+            if (!go) {
+                o.why = (applied ? "giorno" : "notte") + " · in conferma " + (target ? "giorno" : "notte") + " · " + why
+                        + (now - appliedAt < MIN_GAP_MS ? " · al massimo un cambio ogni 2 minuti" : "") + lt;
+                return o;
+            }
+            pending = null;
+            if (lastOurAt != 0 && now - lastOurAt < MIN_GAP_MS && !d.tunnel) reversal = clock;
+            if (!d.tunnel && lightsChangedAt != 0 && now - lightsChangedAt > 10_000 && now - lightsChangedAt < 600_000 && lights >= 0
+                    && b == 1) late = clock + " (" + (now - lightsChangedAt) / 1000 + " s)";
+            lastOurAt = now;
+            applied = target;
+            appliedAt = now;
+            changes++;
+            o.changed = true;
+            o.why = (d.tunnel ? "galleria: " : "") + why + lt;
+            return o;
+        }
+
+        String history() {
+            return "cambi " + changes + " · cambi dei fari " + lightsSeen + (reversal != null ? " · RITORNO INDIETRO entro 2 minuti alle " + reversal : "")
+                    + (late != null ? " · fari seguiti in RITARDO alle " + late : "") + (follow ? " · segue il cambio fatto dall'auto" : "");
+        }
+    }
+
     // Cambio di uiMode sentito anche con il launcher dietro (ComponentCallbacks sul contesto dell'app) e controlli a 30 s
     // e 120 s dall'avvio: se il sistema (uiMode o SKIN_THEME_CONFIG) non è più sul tema deciso dal launcher, si riscrive.
     // Al massimo 3 riscritture in 10 minuti: dopo si smette (un'altra app continua a cambiarlo) fino alla prossima
@@ -647,6 +875,26 @@ public final class DayNight {
             }
         }
         if (drifted == null) return;
+        // 0.6.2 (SWI68 1.4.1, punto 9c): col tema automatico il cambio fatto dall'auto (non scritto dal launcher) si SEGUE,
+        // non si ribalta: è un'informazione (probabilmente il sensore di luce dell'auto) valida fino al prossimo cambio vero
+        // di fari o di fascia del sole. La scelta manuale invece si rimette come prima
+        String mode = c.getApplicationContext().getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getString("theme", "auto");
+        if ("auto".equals(mode) && ("giorno".equals(drifted) || "notte".equals(drifted))) {
+            boolean carDay = "giorno".equals(drifted);
+            synchronized (DayNight.class) {
+                brain.carSays(carDay, lastSunElevation, headlights());
+                applied = carDay;
+                pending = null;
+                lastChange = stamp() + " (cambio fatto dall'auto, seguito)";
+            }
+            saveLast(c, carDay);
+            sysTxt = "il sistema è passato a " + drifted + " senza il launcher (probabilmente l'auto) alle " + clock()
+                    + ": seguito, non ribaltato (fino al prossimo cambio dei fari o del sole) · " + when;
+            Diag.put("tema.sistema", sysTxt);
+            Runnable r = onChange;
+            if (r != null) MAIN.post(r);
+            return;
+        }
         synchronized (DayNight.class) {
             if (driftStopped) return;
             long t = SystemClock.elapsedRealtime();

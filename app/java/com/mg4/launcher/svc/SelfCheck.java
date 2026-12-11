@@ -151,8 +151,9 @@ public final class SelfCheck {
         l.add(new Item("meteo", R.string.chk_weather));
         l.add(new Item("tendina", R.string.chk_top_panel));
         l.add(new Item("tendinaSistema", R.string.chk_top_panel_sys));
-        l.add(new Item("dockSistema", R.string.chk_hide_dock));   // SWI68 1.3.4
-        l.add(new Item("riquadroMappe", R.string.chk_map_tile));   // SWI68 1.3.4
+        l.add(new Item("dockSistema", R.string.chk_hide_dock));   // 1.3.4
+        l.add(new Item("riquadroMappe", R.string.chk_map_tile));   // 1.3.4
+        l.add(new Item("temaFeste", R.string.chk_holiday));   // 1.4.1 (punto 8)
         l.add(new Item("reteAggiornamenti", R.string.chk_net_updates));
         l.add(new Item("radioApp", R.string.chk_radio_app));
         l.add(new Item("cartellaComune", R.string.chk_shared_folder));
@@ -339,9 +340,13 @@ public final class SelfCheck {
                 } else if (day == null || Double.isNaN(sun)) {
                     set(it, FAIL, "tema non ancora deciso · " + base, "");
                 } else {
-                    // 1.1.0: stessa regola del tema: sole alto = giorno (tranne la galleria), sotto l'orizzonte = notte
-                    boolean wrong = !day && sun > DayNight.SUN_HIGH && !DayNight.tunnelNow() || day && sun < DayNight.HORIZON;
-                    set(it, wrong ? FAIL : OK, (wrong ? "non coerente col sole · " : "coerente col sole · ") + base + " · " + DayNight.reason(), "");
+                    // 1.4.1 (punto 9f): ✓ se in questo viaggio nessun ritorno indietro entro 2 minuti e ogni cambio dei fari
+                    // seguito entro 10 s; ✗ con l'ora se no. Poi la coerenza con le fasce del sole (tranne galleria e auto)
+                    String hist = DayNight.historyCheck();
+                    boolean follow = hist.contains("segue il cambio fatto dall'auto");
+                    boolean wrong = !follow && (!day && sun > DayNight.SUN_HIGH && !DayNight.tunnelNow() || day && sun < DayNight.SUN_NIGHT);
+                    boolean ok = !wrong && DayNight.historyOk();
+                    set(it, ok ? OK : FAIL, (wrong ? "non coerente col sole · " : "coerente col sole · ") + hist + " · " + base + " · " + DayNight.reason(), "");
                 }
                 break;
             }
@@ -525,8 +530,14 @@ public final class SelfCheck {
             case "permessi": {
                 // 0.4.2 (SWI68 1.2.3): stessa regola della diagnostica: app assente o permesso facoltativo non sono errori
                 String miss = DeepCheck.missingRequired(c);
+                // 1.4.1 (punto 6): installato come app normale (firma diversa da quella del sistema di questa auto): si dice
+                // in chiaro invece di elencare tutti i permessi di sistema che mancano
+                Boolean sys = miss.isEmpty() ? Boolean.TRUE : DeepCheck.systemSigned(c);
+                int n = miss.isEmpty() ? 0 : miss.split(", ").length;
                 set(it, miss.isEmpty() ? OK : FAIL, miss.isEmpty() ? "concessi tutti quelli che servono (i facoltativi e quelli di app assenti non contano)"
-                        : "mancano: " + miss, "");
+                        : Boolean.FALSE.equals(sys) ? "installato come app normale (firma diversa da quella del sistema di questa auto):"
+                        + " le funzioni che chiedono permessi di sistema non vanno (" + n + " permessi mancanti). Va installato con la firma"
+                        + " di sistema della propria auto" : "mancano: " + miss, "");
                 break;
             }
             case "scatolaNera": {
@@ -593,15 +604,24 @@ public final class SelfCheck {
                 else set(it, SystemPanels.lastOpenOk() ? OK : FAIL, last, "");
                 break;
             }
+            case "temaFeste": {
+                // 1.4.1 (punto 8): data, scelta, attivo come previsto
+                Object[] r = com.mg4.launcher.ui.Festive.check(c);
+                set(it, (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
+                break;
+            }
             case "riquadroMappe": {
                 // 0.5.4 (SWI68 1.3.4) (issue #59): app o proiezione nel riquadro mappe con la stessa scala nei due versi e niente tagliato
                 String mis = com.mg4.launcher.ui.NavWindow.lastMeasure();
                 if (mis == null) set(it, SKIPPED, "non provato: nessuna app né Android Auto/CarPlay nel riquadro mappe da quando il launcher è partito · "
                         + Diag.value("riquadro.misura"), "");
                 else {
-                    // 0.5.8 (SWI69 0.6.9) (come SWI68 1.3.8, punto 5): ✗ anche se la superficie video non coincide con lo schermo virtuale
+                    // 1.3.8 (punto 5): ✗ anche se la superficie video non coincide con lo schermo virtuale
+                    // 1.4.1 (punto 1): ✓ con parte utile misurata, bande 0 e taglio 0 (riquadro B); ✗ con i numeri
                     String sup = com.mg4.launcher.ui.NavWindow.lastSurface();
-                    set(it, com.mg4.launcher.ui.NavWindow.lastMeasureOk() ? OK : FAIL, mis + (sup == null ? "" : " · " + sup), "");
+                    String fit = com.mg4.launcher.ui.NavWindow.lastFit();
+                    set(it, com.mg4.launcher.ui.NavWindow.lastMeasureOk() ? OK : FAIL, (fit.isEmpty() ? "" : fit + " · ") + mis
+                            + (sup == null ? "" : " · " + sup), "");
                 }
                 break;
             }
@@ -614,8 +634,8 @@ public final class SelfCheck {
                 } catch (Throwable e) {
                     now = "?";
                 }
-                // 1.4.0 (punto 6): vale anche un valore composto di un'altra app che nasconde il dock su tutte le app
-                boolean good = on ? DockHide.hidesNav(now) : !DockHide.applied(c) && !DockHide.VALUE.equals(now);
+                // 1.4.1 (punto 4): solo le parti del launcher (prima ✗ con il valore di altre app, SWI133 9c9c392c)
+                boolean good = on ? DockHide.ourPartsIn(now) : !DockHide.applied(c);
                 set(it, good ? OK : FAIL, DockHide.checkText(c), "");
                 break;
             }
@@ -934,8 +954,13 @@ public final class SelfCheck {
                 int last = LogUploader.lastSendOk(c);
                 String detail = "ultimo invio: " + (last < 0 ? "nessuno ancora" : (last == 1 ? "riuscito (" : "NON riuscito (") + LogUploader.lastSendText() + ")")
                         + " · stato: " + (st == null || st.isEmpty() ? "—" : st);
+                // 1.4.1 (punto 6): un errore 5xx è del ponte (server), di passaggio: i log restano in coda e il prossimo
+                // invio li manda; ✗ solo per un errore del launcher (es. chiave rifiutata)
+                boolean server = last == 0 && serverError(LogUploader.lastSendText()) || last != 1 && st != null && serverError(st);
                 if (!on) set(it, ABSENT, "invio spento dall'utente", "");
                 else if (last == 1) set(it, OK, detail, "");
+                else if (server) set(it, ABSENT, "errore di passaggio del ponte (server): i log restano in coda e partono al prossimo invio"
+                        + (LogUploader.everOk() ? " · un invio di questo avvio è già riuscito" : "") + " · " + detail, "");
                 else if (noNet || st != null && st.startsWith("connessione lenta")) set(it, ABSENT, "senza internet o connessione lenta: i log restano in coda · " + detail, "");
                 else if (last == 0) set(it, FAIL, detail, "");
                 else set(it, OK, detail, "");
@@ -944,6 +969,11 @@ public final class SelfCheck {
             default:
                 set(it, SKIPPED, "", "");
         }
+    }
+
+    /** 1.4.1: errore 5xx del ponte (es. «ponte 502», «errore 503»). */
+    static boolean serverError(String t) {
+        return t != null && t.matches("(?s).*\\b5\\d\\d\\b.*");
     }
 
     private static String[] remoteCache;
