@@ -201,6 +201,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         app = c.getApplicationContext();
         content = contentView;
         tv = new TextureView(c);
+        tv.setTag(TextureSafe.KEEP);   // 0.6.4: si stacca con il suo ascoltatore (onSurfaceTextureDestroyed)
         tv.setAlpha(0f);
         tv.setVisibility(INVISIBLE);
         tv.setSurfaceTextureListener(this);

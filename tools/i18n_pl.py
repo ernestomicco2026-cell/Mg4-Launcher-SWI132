@@ -1158,6 +1158,16 @@ PL = {
     'news_v142_3': 'CarPlay i Android Auto: panel mapy bez pustych pasów.',
     'news_v142_4': 'Motywy sezonowe: Walentynki, Karnawał, Wielkanoc, Halloween, Nowy Rok, święto narodowe.',
     'news_v142_5': 'Poprawki: lepsza stabilność i niezawodność.',
+    # --- 0.6.4 (dalla SWI68 1.4.3) ---
+    'camguard_p8': 'oryginalna kamera wyłączona przez %s',
+    'camguard_blocked': '%1$s wyłącza oryginalną kamerę. Aby jej używać, wyłącz lub odinstaluj %1$s.',
+    'acc_reverse': 'ACC/TJA: nie można zmienić na biegu wstecznym.',
+    'news_v143_1': 'Android Auto i CarPlay: przy połączonym telefonie prawy panel pokazuje muzykę.',
+    'news_v143_2': 'Asystent jazdy: ACC i TJA do wyboru także podczas jazdy.',
+    'news_v143_3': 'Muzyka: poprawiony postęp utworu z Android Auto.',
+    'news_v143_4': 'Kamera: lepsza współpraca z zainstalowanymi aplikacjami 360.',
+    'news_v143_5': 'Motyw dzień/noc: szybsza zmiana, pewniejsza w tunelu.',
+    'news_v143_6': 'Poprawki: większa stabilność.',
     # --- 0.6.2 (dalla SWI68 1.4.1) ---
     'proj_connecting': 'Łączenie…',
     'gest_top_center': 'Przesunięcie z góry na środku',

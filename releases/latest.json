@@ -1,7 +1,7 @@
 {
-  "version": "0.6.3",
-  "apk": "releases/MG4Launcher-SWI132-0.6.3.apk",
-  "size": 1891177,
-  "notes": "Sicurezza: in retromarcia il launcher non apre e non forza mai una telecamera (la gestisce l'auto o l'app scelta); scelta unica «Telecamera» e controllo della telecamera a veicolo fermo in P. CarPlay e Android Auto nel riquadro senza fasce vuote. Temi delle feste: Natale, Capodanno, San Valentino, Carnevale, Pasqua, Halloween e festa nazionale, ognuno con il suo interruttore e «Prova».",
-  "sha256": "157c312addb1cf2f227dcff2f30d40789fe203053b76fc7954ecc12f8fa3d77e"
+  "version": "0.6.4",
+  "apk": "releases/MG4Launcher-SWI132-0.6.4.apk",
+  "size": 1907642,
+  "notes": "Android Auto e CarPlay: con il telefono collegato il riquadro di destra mostra la musica. ACC e TJA selezionabili anche in marcia. Musica: avanzamento del brano corretto con Android Auto. Telecamera: migliore convivenza con le app 360 installate e niente più home originale davanti dopo la retromarcia. Tema giorno/notte più rapido e più affidabile in galleria. Icona chiara per il tema giorno. Stabilità migliorata.",
+  "sha256": "b4901e2066a38b046d3af895f7011a8dda846d3440fe530f31dac87ae8b01cd5"
 }

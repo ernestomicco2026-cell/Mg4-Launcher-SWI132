@@ -41,8 +41,28 @@ public final class RetroNet {
 
     /** Da Front.noteGear: la R è appena iniziata (true) o finita (false). */
     static void gearChanged(boolean reverse) {
-        if (!reverse) return;
+        synchronized (Front.LOGIC) {
+            closedNoticeInThisR = false;
+            if (!reverse) {
+                carCamerasOpenAt = -1;   // l'avviso vale solo per la R in cui è arrivato
+                // 0.6.4 (revisione delle prove): un ricontrollo rimasto in coda non vale per la R dopo
+                MAIN.removeCallbacks(RECHECK);
+                MAIN.removeCallbacks(RECHECK_REF);
+                return;
+            }
+            // 0.6.4: telecamere dell'auto aperte da poco quando si legge la R (al massimo 5 s prima)
+            if (carCamerasOpenAt >= 0 && Front.uptime() - carCamerasOpenAt < NOTICE_BEFORE_R_MS && Front.LOGIC.reverse())
+                Front.LOGIC.seenInReverse.add(CAR_NOTICE);
+        }
         shownLogged = false;
+        windowsLogged = false;
+        // 1.4.3 (punto 2a): MG4 Camera Mod e MG4 Vista mostrano la telecamera come FINESTRA sopra le altre: non risultano
+        // «davanti». Si guardano le finestre di sistema (sola lettura, permesso DUMP già presente) a 2 e 4 s dalla R.
+        Handler hh = h;
+        if (hh != null) {
+            hh.removeCallbacks(WINDOW_SCAN);
+            hh.postDelayed(WINDOW_SCAN, WINDOW_SCAN_MS);
+        }
         // la telecamera delle frecce si chiude subito all'avviso della R (non si apre in R)
         new Handler(Looper.getMainLooper()).post(() -> {
             try {
@@ -73,16 +93,224 @@ public final class RetroNet {
         if (!rev) lastResponderLogged = "";
     }
 
+    /** 1.4.3: in R le finestre si guardano ogni secondo (la lettura dura fino a 1,5 s), finché una telecamera risponde. */
+    static final long WINDOW_SCAN_MS = 1000;
+    /** Per le prove: finestre visibili finte (null = dumpsys vero). */
+    static volatile java.util.function.Supplier<java.util.Set<String>> testWindows;
+    private static volatile boolean windowsLogged;
+
+    /** 1.4.3 (punto 2a): in R, telecamere comparse come finestra sopra le altre. */
+    private static final Runnable WINDOW_SCAN = new Runnable() {
+        @Override
+        public void run() {
+            Context c = app;
+            if (c == null || !Front.reverse()) return;
+            int gen;
+            long since;
+            synchronized (Front.LOGIC) {
+                // una telecamera (un'app) ha già risposto: basta letture. 0.6.4: il solo avviso dell'auto non basta, così si
+                // impara l'app 360 che risponde come finestra
+                java.util.Set<String> seenApps = new java.util.HashSet<>(Front.LOGIC.seenInReverse);
+                seenApps.remove(CAR_NOTICE);
+                if (!seenApps.isEmpty()) return;
+                gen = Front.LOGIC.reverses;
+                since = Front.uptime() - Front.LOGIC.reverseAt;
+            }
+            java.util.Set<String> pk;
+            java.util.function.Supplier<java.util.Set<String>> t = testWindows;
+            if (t != null) pk = t.get();
+            else {
+                String out = SysWindows.dumpWindows(1500);
+                pk = out == null ? null : SysWindows.visiblePackages(out);
+            }
+            if (pk != null) {
+                boolean found = false;
+                for (String p : pk) {
+                    if (!Cameras.isCamera(c, p)) continue;
+                    found = true;
+                    String resp;
+                    long ms;
+                    synchronized (Front.LOGIC) {
+                        // vale anche se la R è finita durante la lettura, purché sia la stessa R
+                        Front.LOGIC.cameraWindow(p, Front.uptime(), gen, true);
+                        resp = Front.LOGIC.responder;
+                        ms = Front.LOGIC.responderMs;
+                    }
+                    if (!resp.isEmpty() && !resp.equals(lastResponderLogged)) {
+                        lastResponderLogged = resp;
+                        Diag.put("retro.chiRisponde", "alla R risponde " + resp + " (dopo " + ms + " ms, finestra sopra le altre) · " + receivers(c));
+                    }
+                }
+                // per capire dai log chi mostra la telecamera quando non è riconosciuta (solo nomi di pacchetto), una
+                // riga per R dopo 4 s
+                if (!found && !windowsLogged && since >= 4000) {
+                    windowsLogged = true;
+                    Diag.put("retro.finestre", "in R da " + since + " ms nessuna telecamera tra le finestre visibili: " + pk);
+                }
+            }
+            Handler hh = h;
+            if (hh != null && Front.reverse()) hh.postDelayed(this, WINDOW_SCAN_MS);
+        }
+    };
+
     /**
-     * MainActivity.onResume con la leva in R: il launcher si è già tolto da davanti (moveTaskToBack). Si registra e basta:
-     * il launcher non apre nessuna telecamera.
+     * 1.4.3 (revisione): fine della R. La sicurezza della telecamera conta la R sullo stesso thread delle letture delle
+     * finestre, quindi DOPO una lettura in corso (che può vedere la telecamera di quella R anche a R appena finita).
+     */
+    static void reverseEnded() {
+        Handler hh = h;
+        if (hh == null) {
+            CameraGuard.reverseEnded();
+            return;
+        }
+        hh.post(CameraGuard::reverseEnded);
+    }
+
+    /** Segno nelle telecamere viste in R: l'avviso «telecamere aperte» dell'auto (SWI132). Non è un pacchetto. */
+    static final String CAR_NOTICE = "avviso telecamere aperte";
+
+    /**
+     * 0.6.4 (SWI132, punto 2a): avviso dell'auto «telecamere aperte». In R vale come risposta (la telecamera c'è, anche
+     * se davanti risulta il launcher: è una finestra di sistema). Non diventa «chi ha risposto»: quello resta un'app vera,
+     * così la scelta Automatica non passa all'originale per un avviso.
+     */
+    static void carCamerasShown() {
+        synchronized (Front.LOGIC) {
+            carCamerasOpenAt = Front.uptime();
+            // 0.6.4 (revisione delle prove): telecamere riaperte nella stessa R: la tolleranza del «chiuse» di prima non
+            // vale più, e il prossimo «chiuse» la riapre
+            Front.LOGIC.closedNoticeAt = -1;
+            closedNoticeInThisR = false;
+            if (Front.LOGIC.reverse()) Front.LOGIC.seenInReverse.add(CAR_NOTICE);
+        }
+    }
+
+    /**
+     * 0.6.4 (revisione dei log): l'avviso «telecamere aperte» arriva spesso PRIMA che il launcher legga la R (la marcia si
+     * legge ogni secondo: log cb2eced2 14/12 08:01, avviso a 23,5 s e R letta a 24,9 s). Si ricorda per 5 s e vale
+     * all'inizio della R; a fine R si dimentica (un «chiuse» perso non vale per le R dopo).
+     */
+    private static long carCamerasOpenAt = -1;
+    static final long NOTICE_BEFORE_R_MS = 5000;
+    /** 0.6.4 (revisione di sicurezza): un solo «telecamere chiuse» per R apre la tolleranza (avvisi ripetuti non la allungano). */
+    private static boolean closedNoticeInThisR;
+
+    /** 0.6.4 (SWI132, punto 3): avviso dell'auto «telecamere chiuse»: da qui 2 s di tolleranza (RetroLogic.camerasClosed). */
+    static void carCamerasClosed() {
+        synchronized (Front.LOGIC) {
+            carCamerasOpenAt = -1;
+            if (!Front.LOGIC.reverse() || closedNoticeInThisR) return;
+            closedNoticeInThisR = true;
+            Front.LOGIC.camerasClosed(Front.uptime());
+        }
+    }
+
+    /** 1.4.3 (punto 3b): in R è già comparsa una telecamera (come app davanti o come finestra). */
+    public static boolean cameraSeenInReverse() {
+        synchronized (Front.LOGIC) {
+            return Front.LOGIC.reverse() && !Front.LOGIC.seenInReverse.isEmpty();
+        }
+    }
+
+    /**
+     * 1.4.3 (punto 3): MainActivity.onResume con la leva in R. Restituisce true se il launcher deve togliersi subito da
+     * davanti; false se l'auto ha appena chiuso la telecamera (la marcia letta è solo in ritardo): in quel caso si
+     * ricontrolla dopo 2 s e, se la leva è ancora in R, il launcher si toglie allora.
+     */
+    public static boolean shouldLeaveFront() {
+        boolean inStack = cameraInStack();
+        boolean leave;
+        synchronized (Front.LOGIC) {
+            leave = Front.LOGIC.launcherResumedInReverse(Front.uptime(), inStack);
+        }
+        if (!leave) {
+            // ricontrollo sul thread principale (quello di «mg4-retro» può essere occupato dalle letture delle finestre)
+            MAIN.removeCallbacks(RECHECK);
+            MAIN.removeCallbacks(RECHECK_REF);
+            recheckRounds = 0;
+            MAIN.postDelayed(RECHECK, RetroLogic.CLOSED_GRACE_MS);
+        }
+        return leave;
+    }
+
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    /** Per le prove: telecamera nella pila finta (null = vera). */
+    static volatile java.util.function.BooleanSupplier testCameraInStack;
+
+    /** 1.4.3 (revisione): c'è un'attività telecamera nella pila delle app (display 0)? Nel dubbio true. */
+    static boolean cameraInStack() {
+        java.util.function.BooleanSupplier t = testCameraInStack;
+        if (t != null) return t.getAsBoolean();
+        Context c = app;
+        if (c == null) return true;
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            @SuppressWarnings("deprecation")   // con REAL_GET_TASKS (firma platform) vede tutte le attività
+            java.util.List<android.app.ActivityManager.RunningTaskInfo> l = am.getRunningTasks(8);
+            if (l == null) return true;
+            for (android.app.ActivityManager.RunningTaskInfo ti : l) {
+                android.content.ComponentName top = ti.topActivity;
+                if (top != null && Cameras.isCamera(c, top.getPackageName())) return true;
+            }
+            return false;
+        } catch (Throwable e) {
+            return true;
+        }
+    }
+
+    /** 1.4.3 (punto 3): finita la tolleranza, se la leva è ancora in R e il launcher è davanti, si toglie. */
+    /** 0.6.4: giri del ricontrollo dopo la tolleranza in questa R (al massimo 3). Solo sul thread principale. */
+    private static int recheckRounds;
+    private static final Runnable RECHECK_REF = () -> RetroNet.RECHECK.run();
+
+    private static final Runnable RECHECK = () -> {
+        // solo se il launcher è ancora davanti: altrimenti non c'è niente da togliere né da contare
+        if (!Front.reverse() || !com.mg4.launcher.MainActivity.launcherInFront()) return;
+        boolean leave;
+        long left;
+        synchronized (Front.LOGIC) {
+            long now = Front.uptime();
+            leave = Front.LOGIC.launcherResumedInReverse(now, cameraInStack());
+            long at = Math.max(Front.LOGIC.cameraGoneAt, Front.LOGIC.closedNoticeAt);
+            left = at < 0 ? 0 : at + RetroLogic.CLOSED_GRACE_MS - now;
+        }
+        if (!leave) {
+            // 0.6.4 (revisione): la tolleranza è ripartita (avviso «chiuse» arrivato dopo): si ricontrolla allo scadere,
+            // al massimo 3 volte per R
+            if (left > 0 && recheckRounds < 3) {
+                recheckRounds++;
+                MAIN.postDelayed(RetroNet.RECHECK_REF, left + 50);
+                return;
+            }
+            if (left <= 0) return;
+            // tetto raggiunto con la tolleranza che riparte sempre (telecamera che va e viene): la leva è in R e il
+            // launcher è davanti da oltre 6 s, quindi si toglie
+            Diag.put("retro.launcherInR", "tolleranza ripartita 3 volte con la leva in R · tolto da davanti");
+        }
+        boolean back = com.mg4.launcher.MainActivity.moveBackIfFront();
+        Context c = app;
+        if (c != null && back) launcherResumedInReverse(c, true, false);
+    };
+
+    /**
+     * MainActivity.onResume con la leva in R: il launcher si è già tolto da davanti (moveTaskToBack), oppure no perché
+     * l'auto aveva appena chiuso la telecamera (grace). Si registra e basta: il launcher non apre nessuna telecamera.
      */
     public static void launcherResumedInReverse(Context ctx, boolean movedBack) {
+        launcherResumedInReverse(ctx, movedBack, false);
+    }
+
+    public static void launcherResumedInReverse(Context ctx, boolean movedBack, boolean grace) {
         Context c = ctx.getApplicationContext();
         String resp;
         synchronized (Front.LOGIC) {
-            Front.LOGIC.launcherShownInReverse(Front.uptime());
             resp = Front.LOGIC.responder;
+        }
+        if (grace) {
+            // 1.4.3 (punto 3): l'auto ha chiuso la telecamera, la marcia letta dice ancora R: non è un errore
+            Diag.putSettled("retro.launcherInR", "launcher davanti con la marcia ancora in R ma telecamera appena chiusa dall'auto · non tolto, ricontrollo fra "
+                    + RetroLogic.CLOSED_GRACE_MS + " ms");
+            return;
         }
         // il launcher è comparso sopra una telecamera che aveva già risposto: si tiene per controllo.retroAvvio
         if (!resp.isEmpty()) Front.noteOverCamera(c, resp);
@@ -144,6 +372,11 @@ public final class RetroNet {
         h = hh;
         lastResponderLogged = "";
         shownLogged = false;
+        testWindows = null;
+        testCameraInStack = null;
+        carCamerasOpenAt = -1;
+        closedNoticeInThisR = false;
+        windowsLogged = false;
         synchronized (Front.LOGIC) {
             Front.LOGIC.reset();
         }

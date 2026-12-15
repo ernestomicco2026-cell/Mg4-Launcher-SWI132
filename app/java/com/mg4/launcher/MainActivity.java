@@ -449,6 +449,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     private void showWrongFirmware() {
         theme = Theme.resolve(this, prefs);
         Theme t = theme;
+        com.mg4.launcher.ui.TextureSafe.detachAll(root, "firmware sbagliato");
         root.removeAllViews();
         root.setBackgroundColor(t.bg);
         String fw = com.mg4.launcher.svc.Firmware.kind(this);
@@ -516,9 +517,34 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         showNews(ver);
     }
 
+    /**
+     * 0.6.4: icona scura e chiara (regola di tutte le app MG4). Nel sistema resta la scura (android:icon); la chiara è nel
+     * meta-data mg4.icona_giorno per Store e launcher. Il launcher non mostra la sua icona dentro le sue schermate.
+     */
+    private static Boolean iconLoggedDay;
+
+    private void logIcon() {
+        Boolean day = theme != null && theme.day;
+        if (day.equals(iconLoggedDay)) return;   // una volta per avvio e a ogni cambio di tema
+        iconLoggedDay = day;
+        boolean dark = false, light = false;
+        try {
+            dark = getResources().getDrawable(R.drawable.ic_launcher, null) != null;
+            light = getResources().getDrawable(R.drawable.ic_launcher_giorno, null) != null;
+            android.content.pm.ApplicationInfo ai = getPackageManager().getApplicationInfo(getPackageName(), android.content.pm.PackageManager.GET_META_DATA);
+            light = light && ai.metaData != null && ai.metaData.getInt("mg4.icona_giorno") == R.drawable.ic_launcher_giorno;
+        } catch (Throwable ignored) {
+        }
+        String v = "scura " + (dark ? "✓" : "✗") + " · chiara " + (light ? "✓" : "✗") + " · tema in uso " + (theme != null && theme.day ? "giorno" : "notte")
+                + " · mostrata scura (android:icon del sistema; la chiara è nel meta-data per lo Store) · dentro il launcher non compare";
+        com.mg4.launcher.svc.Diag.put("verifica.icona", v);
+    }
+
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.6.4":   // dalla SWI68 1.4.3
+                return new int[]{R.string.news_v143_1, R.string.news_v143_2, R.string.news_v143_3, R.string.news_v143_4, R.string.news_v143_5, R.string.news_v143_6};
             case "0.6.3":   // dalla SWI68 1.4.2, nuovo stile
                 return new int[]{R.string.news_v142_1, R.string.news_v142_2, R.string.news_v142_3, R.string.news_v142_4, R.string.news_v142_5};
             case "0.6.2":   // dalla SWI68 1.4.1
@@ -727,14 +753,39 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         java.lang.ref.WeakReference<MainActivity> f = front;
         MainActivity a = f == null ? null : f.get();
         if (a == null || a.isFinishing() || a.isDestroyed()) return;
-        a.runOnUiThread(() -> {
+        // 1.4.3 (punto 1): mai dentro il ricevitore dell'orologio (TIME_SET): si ricostruisce dopo, sul giro successivo, e
+        // solo se il tema delle feste da mostrare è davvero cambiato rispetto a quello della home in uso
+        if (a.root == null) return;
+        a.root.post(() -> {
+            if (a.isFinishing() || a.isDestroyed()) return;
             if (a.settings != null) return;   // con le impostazioni aperte si ricostruisce alla chiusura
+            if (a.home != null && a.home.festTheme() == com.mg4.launcher.ui.Festive.current(a, a.prefs)) return;
             com.mg4.launcher.svc.Diag.put("tema.ripreso", why);
             a.build();
         });
     }
 
-    // 0.6.3: tolto moveBackIfFront() (serviva solo alla vecchia rete di sicurezza della retromarcia)
+    /**
+     * 0.6.4 (SWI68 1.4.3, punto 3): il launcher si toglie da davanti, solo dal ricontrollo dopo i 2 s di tolleranza (leva
+     * ancora in R). Restituisce true se l'ha chiesto ad Android.
+     */
+    public static boolean moveBackIfFront() {
+        java.lang.ref.WeakReference<MainActivity> f = front;
+        MainActivity a = f == null ? null : f.get();
+        if (a == null || a.isFinishing() || a.isDestroyed()) return false;
+        try {
+            return a.moveTaskToBack(true);
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    /** 1.4.3 (punto 3): il launcher è davanti adesso (tra onResume e onPause). Dal thread principale. */
+    public static boolean launcherInFront() {
+        java.lang.ref.WeakReference<MainActivity> f = front;
+        MainActivity a = f == null ? null : f.get();
+        return a != null && a.inFront && !a.isFinishing();
+    }
 
     /** 0.4.0: true mentre il launcher è davanti (onResume..onPause), per sapere se Home arriva "da dentro". */
     private boolean inFront;
@@ -758,13 +809,18 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         // 1.4.1 (punto 10a) / 1.4.2 (punto 1): con la leva in R il launcher non resta davanti (all'accensione Android lo
         // rimette davanti da solo, è la home): si toglie subito, e basta (la telecamera la apre l'auto)
         if (!wrongFirmware && com.mg4.launcher.svc.RetroNet.reverseNow()) {
-            boolean back;
-            try {
-                back = moveTaskToBack(true);
-            } catch (Throwable e) {
-                back = false;
+            // 1.4.3 (punto 3): se l'auto ha appena chiuso la telecamera (marcia letta in ritardo) non si toglie subito
+            if (com.mg4.launcher.svc.RetroNet.shouldLeaveFront()) {
+                boolean back;
+                try {
+                    back = moveTaskToBack(true);
+                } catch (Throwable e) {
+                    back = false;
+                }
+                com.mg4.launcher.svc.RetroNet.launcherResumedInReverse(this, back);
+            } else {
+                com.mg4.launcher.svc.RetroNet.launcherResumedInReverse(this, false, true);
             }
-            com.mg4.launcher.svc.RetroNet.launcherResumedInReverse(this, back);
         }
         // 1.3.2 (issue #57): se dopo la tendina restano dock o barra di stato, si rimette lo schermo intero
         com.mg4.launcher.svc.SystemPanels.setLauncherFullscreen(() -> runOnUiThread(this::forceFullscreen));
@@ -807,6 +863,9 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         VehicleClient.limitMode = prefs.chargeLimitMode();
         Ui.K = prefs.uiScaleFactor();
         root.setBackgroundColor(theme.bg);
+        logIcon();
+        // 1.4.3 (punto 1): prima si chiudono i riquadri e si staccano le TextureView, poi si toglie il resto
+        com.mg4.launcher.ui.TextureSafe.detachAll(root, "home ricostruita");
         root.removeAllViews();
         root.removeCallbacks(hidePopup);
         updPopup = null;
@@ -954,8 +1013,18 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     private final BroadcastReceiver clockTick = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
-            if (home != null) home.updateClock();
-            logoPacksTick();
+            // 1.4.3 (punto 1): un errore qui scrive una riga e non chiude il launcher
+            try {
+                if (home != null) home.updateClock();
+            } catch (Throwable e) {
+                com.mg4.launcher.svc.Diag.put("home.orologio", "errore all'aggiornamento dell'ora (" + i.getAction() + "): "
+                        + e.getClass().getSimpleName() + " · si continua");
+            }
+            try {
+                logoPacksTick();
+            } catch (Throwable e) {
+                com.mg4.launcher.svc.Diag.put("home.orologio", "errore nei pacchetti loghi: " + e.getClass().getSimpleName());
+            }
         }
     };
 

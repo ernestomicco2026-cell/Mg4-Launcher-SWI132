@@ -52,6 +52,13 @@ public final class ReverseReturn {
             app.registerReceiver(new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context ctx, Intent i) {
+                    // 0.6.4 (SWI68 1.4.3, punti 2a e 3): l'avviso dell'auto vale anche per la retromarcia e la sicurezza
+                    try {
+                        if (SHOW.equals(i.getAction())) RetroNet.carCamerasShown();
+                        else RetroNet.carCamerasClosed();
+                    } catch (Throwable ignored) {
+                        // il ritorno all'app di prima (sotto) va avanti lo stesso
+                    }
                     if (SHOW.equals(i.getAction())) cameraShown("avviso telecamere");
                     else cameraClosed("avviso telecamere");
                 }
