@@ -589,6 +589,9 @@ public final class VehicleClient {
                 boxIgn = ignitionNow();
             }
             SafetyPause.vehicle(s.gear, s.speedKmh, s.ready, boxIgn);
+            // 0.6.5 (SWI68 1.4.4): accensioni vere dell'auto. IgnitionCycle usa i codici SAIC della SWI68 (0 spenta,
+            // 1 accessori, 2 accesa); qui c'è IGNITION_STATE di Android (2 spenta, 3 accessori, 4 accesa, 5 avviamento)
+            CameraGuard.ignition(ignitionSaic(boxIgn), s.ready);
             if (s.gear >= 0) VehicleEvents.setGear(s.gear);   // 0.5.8 (SWI69 0.6.9): stessa marcia per la rete di sicurezza della retromarcia
         } catch (Throwable ignored) {
         }
@@ -775,6 +778,7 @@ public final class VehicleClient {
         System.arraycopy(tireCache, 0, s.tireBar, 0, 4);
         s.insideTemp = insideCache;
         s.insideSource = insideSrc;
+        DoorLock.vehicle(props, props.ready());   // 0.6.5 (SWI68 1.4.4, punto 7): stato del blocco, sola lettura
     }
 
     private volatile float insideCache = Float.NaN;
@@ -863,6 +867,7 @@ public final class VehicleClient {
                     s.readySource = "SENSOR_EPTRDY";
                 } else s.readySource = "SENSOR_EPTRDY valore " + (r == Integer.MIN_VALUE ? "non letto" : String.valueOf(r));
                 if (ok != null && ok && g != Integer.MIN_VALUE && g >= 0 && g <= 11) {
+                    g = gearD(g);
                     s.gear = g;
                     gearNow = g;
                 }
@@ -1361,7 +1366,8 @@ public final class VehicleClient {
         if (g == GEAR_R || Front.reverse()) return "leva in R";
         float v = speedKmh();
         boolean still = !Float.isNaN(v) && v < 3f;   // velocità non letta: non si sa se è ferma (nel dubbio no)
-        if (g <= 0 && !still) return "marcia non leggibile e auto non ferma";
+        // 1.4.4 (dalla SWI133 0.6.3): marcia valida solo 1 P, 2 R, 3 N, 4 D; un codice fuori da questi conta come non leggibile
+        if (!RetroLogic.validGear(g) && !still) return "marcia non leggibile e auto non ferma";
         return null;
     }
 
@@ -1729,7 +1735,7 @@ public final class VehicleClient {
             Boolean ok = Rpc.call(st, STATE_DESC, ST_SERVICE_READY, Rpc.NONE, p -> p.readInt() != 0);
             if (ok == null || !ok) return Integer.MIN_VALUE;
             int g = Rpc.callInt(st, STATE_DESC, ST_GEAR);
-            return g >= 0 && g <= 11 ? g : Integer.MIN_VALUE;
+            return g >= 0 && g <= 11 ? gearD(g) : Integer.MIN_VALUE;
         } catch (Exception e) {
             forget(BIND_STATE);
             return Integer.MIN_VALUE;
@@ -1743,6 +1749,22 @@ public final class VehicleClient {
         } catch (Exception e) {
             return Integer.MIN_VALUE;
         }
+    }
+
+    /**
+     * 0.6.5 (revisione): CarState della SWI132 dà 1 P, 2 R, 3 N e 4–11 per le marce avanti. Le regole comuni (RetroLogic,
+     * ProfileAccLogic, dalla SWI68 1.4.4) accettano solo 1–4: le marce avanti 5–11 diventano D (4). Nei log finora solo 4.
+     */
+    public static int gearD(int g) {
+        return g >= 5 && g <= 11 ? 4 : g;
+    }
+
+    /** 0.6.5: IGNITION_STATE di Android → codici SAIC di IgnitionCycle (0 spenta, 1 accessori, 2 accesa; -1 non letta). */
+    static int ignitionSaic(int android) {
+        if (android == Integer.MIN_VALUE || android < 0) return -1;
+        if (android >= 4) return 2;
+        if (android == 3) return 1;
+        return android == 0 ? -1 : 0;   // 0 = non definita
     }
 
     private int ignitionNow() {

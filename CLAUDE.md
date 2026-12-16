@@ -26,7 +26,7 @@
 ## A ogni nuova versione
 - Alzare `VERSION_CODE` e `VERSION_NAME` in `version.properties`.
 - Aggiornare le immagini e lo screenshot della home se cambia la grafica: dalla 0.6.0 il README usa le immagini in
-  `docs/` (es. `docs/home-1.4.3-telefono.png`, `docs/home-1.4.2-temi.png`, uguali alla SWI68); le vecchie restano in
+  `docs/` (es. `docs/home-1.4.4-cerchi.png`, `docs/home-1.4.3-telefono.png`, uguali alla SWI68); le vecchie restano in
   `screenshots/`.
 - Aggiornare il changelog del README (IT + EN).
 
@@ -43,15 +43,24 @@
 ./build.sh
 ```
 - Serve Java (JDK 17 o più recente), `python3`, `zip`, `unzip`, `curl`.
-- Serve anche `tools/MG4Store.apk` (escluso da git): l'ultimo `MG4Store-<versione>.apk` del repository Store
-  (`github.com/ernestomicco2026-cell/Store`, cartella `apk/store/`), con la firma platform del launcher. Senza,
-  `build.sh` si ferma e dice da dove prenderlo (una copia è anche in `Occorrente/strumenti/MG4Store.apk`).
+- MG4 Store dentro l'APK, sempre l'ultimo (dalla 0.6.5, come la SWI68 1.4.4): `build.sh` legge `apps.json` del repository
+  Store (`https://raw.githubusercontent.com/ernestomicco2026-cell/Store/main/apps.json`, voce `"store"`: versione, file,
+  dimensione, sha256) e scarica in `tools/MG4Store.apk` (escluso da git) solo se manca o è diverso; poi controlla
+  dimensione, sha256 e firma platform del launcher. Senza rete o con un controllo fallito usa la copia in `tools/` e avvisa
+  con la sua versione; senza copia si ferma (una copia è anche in `Occorrente/strumenti/MG4Store.apk`). Stampa
+  «MG4 Store incluso: <versione>». `STORE_NO_UPDATE=1` salta il controllo; `STORE_APK=<percorso>` usa un altro APK.
+  Nel launcher la riga `store.incluso` dice la versione dentro l'APK.
 - `build.sh` scrive lo sha256 dell'APK accanto all'APK e in `releases/latest.json` (se l'APK indicato è in
   `releases/`): dalla 0.6.2 il launcher rifiuta un aggiornamento senza sha256. Alla pubblicazione: copiare l'APK in
   `releases/`, scrivere latest.json, rilanciare `./build.sh`, poi commit.
 - Prove veloci senza Android: `python3 -m unittest discover tests` (testi in 8 lingue, latest.json e sha256; dalla 0.6.3
   anche `tests/javarun.py`, che compila e lancia le prove Java di RetroLogic, CameraGuardLogic, TileMeasure e
-  FestiveCalendar; dalla 0.6.4 anche TrackClock e DayNightLogic: deve stampare «TUTTE OK» sei volte).
+  FestiveCalendar; dalla 0.6.4 anche TrackClock e DayNightLogic; dalla 0.6.5 anche IgnitionCycle, ProfileAccLogic,
+  AaTileLogic, ChargePackLogic, TextureRule, SwipeLogic, SoundSynth e DoorLockLogic: ogni prova deve stampare «TUTTE OK»).
+- Auto della home (dalla 0.6.5): `car_<colore>_<cerchio>.webp` (8 colori × 4 cerchi, uguali alla SWI68) in
+  `app/res/drawable-nodpi/`. Il modello 3D e i file Blender non vanno mai nel repository. Pacchetti dell'animazione di
+  ricarica in `animazioni/` (per colore, e dalla 0.6.5 per colore e cerchio) e in `releases/animazioni.json` (versione 2,
+  voce `"cerchi"`).
 - Icona: scura `app/res/drawable/ic_launcher.xml`, chiara `ic_launcher_giorno.xml` generata da
   `python3 tools/icona_giorno_vettoriale.py` (metodo di `tools/icone_giorno.py` dello Store 0.4.5). Se cambia la scura,
   rigenerare la chiara.

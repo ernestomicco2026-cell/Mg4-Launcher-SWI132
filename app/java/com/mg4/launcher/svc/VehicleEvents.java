@@ -117,12 +117,14 @@ public final class VehicleEvents {
             }
         }
         if (g == Integer.MIN_VALUE || g < 0 || g > 11) return;
+        g = VehicleClient.gearD(g);   // 0.6.5: marce avanti 5–11 = D
         gearOk = true;
         setGear(g);
     }
 
     /** Anche dal VehicleClient (launcher visibile): stessa marcia, nessun doppio avviso. */
     public static void setGear(int g) {
+        g = VehicleClient.gearD(g);   // 0.6.5: marce avanti 5–11 = D
         if (g == gear || g < 0) return;
         gear = g;
         long at = System.currentTimeMillis();
