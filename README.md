@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI132-0.6.5.apk"><img alt="Scarica / Download 0.6.5" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.6.5-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI132-1.0.0.apk"><img alt="Scarica / Download 1.0.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -38,10 +38,6 @@
 > what works and what doesn't.
 
 ---
-
-> ⚠️ **IT:** per ora non tenere installati insieme MG4 Launcher e MG4Dash. Su due auto SWI69 R33 con entrambe le app lo schermo è rimasto sul logo MG dopo un'accensione a freddo. La causa probabile è la schermata di avvio presente in tutte e due: la prossima versione di MG4 Launcher la toglie.
->
-> ⚠️ **EN:** for now, do not keep both MG4 Launcher and MG4Dash installed. On two SWI69 R33 cars with both apps, the screen stayed on the MG logo after a cold start. The likely cause is the start-up screen that both apps have: the next version of MG4 Launcher removes it.
 
 ## Schermate / Screenshots
 
@@ -369,6 +365,14 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 1.0.0
+Correzioni
+- Avvio: tolta la schermata di attesa dei primi secondi. Derivava da MG4Dash e, con entrambe le app installate, può essere la causa del blocco sul logo MG segnalato da due auto. Nei primi secondi ora si vede la schermata di attesa di Android
+- Altri launcher: se scegli un altro launcher come home, MG4 Launcher non si rimette al suo posto. Quando ne installi uno nuovo, la domanda di Android su quale usare resta a te. Per tornare a MG4 Launcher: Impostazioni › Sistema › *Usa come home predefinita*
+- Accensione con la retromarcia inserita: se il launcher si apre prima che la marcia sia letta, si toglie da davanti alla telecamera
+- Avvio sicuro: la schermata della home MG si disattiva solo se Android ha la sua schermata di attesa; altrimenti resta attiva
+- Salvavita riscritto: se il launcher si chiude più volte di fila appena aperto, la home MG si riattiva da sola
 
 #### 0.6.5
 Novità
@@ -1075,6 +1079,14 @@ Even just **€2** is a great help to keep developing and testing new versions i
 
 ### Changelog
 
+#### 1.0.0
+Fixes
+- Start-up: the waiting screen of the first seconds has been removed. It was derived from MG4Dash and, with both apps installed, it may be the cause of the freeze on the MG logo reported on two cars. Android's own waiting screen is now shown during the first seconds
+- Other launchers: if you choose another launcher as home, MG4 Launcher does not take its place back. When you install a new one, Android's question about which one to use is left to you. To go back to MG4 Launcher: Settings › System › *Use as default home*
+- Starting with reverse engaged: if the launcher opens before the gear is read, it moves away from in front of the camera
+- Reliable start: the MG home screen is turned off only if Android has its own waiting screen; otherwise it stays on
+- Crash safeguard rewritten: if the launcher closes several times in a row right after opening, the MG home turns back on by itself
+
 #### 0.6.5
 New
 - Home screen car redrawn from the 3D model, with the four wheel designs (black 16", Aero 17", Luxury 18", XPower 18") built into the image. The chosen wheel changes the image at once and is shared with the other MG4 apps
@@ -1592,6 +1604,6 @@ the Map panel shows the phone's directions and opens CarPlay / Android Auto full
 
 ## Crediti e licenza / Credits and license
 
-**IT:** le versioni dalla 0.2.6 alla 0.6.5 contengono una schermata di avvio e un salvavita dei crash derivati da [MG4Dash](https://github.com/Skittle6938/MG4Dash) di Skittle6938, pubblicato con licenza GPL-3.0, e modificati. Quelle versioni sono coperte dalla stessa licenza: il testo è in [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt), i dettagli in [`licenses/MG4Dash.md`](licenses/MG4Dash.md), i sorgenti nella cronologia di questo repository. Dalla prossima versione quel codice non ci sarà più.
+**IT:** le versioni dalla 0.2.6 alla 0.6.5 contengono una schermata di avvio e un salvavita dei crash derivati da [MG4Dash](https://github.com/Skittle6938/MG4Dash) di Skittle6938, pubblicato con licenza GPL-3.0, e modificati. Quelle versioni sono coperte dalla stessa licenza: il testo è in [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt), i dettagli in [`licenses/MG4Dash.md`](licenses/MG4Dash.md), i sorgenti nella cronologia di questo repository. Dalla 1.0.0 quel codice non c'è più.
 
-**EN:** versions 0.2.6 to 0.6.5 include a start-up screen and a crash safeguard derived from [MG4Dash](https://github.com/Skittle6938/MG4Dash) by Skittle6938, released under the GPL-3.0, with changes. Those versions are covered by the same license: the text is in [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt), the details in [`licenses/MG4Dash.md`](licenses/MG4Dash.md), the source code in the history of this repository. The next version will no longer include that code.
+**EN:** versions 0.2.6 to 0.6.5 include a start-up screen and a crash safeguard derived from [MG4Dash](https://github.com/Skittle6938/MG4Dash) by Skittle6938, released under the GPL-3.0, with changes. Those versions are covered by the same license: the text is in [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt), the details in [`licenses/MG4Dash.md`](licenses/MG4Dash.md), the source code in the history of this repository. From 1.0.0 on, that code is no longer included.

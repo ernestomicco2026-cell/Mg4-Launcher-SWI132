@@ -1,7 +1,7 @@
 {
-  "version": "0.6.5",
-  "apk": "releases/MG4Launcher-SWI132-0.6.5.apk",
-  "size": 3499219,
-  "notes": "Auto della home con i 4 cerchi e animazione di ricarica per colore e cerchio. Profili automatici: ACC e TJA cambiano alla prima sosta in P. Tasto 360: niente ripiego, avviso se l'app scelta non si apre. Android Auto nel riquadro mappe tramite MG4 Link. Nuovi gesti e sezione Suoni. MG4 Store 0.4.4 incluso. Stabilità migliorata.",
-  "sha256": "62638c7e01cebdfd6461f3e797515c9d4473a545be54d99bdcaba2353d7dda1b"
+  "version": "1.0.0",
+  "apk": "releases/MG4Launcher-SWI132-1.0.0.apk",
+  "size": 3507411,
+  "notes": "Corretto un possibile blocco all'accensione quando è installato anche un altro launcher. Se scegli un altro launcher, la scelta viene rispettata. Accensione con la retromarcia inserita: il launcher si toglie da davanti alla telecamera. Migliorata la protezione in caso di chiusure ripetute.",
+  "sha256": "c9904bf78619f3a8bf16a795f36fac95ea0325f2ac30e8b525e0c678e192977c"
 }

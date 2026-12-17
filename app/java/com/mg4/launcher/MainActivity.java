@@ -64,6 +64,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // 1.0.0: subito, così conta anche una chiusura in onCreate; mai su un firmware sbagliato
+        if (!com.mg4.launcher.svc.Firmware.wrong(this)) com.mg4.launcher.svc.Salvavita.avvia(this);
         prefs = new Prefs(this);
         L.init(this, prefs.language());
         // SWI68 1.3.4: dock di sistema d'accordo con l'opzione anche se il servizio di accessibilità non è attivo
@@ -191,7 +193,6 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             com.mg4.launcher.svc.StartGuard.resolvedHome(getApplicationContext());
             com.mg4.launcher.svc.StartGuard.reportKeyApps(getApplicationContext());
         }, "mg4-home").start();
-        com.mg4.launcher.svc.CrashGuard.install(this);
         com.mg4.launcher.svc.BootAccessibility.watchList(this);
         // 1.0.9: telecamera 360 originale davvero attiva (riaccesa se un'altra app l'aveva spenta e MG4 360 non c'è)
         com.mg4.launcher.svc.OrigCamera.ensureAsync(this, "avvio del launcher");
@@ -199,7 +200,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         com.mg4.launcher.svc.CarColorShare.publish(this, com.mg4.launcher.ui.Prefs.CAR_COLORS[prefs.carColorIndex()]);
         com.mg4.launcher.svc.CarColorShare.publishWheel(this, com.mg4.launcher.ui.CarView.WHEEL_KEYS[prefs.wheelIndex()]);   // 1.4.4
         // 0.9.6: 10 minuti senza crash → il salvavita si azzera (l'avvio sicuro può ripartire alla prossima accensione)
-        root.postDelayed(() -> com.mg4.launcher.svc.CrashGuard.reset(getApplicationContext()), 10 * 60_000L);
+        root.postDelayed(() -> com.mg4.launcher.svc.Salvavita.riparti(getApplicationContext()), 10 * 60_000L);
 
         IntentFilter f = new IntentFilter();
         f.addAction(Intent.ACTION_PACKAGE_ADDED);
@@ -547,6 +548,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.0":
+                return new int[]{R.string.news_v200_1, R.string.news_v200_2, R.string.news_v200_3, R.string.news_v200_4};
             case "0.6.5":   // dalla SWI68 1.4.4
                 return new int[]{R.string.news_v144_1, R.string.news_v144_2, R.string.news_v144_3, R.string.news_v144_4, R.string.news_v144_5, R.string.news_v144_6};
             case "0.6.4":   // dalla SWI68 1.4.3
