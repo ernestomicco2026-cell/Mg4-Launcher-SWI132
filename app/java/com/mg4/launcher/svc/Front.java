@@ -83,8 +83,7 @@ public final class Front {
         }
     }
 
-    /** Ultima marcia valida letta (MIN_VALUE = nessuna ancora in questo processo). 0.6.6: letta da RetroNet.gearChanged. */
-    static volatile int lastValidGear = Integer.MIN_VALUE;
+    private static volatile int lastValidGear = Integer.MIN_VALUE;
 
     /** Marcia letta adesso (avvisi del servizio, poi l'ultima lettura della home), Integer.MIN_VALUE se non si sa. */
     static int gearNow() {
