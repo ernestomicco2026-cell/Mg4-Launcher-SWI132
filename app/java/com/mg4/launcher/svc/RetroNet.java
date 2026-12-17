@@ -60,6 +60,10 @@ public final class RetroNet {
             return;
         }
         MAIN.post(() -> recheckRounds = 0);
+        // 0.6.6: senza la schermata di avvio è Android ad aprire il launcher all'accensione, di solito prima che la marcia
+        // sia letta (onResume non sa ancora della R). Se la PRIMA marcia valida del processo è la R e il launcher è davanti,
+        // vale come onResume in R: si toglie da davanti. Non apre nessuna telecamera.
+        if (Front.lastValidGear == Integer.MIN_VALUE) MAIN.post(RetroNet::firstGearIsReverse);
         shownLogged = false;
         windowsLogged = false;
         // 1.4.3 (punto 2a): MG4 Camera Mod e MG4 Vista mostrano la telecamera come FINESTRA sopra le altre: non risultano
@@ -348,6 +352,15 @@ public final class RetroNet {
             Diag.put("retro.launcherInR", "launcher davanti con la leva in R · " + (movedBack ? "tolto subito da davanti" : "non tolto (Android non l'ha permesso)")
                     + " · il launcher non apre telecamere · " + (resp.isEmpty() ? "nessuna telecamera ancora comparsa" : "telecamera " + resp));
         }
+    }
+
+    /** 0.6.6: prima marcia letta = R con il launcher già davanti (accensione con la R inserita). Thread principale. */
+    static void firstGearIsReverse() {
+        Context c = app;
+        if (c == null || !Front.reverse() || !com.mg4.launcher.MainActivity.launcherInFront()) return;
+        Diag.put("retro.primaMarcia", "accensione con la R: launcher già davanti prima che la marcia fosse letta");
+        if (shouldLeaveFront()) launcherResumedInReverse(c, com.mg4.launcher.MainActivity.moveBackIfFront());
+        else launcherResumedInReverse(c, false, true);
     }
 
     /** MainActivity.onPause: il launcher non è più davanti. */
