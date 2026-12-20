@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 # -*- coding: utf-8 -*-
 """Testi polacchi di MG4 Launcher (values-pl). Prima traduzione, da far rivedere a un madrelingua.
 
@@ -1190,6 +1192,28 @@ PL = {
     'news_v200_2': 'Jeśli wybierzesz inny launcher jako ekran główny, twój wybór zostanie uszanowany. Aby wrócić do MG4 Launcher: Ustawienia › System › Użyj jako domyślnego ekranu.',
     'news_v200_4': 'Ulepszona ochrona w razie wielokrotnego zamykania się launchera.',
     'news_v200_3': 'Uruchomienie z włączonym biegiem wstecznym: launcher nie zasłania kamery.',
+    # --- 1.0.1 inizio ---
+    'set_compact_margins': 'Węższe marginesy',
+    'set_compact_margins_sub': 'Mniej miejsca wokół paneli ekranu głównego: ekran główny lepiej wypełnia wyświetlacz',
+    'set_license': 'Licencja',
+    'set_license_sub': 'GNU GPL-3.0 lub nowsza, kod źródłowy i elementy innych autorów',
+    'lic_copyright': '%1$s © 2026 ernestomicco2026-cell i autorzy wkładów',
+    'lic_free': 'To wolne oprogramowanie na licencji GNU GPL-3.0 lub nowszej: można je używać, badać, zmieniać i rozpowszechniać na tej samej licencji.',
+    'lic_warranty': 'Jest dostarczane bez żadnej gwarancji.',
+    'lic_source': 'Kod źródłowy',
+    'lic_read': 'Przeczytaj licencję',
+    'lic_third': 'Elementy innych autorów',
+    'lic_store': 'MG4 Store, dołączony do APK: osobny program z własną licencją GNU GPL-3.0',
+    'lic_mg4dash': 'Wersje od 0.2.6 do 0.6.5: ekran startowy i ochrona przed awariami pochodzące z MG4Dash autorstwa Skittle6938 (GNU GPL-3.0), od 1.0.0 już nie zawarte',
+    'lic_logos': 'Logo stacji radiowych: własność ich właścicieli',
+    'lic_marks': 'Znaki towarowe i logo MG oraz SAIC: własność ich właścicieli',
+    'lic_text_title': 'Tekst licencji',
+    'news_v201_1': 'Nowa opcja „Węższe marginesy” w sekcji Wygląd i język: ekran główny lepiej wykorzystuje wyświetlacz.',
+    'news_v201_2': 'Przy włączonym radiu dotknięcie panelu multimediów otwiera MG4 Radio.',
+    'news_v201_3': 'MG4 Energia otwiera się bezpośrednio, bez pośredniego ekranu SAIC.',
+    'news_v201_4': 'Ikony aplikacji MG4 dopasowane do jasnego i ciemnego motywu; dolny pasek z ikonami tej samej wielkości.',
+    'news_v201_5': 'Poprawki: ulubione stacje radiowe, pasek boczny SAIC w oryginalnych aplikacjach, licencja w sekcji System.',
+    # --- 1.0.1 fine ---
     'sec_sounds': 'Dźwięki',
     'sec_sounds_sub': 'Kliki, blokada, otwarcie',
     'snd_click_label': 'KLIKNIĘCIA STEROWANIA',

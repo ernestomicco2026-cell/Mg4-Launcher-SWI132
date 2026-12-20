@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.os.SystemClock;
@@ -193,6 +195,7 @@ public final class BootAccessibility extends AccessibilityService {
         StartGuard.a11yConnected = true;
         VehicleEvents.start();   // 0.5.8 (SWI68 1.3.8 / SWI69 0.6.9): marcia e ricarica wireless anche con il launcher in secondo piano
         Studio.start(this);   // 0.5.8 (SWI68 1.3.7, punti 8A, 8B, 9): studi in sola lettura
+        StudioGuida.start();   // 1.0.1 (punto 4b): abbaglianti automatici e cartelli, solo letture
         RetroNet.start(this);   // 0.5.8 (SWI68 1.3.8, punto 13): rete di sicurezza della retromarcia
         Front.start();   // 0.6.1 (SWI68 1.4.0, punto 1): regola «mai sopra una telecamera» (uscita dalla R anche in secondo piano)
         WirelessCharge.start(this);   // 0.5.8 (SWI68 1.3.8, punto 11A): icona della ricarica wireless (spenta di serie)

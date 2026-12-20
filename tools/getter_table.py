@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 # Rigenera app/java/com/mg4/launcher/svc/GetterTable.java dal firmware (0.3.6): python3 -I tools/getter_table.py CarAdapterService_my24_ll.apk
 # Stampa i BIND_CODE e un JSON con (interfaccia, codice, nome, tipo) dei metodi get/is senza argomenti.
 import sys, re, json

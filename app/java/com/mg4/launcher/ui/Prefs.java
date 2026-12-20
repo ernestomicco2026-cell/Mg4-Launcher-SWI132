@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -775,6 +777,15 @@ public final class Prefs {
 
     public void setBigBar(boolean b) {
         sp.edit().putBoolean("barraGrande", b).apply();
+    }
+
+    /** 1.0.1 (punto 1d, SWI68 #74): margini ridotti intorno ai riquadri della home (spenti di serie). */
+    public boolean compactMargins() {
+        return sp.getBoolean("marginiRidotti", false);
+    }
+
+    public void setCompactMargins(boolean b) {
+        sp.edit().putBoolean("marginiRidotti", b).apply();
     }
 
     /** 0.8.2: A/C, AUTO e ricircolo in "Clima", sedili e volante in "Comfort" (un pulsante per gruppo). */

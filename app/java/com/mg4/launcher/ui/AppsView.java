@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -71,8 +73,8 @@ public final class AppsView extends LinearLayout {
         editBtn.setContentDescription(L.s(R.string.edit_desc));
         editBtn.setOnClickListener(v -> setEditing(!editing));
         head.addView(editBtn, Ui.margins(Ui.lp(-2, dp(60)), 0, 0, dp(12), 0));
-        // 0.6.0 (SWI68 1.3.9) (punto 6): ingranaggio del modello MG4 (cerchio 64 dp, icona 30 dp, sfondo chip), uguale alla X delle impostazioni
-        head.addView(Ui.iconButton(c, t, R.drawable.ic_gear, t.text, t.chip, 64, 30, 32, L.s(R.string.settings_desc),
+        // 1.0.1 (regola comune «X e ingranaggio»): ingranaggio = TASTO GRANDE (riquadro 72, angoli 22, ic_gear 40 colore sub)
+        head.addView(Ui.bigKey(c, t, R.drawable.ic_gear, "ingranaggio dell'elenco app", L.s(R.string.settings_desc),
                 v -> host.openSettings()));
         addView(head);
 
@@ -196,6 +198,12 @@ public final class AppsView extends LinearLayout {
                     host.closeApps();
                     return;
                 }
+                // 1.0.1 (punto 3a): l'app Energia originale apre MG4 Energia, se la sostituisce
+                if (com.mg4.launcher.svc.EnergiaApp.isOriginal(app.packageName)) {
+                    com.mg4.launcher.svc.EnergiaApp.open(getContext(), "elenco app", () -> catalog.launch(app));
+                    host.closeApps();
+                    return;
+                }
                 if (catalog.launch(app)) host.closeApps();
             });
             // 1.0.4 (issue #26): pressione lunga → Disinstalla, solo per le app installate dall'utente
@@ -223,6 +231,18 @@ public final class AppsView extends LinearLayout {
             iv.setImageResource(app.iconRes);
             iv.setColorFilter(fg);
             box.addView(iv, new FrameLayout.LayoutParams(dp(34 * k), dp(34 * k), Gravity.CENTER));
+        } else if (com.mg4.launcher.apps.Mg4Icons.isMg4(c, app.packageName)) {
+            // 1.0.1 (regola «Icone col tema»): le app MG4 con la loro icona vera, chiara o scura secondo il tema
+            box.setBackground(null);
+            box.addView(iv, new FrameLayout.LayoutParams(dp(72 * k), dp(72 * k), Gravity.CENTER));
+            final boolean day = t.day;
+            new Thread(() -> {
+                Drawable d = com.mg4.launcher.apps.Mg4Icons.icon(c, app.packageName, app.component, day);
+                main.post(() -> {
+                    if (d != null) iv.setImageDrawable(d);
+                    else iv.setImageResource(R.drawable.ic_app);
+                });
+            }, "mg4-icon").start();
         } else {
             box.addView(iv, new FrameLayout.LayoutParams(dp(40 * k), dp(40 * k), Gravity.CENTER));
             // icona ridisegnata in background (può richiedere qualche millisecondo per app)

@@ -1107,6 +1107,26 @@
     <string name="news_v200_2" formatted="false">Se escolher outro launcher como ecrã principal, a escolha é respeitada. Para voltar ao MG4 Launcher: Definições › Sistema › Usar como início predefinido.</string>
     <string name="news_v200_4" formatted="false">Melhorada a proteção em caso de encerramentos repetidos do launcher.</string>
     <string name="news_v200_3" formatted="false">Arranque com a marcha-atrás engatada: o launcher sai da frente da câmara.</string>
+    <string name="set_compact_margins" formatted="false">Margens reduzidas</string>
+    <string name="set_compact_margins_sub" formatted="false">Menos espaço à volta dos painéis do ecrã inicial: o ecrã inicial ocupa melhor o ecrã</string>
+    <string name="set_license" formatted="false">Licença</string>
+    <string name="set_license_sub" formatted="false">GNU GPL-3.0 ou posterior, código-fonte e componentes de terceiros</string>
+    <string name="lic_copyright">%1$s © 2026 ernestomicco2026-cell e os autores das contribuições</string>
+    <string name="lic_free" formatted="false">É software livre com licença GNU GPL-3.0 ou posterior: pode ser usado, estudado, modificado e redistribuído com a mesma licença.</string>
+    <string name="lic_warranty" formatted="false">É fornecido sem qualquer garantia.</string>
+    <string name="lic_source" formatted="false">Código-fonte</string>
+    <string name="lic_read" formatted="false">Ler a licença</string>
+    <string name="lic_third" formatted="false">Componentes de terceiros</string>
+    <string name="lic_store" formatted="false">MG4 Store, incluído no APK: programa separado com a sua própria licença GNU GPL-3.0</string>
+    <string name="lic_mg4dash" formatted="false">Versões 0.2.6 a 0.6.5: ecrã de arranque e proteção contra falhas derivados do MG4Dash de Skittle6938 (GNU GPL-3.0), já não incluídos desde a 1.0.0</string>
+    <string name="lic_logos" formatted="false">Logótipos das estações de rádio: propriedade dos respetivos titulares</string>
+    <string name="lic_marks" formatted="false">Marcas e logótipos MG e SAIC: propriedade dos respetivos titulares</string>
+    <string name="lic_text_title" formatted="false">Texto da licença</string>
+    <string name="news_v201_1" formatted="false">Nova opção «Margens reduzidas» em Aspeto e idioma: o ecrã inicial aproveita melhor o ecrã.</string>
+    <string name="news_v201_2" formatted="false">Com o rádio ativo, um toque no painel multimédia abre o MG4 Radio.</string>
+    <string name="news_v201_3" formatted="false">O MG4 Energia abre diretamente, sem o ecrã SAIC intermédio.</string>
+    <string name="news_v201_4" formatted="false">Ícones das apps MG4 adaptados ao tema claro e escuro; barra inferior com ícones do mesmo tamanho.</string>
+    <string name="news_v201_5" formatted="false">Correções: favoritos do rádio, barra lateral SAIC nas apps originais, licença em Sistema.</string>
     <string name="sec_sounds" formatted="false">Sons</string>
     <string name="sec_sounds_sub" formatted="false">Cliques, fecho, abertura</string>
     <string name="snd_click_label" formatted="false">CLIQUES DOS COMANDOS</string>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher;
 
 import android.app.Activity;
@@ -194,6 +196,9 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             com.mg4.launcher.svc.StartGuard.reportKeyApps(getApplicationContext());
         }, "mg4-home").start();
         com.mg4.launcher.svc.BootAccessibility.watchList(this);
+        com.mg4.launcher.svc.StudioGuida.start();   // 1.0.1 (punto 4b): solo letture (anche senza accessibilità)
+        com.mg4.launcher.svc.ProjectionStudy.start(this);   // 1.0.1 (punto 6): solo letture degli schermi
+        com.mg4.launcher.svc.Diag.put("verifica.licenza", com.mg4.launcher.ui.LicenseText.check(this));   // 1.0.1
         // 1.0.9: telecamera 360 originale davvero attiva (riaccesa se un'altra app l'aveva spenta e MG4 360 non c'è)
         com.mg4.launcher.svc.OrigCamera.ensureAsync(this, "avvio del launcher");
         // 1.0.8 (punto 14): colore dell'auto per le altre app MG4 (Settings.Global mg4_car_color), solo se diverso
@@ -545,9 +550,31 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         com.mg4.launcher.svc.Diag.put("verifica.icona", v);
     }
 
+    /** 1.0.1: righe verifica.icone e verifica.margini, a home costruita (le icone si caricano in un thread). */
+    private final Runnable checkHome = () -> {
+        if (home == null || theme == null) return;
+        StringBuilder sb = new StringBuilder();
+        String bad = home.barSizes(sb);
+        String[] n = com.mg4.launcher.apps.Mg4Icons.count();
+        boolean wrong = !n[2].isEmpty();
+        com.mg4.launcher.svc.Diag.put("verifica.icone", (bad == null && !wrong ? "✓" : "✗") + " tema " + (theme.day ? "chiaro" : "scuro")
+                + " · app MG4 con la variante giusta " + n[0] + (n[1].isEmpty() ? "" : " · senza meta-data: " + n[1])
+                + (wrong ? " · variante sbagliata: " + n[2] : "") + " · " + sb + (bad == null ? "" : " · " + bad));
+        com.mg4.launcher.svc.Diag.put("verifica.margini", home.marginReport());
+        logKeys();
+    };
+
+    /** 1.0.1 (regola «X e ingranaggio»): riga verifica.tasti con i tasti della regola visibili adesso. */
+    private void logKeys() {
+        String k = com.mg4.launcher.ui.Ui.checkKeys(this);
+        if (k != null) com.mg4.launcher.svc.Diag.put("verifica.tasti", k);
+    }
+
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.1":
+                return new int[]{R.string.news_v201_1, R.string.news_v201_2, R.string.news_v201_3, R.string.news_v201_4, R.string.news_v201_5};
             case "1.0.0":
                 return new int[]{R.string.news_v200_1, R.string.news_v200_2, R.string.news_v200_3, R.string.news_v200_4};
             case "0.6.5":   // dalla SWI68 1.4.4
@@ -883,6 +910,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         Ui.K = prefs.uiScaleFactor();
         root.setBackgroundColor(theme.bg);
         logIcon();
+        com.mg4.launcher.apps.Mg4Icons.resetCount();
         // 1.4.3 (punto 1): prima si chiudono i riquadri e si staccano le TextureView, poi si toglie il resto
         com.mg4.launcher.ui.TextureSafe.detachAll(root, "home ricostruita");
         root.removeAllViews();
@@ -909,6 +937,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         home.onNav(nav.last());
         getWindow().setStatusBarColor(theme.bg);
         root.requestApplyInsets();
+        root.removeCallbacks(checkHome);
+        root.postDelayed(checkHome, 4000);   // 1.0.1: verifica.icone e verifica.margini a ogni ricostruzione (tema compreso)
     }
 
     @Override
@@ -1093,6 +1123,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         if (settings == null) {
             settings = new SettingsView(this, theme, prefs, this);
             root.addView(settings, new FrameLayout.LayoutParams(-1, -1));
+            root.postDelayed(this::logKeys, 1500);   // 1.0.1: anche la X delle impostazioni
             if (updPopup != null) updPopup.bringToFront();
         }
     }
@@ -1107,19 +1138,27 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             com.mg4.launcher.svc.RadioApp.open(this, () -> catalog.launchComponent(pkg, cls));
             return;
         }
+        // 1.0.1 (punto 3a): l'app Energia originale dall'elenco app o da un tasto: MG4 Energia, se la sostituisce
+        if (com.mg4.launcher.svc.EnergiaApp.isOriginal(pkg)) {
+            com.mg4.launcher.svc.EnergiaApp.open(this, "elenco app o tasto", () -> catalog.launchComponent(pkg, cls));
+            return;
+        }
         catalog.launchComponent(pkg, cls);
     }
 
     /** App Energia SWI69 (ricarica, scarica V2L, consumi): non ha schede apribili dall'esterno, si apre la principale. */
     @Override
     public void openEnergy(String module) {
-        Intent i = catalog.resolveLaunch(com.mg4.launcher.apps.MgApps.ENERGY_PKG, com.mg4.launcher.apps.MgApps.ENERGY_CLS);
-        if (i == null) return;
-        try {
-            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Exception e) {
-            com.mg4.launcher.svc.Diag.error("energia " + module, e.toString());
-        }
+        // 1.0.1 (punto 3a): MG4 Energia direttamente, se sostituisce l'originale (niente schermata SAIC per un attimo)
+        com.mg4.launcher.svc.EnergiaApp.open(this, module != null && module.startsWith("Charge") ? "riquadro dell'auto" : "avviso V2L", () -> {
+            Intent i = catalog.resolveLaunch(com.mg4.launcher.apps.MgApps.ENERGY_PKG, com.mg4.launcher.apps.MgApps.ENERGY_CLS);
+            if (i == null) return;
+            try {
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception e) {
+                com.mg4.launcher.svc.Diag.error("energia " + module, e.toString());
+            }
+        });
     }
 
     /**

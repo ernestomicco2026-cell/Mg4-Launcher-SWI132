@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.ComponentName;
@@ -218,6 +220,7 @@ public final class AaTile extends FrameLayout {
     private void picture(boolean present) {
         if (present != this.picture) com.mg4.launcher.svc.Diag.put("mappa.aa",
                 present ? "immagine Android Auto presente" : "immagine Android Auto assente");
+        if (present != this.picture) com.mg4.launcher.svc.ProjectionStudy.outcome(getContext(), present ? "immagine presente (MG4 Link)" : "immagine assente (MG4 Link)");
         this.picture = present;
         if (present) {   // 1.4.4: immagine arrivata, il tentativo è riuscito
             ui.removeCallbacks(pictureTimeout);
@@ -355,6 +358,8 @@ public final class AaTile extends FrameLayout {
                 lentH = h;
                 int present = answer.readInt();
                 com.mg4.launcher.svc.Diag.put("mappa.aa", "superficie prestata " + w + "x" + h + ", risposta " + present);
+                com.mg4.launcher.svc.ProjectionStudy.request(getContext(), "MG4 Link (superficie del riquadro)", w, h, 0);   // 1.0.1 (punto 6)
+                com.mg4.launcher.svc.ProjectionStudy.content(getContext(), "disegnato da MG4 Link alla misura data (risposta " + present + ")");
                 // SWI68 1.3.4: misura data a MG4Link (la scala dell'immagine la decide MG4Link, che disegna a questa misura)
                 com.mg4.launcher.svc.Diag.putSettled("riquadro.misura", "proiezione MG4Link (com.allgo.app.androidauto) · riquadro "
                         + getWidth() + "×" + getHeight() + " · data all'app " + w + "×" + h + " · scala decisa da MG4Link · bande nessuna");

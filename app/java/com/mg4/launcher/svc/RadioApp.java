@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.Context;
@@ -83,6 +85,38 @@ public final class RadioApp {
         Diag.put("media.radioApp", "originale (" + why[0] + ")");
         original.run();
         return false;
+    }
+
+    /**
+     * 1.0.1 (punto 2a, SWI133 #5): tocco sul riquadro multimediale con la Radio attiva. Apre MG4 Radio se è installata
+     * (e apribile), senza mai cambiare stazione o sorgente. Restituisce false se MG4 Radio non c'è: il chiamante fa
+     * quello che faceva prima. Riga verifica.radioTocco con l'esito.
+     */
+    public static boolean openFromTile(Context ctx, String where) {
+        Context c = ctx.getApplicationContext();
+        PackageManager pm = c.getPackageManager();
+        Intent i = null;
+        try {
+            if (pm.getApplicationInfo(PKG, 0).enabled) i = pm.getLaunchIntentForPackage(PKG);
+        } catch (Throwable ignored) {
+        }
+        if (i == null) {
+            Diag.put("verifica.radioTocco", "✓ tocco sul riquadro (" + where + ") · MG4 Radio non installata: comportamento di prima");
+            return false;
+        }
+        if (!Front.canTakeFront(c, "tocco sul riquadro Radio", true)) {
+            Diag.put("verifica.radioTocco", "✓ tocco sul riquadro (" + where + ") · fermato: retromarcia o telecamera");
+            return true;
+        }
+        try {
+            ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Diag.put("verifica.radioTocco", "✓ tocco sul riquadro (" + where + ") → MG4 Radio · stazione e sorgente non toccate");
+            return true;
+        } catch (Throwable e) {
+            Diag.put("verifica.radioTocco", "✗ tocco sul riquadro (" + where + ") · MG4 Radio non si apre ("
+                    + e.getClass().getSimpleName() + "): comportamento di prima");
+            return false;
+        }
     }
 
     /** Testo per il Controllo funzioni; [0] = 1 attiva, 0 originale per scelta, -1 non installata. */

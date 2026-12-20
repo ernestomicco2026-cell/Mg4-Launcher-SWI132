@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -97,6 +99,71 @@ public final class Ui {
         f.setClickable(true);
         f.setOnClickListener(click);
         return f;
+    }
+
+    // ---- 1.0.1 (regola comune «X e ingranaggio», 19/12) -----------------------------------------------------------
+
+    /** Tasti della regola: tasto → {nome, misura, icona} (dp prima della scala dei comandi), per verifica.tasti. */
+    private static final java.util.Map<View, Object[]> KEYS = new java.util.WeakHashMap<>();
+
+    /**
+     * Tasto grande (schermata principale): riquadro 72, angoli 22, fondo «chip», icona 40×40 colore «sub» (ingranaggio
+     * ic_gear del launcher, viewport 24, tratto 1.8). Effetto alla pressione come gli altri tasti.
+     */
+    public static FrameLayout bigKey(Context c, Theme t, int res, String name, String description, View.OnClickListener click) {
+        FrameLayout f = iconButton(c, t, res, t.sub, t.chip, 72, 40, 22, description, click);
+        synchronized (KEYS) {
+            KEYS.put(f, new Object[]{name, 72, 40, true});
+        }
+        return f;
+    }
+
+    /** Tasto grande a misura fissa (senza la scala dei comandi), per le righe di altezza fissa come la tendina. */
+    public static FrameLayout bigKeyFixed(Context c, Theme t, int res, String name, String description, View.OnClickListener click) {
+        FrameLayout f = new FrameLayout(c);
+        f.setBackground(pressable(c, t.chip, 22, t));
+        f.setContentDescription(description);
+        f.addView(icon(c, res, t.sub, 40), new FrameLayout.LayoutParams(dp(c, 40), dp(c, 40), Gravity.CENTER));
+        f.setLayoutParams(new LinearLayout.LayoutParams(dp(c, 72), dp(c, 72)));
+        f.setClickable(true);
+        f.setOnClickListener(click);
+        synchronized (KEYS) {
+            KEYS.put(f, new Object[]{name, 72, 40, false});
+        }
+        return f;
+    }
+
+    /** Tasto piccolo (impostazioni, pannelli, finestre): cerchio 64, fondo «chip», ic_close del launcher da 30 colore «text». */
+    public static FrameLayout smallClose(Context c, Theme t, String name, String description, View.OnClickListener click) {
+        FrameLayout f = iconButton(c, t, com.mg4.launcher.R.drawable.ic_close, t.text, t.chip, 64, 30, 32, description, click);
+        synchronized (KEYS) {
+            KEYS.put(f, new Object[]{name, 64, 30, true});
+        }
+        return f;
+    }
+
+    /**
+     * Riga verifica.tasti: per ogni tasto della regola visibile, misura vera del riquadro e dell'icona rispetto alla regola.
+     * ✓ se tutti coincidono, ✗ con il motivo.
+     */
+    public static String checkKeys(Context c) {
+        StringBuilder ok = new StringBuilder(), bad = new StringBuilder();
+        synchronized (KEYS) {
+            for (java.util.Map.Entry<View, Object[]> e : KEYS.entrySet()) {
+                View v = e.getKey();
+                if (v == null || !v.isAttachedToWindow() || v.getWidth() == 0) continue;
+                Object[] k = e.getValue();
+                float sc = Boolean.TRUE.equals(k[3]) ? K : 1f;
+                int want = dp(c, Math.round((Integer) k[1] * sc)), wantIcon = dp(c, Math.round((Integer) k[2] * sc));
+                View ic = v instanceof android.view.ViewGroup && ((android.view.ViewGroup) v).getChildCount() > 0 ? ((android.view.ViewGroup) v).getChildAt(0) : null;
+                int icw = ic == null ? -1 : ic.getWidth();
+                String item = k[0] + " " + v.getWidth() + "×" + v.getHeight() + " icona " + icw;
+                if (v.getWidth() == want && v.getHeight() == want && icw == wantIcon) ok.append(ok.length() == 0 ? "" : ", ").append(item);
+                else bad.append(bad.length() == 0 ? "" : ", ").append(item).append(" (regola ").append(want).append(" e ").append(wantIcon).append(')');
+            }
+        }
+        if (ok.length() == 0 && bad.length() == 0) return null;
+        return (bad.length() == 0 ? "✓ " : "✗ ") + (ok.length() == 0 ? "" : "giusti: " + ok) + (bad.length() == 0 ? "" : (ok.length() == 0 ? "" : " · ") + "diversi: " + bad);
     }
 
     public static LinearLayout row(Context c) {

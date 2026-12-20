@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Prove veloci senza Android (0.6.2): testi in 8 lingue, versione, latest.json con lo sha256 giusto.
 
 Si lanciano dalla cartella del repository con:  python3 -m unittest discover tests

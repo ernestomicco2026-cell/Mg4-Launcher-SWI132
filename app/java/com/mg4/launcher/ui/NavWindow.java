@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.app.ActivityOptions;
@@ -125,6 +127,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         if (vd == null || firstFrame) return;
         Diag.put("aa.finestra", "fonte Launcher · non partita entro 3 s (nessuna immagine) · " + nameOf() + " · " + w + "×" + h
                 + " · riquadro normale");
+        com.mg4.launcher.svc.ProjectionStudy.outcome(getContext(), "nessuna immagine entro 3 s (launcher, nero)");   // 1.0.1
         release("non partita entro 3 s");
         listener.refused();
     }
@@ -548,6 +551,8 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         lastMeasureOk = ok;
         lastFitText = "";   // 1.4.1: l'adattamento B vale solo per le proiezioni
         Diag.putSettled("riquadro.misura", m);   // 1.3.9: solo a misura ferma
+        if (projection != null) com.mg4.launcher.svc.ProjectionStudy.content(getContext(), "mostrato " + r[2] + "×" + r[3] + " nel riquadro " + fw + "×" + fh
+                + " · scala " + scale + " · bande " + bands);   // 1.0.1 (punto 6)
     }
 
     private int density = DENSITY;
@@ -640,6 +645,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         Diag.put("aa.finestra", "fonte Launcher · partita · " + nameOf() + " · schermo virtuale " + vdW + "×" + vdH
                 + " · riquadro " + w + "×" + h + " · prima immagine dopo " + (SystemClock.uptimeMillis() - startAt) + " ms");
         listener.started();
+        com.mg4.launcher.svc.ProjectionStudy.outcome(getContext(), "prima immagine dopo " + (SystemClock.uptimeMillis() - startAt) + " ms (launcher)");   // 1.0.1
         // 1.3.8 (punto 5): si legge dove l'app disegna davvero il video nello schermo virtuale (1.4.1: al primo
         // fotogramma e dopo 1, 3 e 10 s)
         scheduleMeasures("primo fotogramma");
@@ -1268,6 +1274,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             getContext().startActivity(i, o.toBundle());
             current = new java.lang.ref.WeakReference<>(this);
             initForwarder(id);   // 1.3.4: i tocchi vanno anche ad Android Auto / CarPlay (con "comanda l'app")
+            com.mg4.launcher.svc.ProjectionStudy.request(getContext(), "launcher (schermo virtuale " + id + ", " + pkg + ")", vdW, vdH, vdDpi);   // 1.0.1 (punto 6)
             Diag.put("aa.finestra", "fonte Launcher · avviata · schermo virtuale " + id + " " + vdW + "×" + vdH + " densità " + vdDpi
                     + " · " + projection.flattenToShortString() + " · riquadro " + w + "×" + h + " · "
                     + (SystemClock.uptimeMillis() - t0) + " ms · attesa della prima immagine (3 s)");

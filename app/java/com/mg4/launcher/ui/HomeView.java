@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -477,7 +479,9 @@ public final class HomeView extends LinearLayout {
         this.nav = nav;
         setOrientation(VERTICAL);
         setBackgroundColor(t.bg);
-        int pad = dp(20);
+        // 1.0.1 (punto 1d): «Margini ridotti» = bordo 8, tra i riquadri 10, sopra la barra 8 (di serie 20 · 16 · 14)
+        compact = prefs.compactMargins();
+        int pad = dp(HomeMargins.edge(compact));
         setPadding(pad, pad, pad, pad);
 
         // guida a destra: dall'impostazione, oppure come l'auto
@@ -500,14 +504,14 @@ public final class HomeView extends LinearLayout {
         right = buildRightPanel(c);
         if (!rhd) {
             top.addView(carPanel, new LayoutParams(dp(720), LayoutParams.MATCH_PARENT));
-            top.addView(right, Ui.margins(Ui.lpWeight(0, LayoutParams.MATCH_PARENT, 1f), dp(16), 0, 0, 0));
+            top.addView(right, Ui.margins(Ui.lpWeight(0, LayoutParams.MATCH_PARENT, 1f), dp(HomeMargins.between(compact)), 0, 0, 0));
         } else {
             // auto e clima dal lato del guidatore
             top.addView(right, Ui.lpWeight(0, LayoutParams.MATCH_PARENT, 1f));
-            top.addView(carPanel, Ui.margins(new LayoutParams(dp(720), LayoutParams.MATCH_PARENT), dp(16), 0, 0, 0));
+            top.addView(carPanel, Ui.margins(new LayoutParams(dp(720), LayoutParams.MATCH_PARENT), dp(HomeMargins.between(compact)), 0, 0, 0));
         }
         bottomBarView = buildBottomBar(c);
-        addView(bottomBarView, Ui.margins(new LayoutParams(LayoutParams.MATCH_PARENT, big ? dp(BIG_BAR) : tp(100)), 0, dp(14), 0, 0));
+        addView(bottomBarView, Ui.margins(new LayoutParams(LayoutParams.MATCH_PARENT, big ? dp(BIG_BAR) : tp(100)), 0, dp(HomeMargins.aboveBar(compact)), 0, 0));
         if (festive) setWillNotDraw(false);
 
         applyCarLook();
@@ -526,6 +530,39 @@ public final class HomeView extends LinearLayout {
     /** Testo di un comando toccabile. */
     private static float ts(float sp) {
         return Ui.ts(sp);
+    }
+
+    /** 1.0.1: margini ridotti scelti (vedi {@link HomeMargins}). */
+    private boolean compact;
+
+    /** 1.0.1: misure delle icone nella barra (scorciatoie e app esterne) per la riga verifica.icone. */
+    private final java.util.List<View> barShortcuts = new java.util.ArrayList<>(), barApps = new java.util.ArrayList<>();
+
+    /** 1.0.1 (verifica.icone): misura delle icone nella stessa barra; null se coincidono, altrimenti il motivo. */
+    public String barSizes(StringBuilder out) {
+        java.util.Set<Integer> sizes = new java.util.TreeSet<>();
+        int sc = -1, ap = -1;
+        for (View v : barShortcuts) if (v.getWidth() > 0 && v.getVisibility() == VISIBLE) { sizes.add(v.getWidth()); sc = v.getWidth(); }
+        for (View v : barApps) if (v.getWidth() > 0 && v.getVisibility() == VISIBLE) { sizes.add(v.getWidth()); ap = v.getWidth(); }
+        out.append("barra ").append(big ? "grande" : "normale").append(" · scorciatoie ").append(sc < 0 ? "—" : sc + " px")
+                .append(" · app esterne ").append(ap < 0 ? "—" : ap + " px");
+        return sizes.size() <= 1 ? null : "misure diverse nella barra " + sizes;
+    }
+
+    /** 1.0.1 (verifica.margini): opzione e misure vere dei riquadri; ✗ se si sovrappongono o escono dallo schermo. */
+    public String marginReport() {
+        if (carPanelView == null || right == null || bottomBarView == null) return "✗ home non costruita";
+        int w = getWidth(), h = getHeight();
+        View l = rhd ? right : carPanelView, r = rhd ? carPanelView : right;
+        boolean showCar = carPanelView.getVisibility() == VISIBLE && carPanelView.getWidth() > 0;
+        boolean overlap = showCar && l.getRight() > r.getLeft();
+        boolean out = right.getRight() > w || carPanelView.getRight() > w || bottomBarView.getBottom() > h
+                || right.getHeight() <= 0 || bottomBarView.getTop() < right.getBottom();
+        return (overlap || out ? "✗ " : "✓ ") + (compact ? "ridotti" : "normali") + " · bordo " + getPaddingLeft()
+                + " · auto " + carPanelView.getWidth() + "×" + carPanelView.getHeight() + " · destra " + right.getWidth() + "×"
+                + right.getHeight() + " · barra " + bottomBarView.getWidth() + "×" + bottomBarView.getHeight() + " · "
+                + (big ? "barra grande" : "barra normale") + " · " + (rhd ? "guida a destra" : "guida a sinistra") + " · "
+                + (t.day ? "giorno" : "notte") + (overlap ? " · riquadri sovrapposti" : "") + (out ? " · riquadro tagliato" : "");
     }
 
     /** True se la home è specchiata per la guida a destra. */
@@ -1989,7 +2026,11 @@ public final class HomeView extends LinearLayout {
         art.setClipToOutline(true);
         art.setClickable(true);
         art.setContentDescription(L.s(R.string.open_source_app));
-        art.setOnClickListener(v -> openCurrentSourceApp());
+        art.setOnClickListener(v -> {
+            // 1.0.1 (punto 2a): con la Radio attiva il tocco apre MG4 Radio, se c'è; altrimenti come prima
+            if (media.last().source == MediaClient.SRC_RADIO && com.mg4.launcher.svc.RadioApp.openFromTile(getContext(), "copertina")) return;
+            openCurrentSourceApp();
+        });
         artIcon = Ui.icon(c, R.drawable.ic_music, t.sub, 84);
         art.addView(artIcon, new FrameLayout.LayoutParams(dp(84), dp(84), Gravity.CENTER));
         artLogo = new ImageView(c);
@@ -2016,6 +2057,11 @@ public final class HomeView extends LinearLayout {
 
         LinearLayout info = Ui.column(c);
         main.addView(info, Ui.margins(Ui.lpWeight(0, -2, 1), dp(28), 0, 0, 0));
+        // 1.0.1 (punto 2a): tocco sul riquadro (fuori dai tasti) con la Radio attiva = MG4 Radio, se è installata.
+        // Con le altre sorgenti, o senza MG4 Radio, il tocco non fa niente, come prima.
+        info.setOnClickListener(v -> {
+            if (media.last().source == MediaClient.SRC_RADIO) com.mg4.launcher.svc.RadioApp.openFromTile(getContext(), "titolo");
+        });
 
         mMeta = Ui.oneLine(Ui.text(c, "", 17, t.sub, Ui.MEDIUM));
         mMeta.setLetterSpacing(0.06f);
@@ -2096,8 +2142,17 @@ public final class HomeView extends LinearLayout {
             mTitle.post(mTitle::requestLayout);
         });
 
-        // preferiti radio con i loghi (FM e DAB)
-        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(c);
+        // preferiti radio con i loghi (FM e DAB). 1.0.1 (punto 2b, SWI133 #5): lo scorrimento col dito lo prendeva la
+        // pagina della home (passaggio alle app); se i preferiti non stanno tutti, la riga tiene il dito per sé. Mentre
+        // scorre, la tessera toccata riceve l'annullamento: nessuna stazione parte per sbaglio
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(c) {
+            @Override
+            public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+                if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && (canScrollHorizontally(1) || canScrollHorizontally(-1)))
+                    getParent().requestDisallowInterceptTouchEvent(true);
+                return super.dispatchTouchEvent(e);
+            }
+        };
         hs.setHorizontalScrollBarEnabled(false);
         hs.setOverScrollMode(OVER_SCROLL_NEVER);
         favRow = Ui.row(c);
@@ -3485,7 +3540,7 @@ public final class HomeView extends LinearLayout {
 
         bar.addView(Ui.divider(c, t.track, big ? 72 : 48));
 
-        // scorciatoie; con la barra grande restano telefono e 360° (Radio è nel pannello Media, le Impostazioni tra le app)
+        // scorciatoie: telefono, Radio, 360° e Impostazioni; 1.0.1 (punto 1c, SWI133 #5): uguali con la barra grande
         // 0.9.6: CarPlay / Android Auto nella barra, solo con il telefono collegato
         int pj = bs(64, BIG_SHORTCUT);
         projBtn = barIcon(c, R.drawable.ic_projection, t.text, 0, pj, bs(44, BIG_ICON + 16), big ? 22 : 18 * Ui.K, "CarPlay / Android Auto",
@@ -3494,7 +3549,7 @@ public final class HomeView extends LinearLayout {
         projBtn.setVisibility(GONE);
         bar.addView(projBtn);
         bar.addView(shortcut(c, R.drawable.ic_phone, L.s(R.string.app_phone), com.mg4.launcher.apps.MgApps.PHONE_PKG, com.mg4.launcher.apps.MgApps.PHONE_CLS));
-        if (!big) bar.addView(shortcut(c, R.drawable.ic_radio, L.s(R.string.src_radio), com.mg4.launcher.apps.MgApps.RADIO_PKG, com.mg4.launcher.apps.MgApps.RADIO_CLS));
+        bar.addView(shortcut(c, R.drawable.ic_radio, L.s(R.string.src_radio), com.mg4.launcher.apps.MgApps.RADIO_PKG, com.mg4.launcher.apps.MgApps.RADIO_CLS));
         // 0.3.0 (punto 8): il tasto 360 apre la 360 originale, MG4 360, un'altra app scelta, o è nascosto.
         // Sulla SWI132 la 360 di solito non c'è: il predefinito è "nascosto", ma l'utente può collegarci un'app.
         Cam360.Target cam = Cam360.resolve(c, prefs);
@@ -3504,7 +3559,7 @@ public final class HomeView extends LinearLayout {
                 || (camKind == Cam360.ORIGINAL && Boolean.FALSE.equals(VehicleClient.cameraPresent(vehicle.last().cameraConfig))))
             cameraBtn.setVisibility(GONE);
         bar.addView(cameraBtn);
-        if (!big) bar.addView(shortcut(c, R.drawable.ic_gear, L.s(R.string.app_settings), com.mg4.launcher.apps.MgApps.SETTINGS_PKG, com.mg4.launcher.apps.MgApps.SETTINGS_CLS));
+        bar.addView(shortcut(c, R.drawable.ic_gear, L.s(R.string.app_settings), com.mg4.launcher.apps.MgApps.SETTINGS_PKG, com.mg4.launcher.apps.MgApps.SETTINGS_CLS));
         // 0.3.5 (punto 1a, da SWI68 1.0.5): Spegni la vettura (opzione, predefinito spento): stessa conferma delle impostazioni
         if (prefs.powerButton()) {
             int ps = bs(64, BIG_SHORTCUT);
@@ -3750,6 +3805,7 @@ public final class HomeView extends LinearLayout {
             f = barIcon(c, icon, t.text, 0, size, bs(30, BIG_ICON - 2), big ? 22 : 18 * Ui.K, desc, l);
         }
         f.setLayoutParams(Ui.margins(Ui.lp(size, size), dp(6), 0, 0, 0));
+        barShortcuts.add(f);
         if (own == null && !host.canLaunch(pkg, cls)) {
             f.setAlpha(0.35f);
             f.setClickable(false);
@@ -3980,6 +4036,7 @@ public final class HomeView extends LinearLayout {
 
     /** Ordine delle voci del gruppo Guida aperto (letto all'apertura). */
     private java.util.List<String> guidaShown = new java.util.ArrayList<>();
+    private static String guidaLogged;
 
     private void styleGuida(VehicleClient.State s) {
         // 1.3.0 (punto 6): solo le voci scelte (Impostazioni → Guida); nascoste tutte = niente pulsante Guida
@@ -4142,6 +4199,7 @@ public final class HomeView extends LinearLayout {
         if (tileBox == null) return;
         Context c = getContext();
         tileBox.removeAllViews();
+        barApps.clear();
         int h = bs(56, 76);
         float rad = big ? 22 : 18 * Ui.K;
         if (tileIsPhone) {
@@ -4185,13 +4243,18 @@ public final class HomeView extends LinearLayout {
         java.util.List<String> pkgs = prefs.tileApps();
         android.content.pm.PackageManager pm = c.getPackageManager();
         int shown = 0;
+        // 1.0.1 (punto 1b): le scorciatoie alle app esterne hanno la misura delle altre scorciatoie della barra
+        h = bs(64, BIG_SHORTCUT);
         for (String pkg : pkgs) {
             android.graphics.drawable.Drawable icon;
             String label;
             try {
                 if (pm.getLaunchIntentForPackage(pkg) == null) continue;   // app tolta o non apribile: si salta
                 android.content.pm.ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
-                icon = pm.getApplicationIcon(ai);
+                // 1.0.1 (regola «Icone col tema»): app MG4 con l'icona del tema in uso, le altre con la loro icona originale
+                icon = com.mg4.launcher.apps.Mg4Icons.isMg4(c, pkg) ? com.mg4.launcher.apps.Mg4Icons.icon(c, pkg, null, t.day)
+                        : pm.getApplicationIcon(ai);
+                if (icon == null) continue;
                 label = String.valueOf(pm.getApplicationLabel(ai));
             } catch (Exception e) {
                 continue;
@@ -4207,6 +4270,7 @@ public final class HomeView extends LinearLayout {
             b.addView(iv, new FrameLayout.LayoutParams(is, is, Gravity.CENTER));
             b.setOnClickListener(v -> host.launch(pkg, null));
             tileBox.addView(b, Ui.margins(new LayoutParams(h, h), shown == 0 ? 0 : dp(8), 0, 0, 0));
+            barApps.add(b);
             shown++;
         }
         com.mg4.launcher.svc.Diag.put("home.riquadro", "Scorciatoie app · " + shown + " di " + pkgs.size() + " apribili");
@@ -4575,6 +4639,7 @@ public final class HomeView extends LinearLayout {
             if (guida) {
                 // 1.3.0 (punto 6): caselle nell'ordine scelto in Impostazioni → Guida, solo quelle accese
                 guidaShown = prefs.guidaItems();
+                logGuida(s);
                 for (String id : guidaShown) {
                     if (!gd(id)) continue;
                     if (Prefs.GD_LKA.equals(id) && s.lka >= 0) addTile(c, "lka", "LKA", 0, L.s(R.string.tile_lka), v -> vehicle.toggleLka());
@@ -4601,6 +4666,19 @@ public final class HomeView extends LinearLayout {
                 if (s.seatRight >= 0) addTile(c, "seatR", null, R.drawable.clima_sedile_riscaldato,
                         L.s(rhd ? R.string.tile_seat_driver : R.string.tile_seat_passenger), v -> vehicle.pressSeatRight());
             }
+        }
+
+        /** 1.0.1 (verifica.guida): tasti scelti e tasti che il menu Guida mostra davvero, una riga quando cambia. */
+        private void logGuida(VehicleClient.State s) {
+            java.util.List<String> avail = new java.util.ArrayList<>();
+            boolean prof = !com.mg4.launcher.svc.DriveProfiles.load(getContext()).isEmpty();
+            for (String id : Prefs.GD_ALL) if (SettingsView.guidaSupported(s, id, prof) && gd(id)) avail.add(id);
+            java.util.List<String> shown = GuidaKeys.shown(guidaShown, avail);
+            String v = "tasti scelti: " + android.text.TextUtils.join(", ", guidaShown) + " · mostrati: "
+                    + (shown.isEmpty() ? "nessuno" : android.text.TextUtils.join(", ", shown)) + (s.connected ? "" : " · servizio non collegato");
+            if (v.equals(guidaLogged)) return;
+            guidaLogged = v;
+            com.mg4.launcher.svc.Diag.put("verifica.guida", "✓ " + v);
         }
 
         /** Casella: scritta grande o icona, nome, stato sotto (Accesa / Spento / Livello 2) e, per Comfort, le tacche. */

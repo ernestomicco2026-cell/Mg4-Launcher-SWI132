@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
-  "apk": "releases/MG4Launcher-SWI132-1.0.0.apk",
-  "size": 3507411,
-  "notes": "Corretto un possibile blocco all'accensione quando è installato anche un altro launcher. Se scegli un altro launcher, la scelta viene rispettata. Accensione con la retromarcia inserita: il launcher si toglie da davanti alla telecamera. Migliorata la protezione in caso di chiusure ripetute.",
-  "sha256": "c9904bf78619f3a8bf16a795f36fac95ea0325f2ac30e8b525e0c678e192977c"
+  "version": "1.0.1",
+  "apk": "releases/MG4Launcher-SWI132-1.0.1.apk",
+  "size": 3573007,
+  "notes": "Nuova opzione «Margini ridotti» in Aspetto e lingua. Con la Radio attiva, un tocco sul riquadro multimediale apre MG4 Radio. MG4 Energia si apre direttamente quando sostituisce l'app Energia originale. Icone delle app MG4 adattate al tema chiaro e scuro. Voce Licenza in Sistema e correzioni varie.",
+  "sha256": "18276930a29ce28590fdaaf9cae1e06d63708a3a6217d53e43ae066b0ffb1f65"
 }

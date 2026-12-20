@@ -1107,6 +1107,26 @@
     <string name="news_v200_2" formatted="false">Jeśli wybierzesz inny launcher jako ekran główny, twój wybór zostanie uszanowany. Aby wrócić do MG4 Launcher: Ustawienia › System › Użyj jako domyślnego ekranu.</string>
     <string name="news_v200_4" formatted="false">Ulepszona ochrona w razie wielokrotnego zamykania się launchera.</string>
     <string name="news_v200_3" formatted="false">Uruchomienie z włączonym biegiem wstecznym: launcher nie zasłania kamery.</string>
+    <string name="set_compact_margins" formatted="false">Węższe marginesy</string>
+    <string name="set_compact_margins_sub" formatted="false">Mniej miejsca wokół paneli ekranu głównego: ekran główny lepiej wypełnia wyświetlacz</string>
+    <string name="set_license" formatted="false">Licencja</string>
+    <string name="set_license_sub" formatted="false">GNU GPL-3.0 lub nowsza, kod źródłowy i elementy innych autorów</string>
+    <string name="lic_copyright">%1$s © 2026 ernestomicco2026-cell i autorzy wkładów</string>
+    <string name="lic_free" formatted="false">To wolne oprogramowanie na licencji GNU GPL-3.0 lub nowszej: można je używać, badać, zmieniać i rozpowszechniać na tej samej licencji.</string>
+    <string name="lic_warranty" formatted="false">Jest dostarczane bez żadnej gwarancji.</string>
+    <string name="lic_source" formatted="false">Kod źródłowy</string>
+    <string name="lic_read" formatted="false">Przeczytaj licencję</string>
+    <string name="lic_third" formatted="false">Elementy innych autorów</string>
+    <string name="lic_store" formatted="false">MG4 Store, dołączony do APK: osobny program z własną licencją GNU GPL-3.0</string>
+    <string name="lic_mg4dash" formatted="false">Wersje od 0.2.6 do 0.6.5: ekran startowy i ochrona przed awariami pochodzące z MG4Dash autorstwa Skittle6938 (GNU GPL-3.0), od 1.0.0 już nie zawarte</string>
+    <string name="lic_logos" formatted="false">Logo stacji radiowych: własność ich właścicieli</string>
+    <string name="lic_marks" formatted="false">Znaki towarowe i logo MG oraz SAIC: własność ich właścicieli</string>
+    <string name="lic_text_title" formatted="false">Tekst licencji</string>
+    <string name="news_v201_1" formatted="false">Nowa opcja „Węższe marginesy” w sekcji Wygląd i język: ekran główny lepiej wykorzystuje wyświetlacz.</string>
+    <string name="news_v201_2" formatted="false">Przy włączonym radiu dotknięcie panelu multimediów otwiera MG4 Radio.</string>
+    <string name="news_v201_3" formatted="false">MG4 Energia otwiera się bezpośrednio, bez pośredniego ekranu SAIC.</string>
+    <string name="news_v201_4" formatted="false">Ikony aplikacji MG4 dopasowane do jasnego i ciemnego motywu; dolny pasek z ikonami tej samej wielkości.</string>
+    <string name="news_v201_5" formatted="false">Poprawki: ulubione stacje radiowe, pasek boczny SAIC w oryginalnych aplikacjach, licencja w sekcji System.</string>
     <string name="sec_sounds" formatted="false">Dźwięki</string>
     <string name="sec_sounds_sub" formatted="false">Kliki, blokada, otwarcie</string>
     <string name="snd_click_label" formatted="false">KLIKNIĘCIA STEROWANIA</string>

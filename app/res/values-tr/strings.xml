@@ -1107,6 +1107,26 @@
     <string name="news_v200_2" formatted="false">Ana ekran olarak başka bir başlatıcı seçerseniz seçiminize uyulur. MG4 Launcher\'a dönmek için: Ayarlar › Sistem › Varsayılan ana ekran olarak kullan.</string>
     <string name="news_v200_4" formatted="false">Başlatıcının art arda kapanmasına karşı koruma iyileştirildi.</string>
     <string name="news_v200_3" formatted="false">Geri vites takılıyken çalıştırma: başlatıcı kameranın önünden çekilir.</string>
+    <string name="set_compact_margins" formatted="false">Dar kenar boşlukları</string>
+    <string name="set_compact_margins_sub" formatted="false">Ana ekran panellerinin çevresinde daha az boşluk: ana ekran ekranı daha iyi doldurur</string>
+    <string name="set_license" formatted="false">Lisans</string>
+    <string name="set_license_sub" formatted="false">GNU GPL-3.0 veya sonrası, kaynak kodu ve üçüncü taraf bileşenleri</string>
+    <string name="lic_copyright">%1$s © 2026 ernestomicco2026-cell ve katkı sağlayan yazarlar</string>
+    <string name="lic_free" formatted="false">GNU GPL-3.0 veya sonrası lisanslı özgür yazılımdır: aynı lisansla kullanılabilir, incelenebilir, değiştirilebilir ve yeniden dağıtılabilir.</string>
+    <string name="lic_warranty" formatted="false">Hiçbir garanti olmadan sunulur.</string>
+    <string name="lic_source" formatted="false">Kaynak kodu</string>
+    <string name="lic_read" formatted="false">Lisansı oku</string>
+    <string name="lic_third" formatted="false">Üçüncü taraf bileşenleri</string>
+    <string name="lic_store" formatted="false">MG4 Store, APK\'ya dahil: kendi GNU GPL-3.0 lisansına sahip ayrı bir program</string>
+    <string name="lic_mg4dash" formatted="false">0.2.6–0.6.5 sürümleri: Skittle6938\'in MG4Dash uygulamasından türetilen başlangıç ekranı ve çökme koruması (GNU GPL-3.0), 1.0.0\'dan itibaren dahil değil</string>
+    <string name="lic_logos" formatted="false">Radyo istasyonu logoları: sahiplerine aittir</string>
+    <string name="lic_marks" formatted="false">MG ve SAIC markaları ve logoları: sahiplerine aittir</string>
+    <string name="lic_text_title" formatted="false">Lisans metni</string>
+    <string name="news_v201_1" formatted="false">Görünüm ve dil bölümünde yeni \"Dar kenar boşlukları\" seçeneği: ana ekran ekranı daha iyi kullanır.</string>
+    <string name="news_v201_2" formatted="false">Radyo açıkken medya paneline dokunmak MG4 Radio uygulamasını açar.</string>
+    <string name="news_v201_3" formatted="false">MG4 Energia, arada SAIC ekranı olmadan doğrudan açılır.</string>
+    <string name="news_v201_4" formatted="false">MG4 uygulama simgeleri açık ve koyu temaya uyum sağlar; alt çubuktaki simgeler aynı boyuttadır.</string>
+    <string name="news_v201_5" formatted="false">Düzeltmeler: radyo favorileri, orijinal uygulamalarda SAIC yan çubuğu, Sistem bölümünde lisans.</string>
     <string name="sec_sounds" formatted="false">Sesler</string>
     <string name="sec_sounds_sub" formatted="false">Tık, kilitleme, açma</string>
     <string name="snd_click_label" formatted="false">KONTROL TIKLARI</string>
