@@ -1,6 +1,6 @@
 # MG4 Launcher — SWI132
 
-<p align="center"><img src="screenshots/hero.png" alt="MG4 Launcher per l'infotainment SWI132, tema notte e giorno (simulazione) · MG4 Launcher for the SWI132 infotainment, night and day theme (mock-up)" width="100%"></p>
+<p align="center"><img src="docs/hero.png" alt="MG4 Launcher per l'infotainment SWI132, tema notte e giorno (simulazione) · MG4 Launcher for the SWI132 infotainment, night and day theme (mock-up)" width="100%"></p>
 
 <p align="center">
 <b>Launcher in stile Tesla per l'infotainment MG4 SWI132</b><br>
@@ -22,6 +22,8 @@
 > **Versione sperimentale**: è costruita sul firmware `SWI132-29958-1100R43` e sui log degli utenti, perché non ho un'auto con questo software. Se la usi, lascia attivo l'invio dei log e scrivimi cosa non va.
 > <br>**Experimental version**: built on the `SWI132-29958-1100R43` firmware and on users' logs, because I don't have a car with this software. If you use it, keep log upload on and tell me what doesn't work.
 
+<sub>To remove the launcher: Settings → System → **Uninstall** (never the Android Apps menu). Details: [Going back to the MG home](#going-back-to-the-mg-home).</sub>
+
 > [!CAUTION]
 > **Progetto amatoriale e non ufficiale**, non affiliato a MG Motor o SAIC Motor. Sostituisce la schermata principale
 > dell'infotainment: installalo e usalo **a tuo rischio**, ad auto ferma. Può far decadere la garanzia dell'infotainment.
@@ -33,38 +35,32 @@
 
 ## Schermate / Screenshots
 
-<p align="center"><img src="screenshots/MG4Launcher-SWI132-0.3.4-ricarica.gif" alt="Animazione di ricarica (simulazione) · Charging animation (mock-up)" width="100%"></p>
+<p align="center"><img src="docs/home-1.0.2-ricarica.gif" alt="Animazione di ricarica (simulazione) · Charging animation (mock-up)" width="100%"></p>
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/home-1.4.4-cerchi.png" alt="I colori e i quattro cerchi" width="100%"><br>
-<sub><b>I colori e i quattro cerchi</b> · <i>Colours and the four wheel designs</i></sub></td>
-<td width="50%" valign="top"><img src="docs/home-1.4.3-telefono.png" alt="Android Auto e CarPlay" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-1.0.2-ricarica-giorno.png" alt="Home in ricarica · Home while charging" width="100%"><br>
+<sub><b>Home in ricarica</b> · <i>Home while charging</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-1.0.2-telefono-notte.png" alt="Android Auto e CarPlay · Android Auto and CarPlay" width="100%"><br>
 <sub><b>Android Auto e CarPlay</b> · <i>Android Auto and CarPlay</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.4.1-guida-notte.png" alt="Comandi di guida" width="100%"><br>
-<sub><b>Comandi di guida</b> · <i>Driving controls</i></sub></td>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.5.0-clima-notte.png" alt="Menu Clima" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/clima-1.0.2-giorno.png" alt="Menu Clima · Climate menu" width="100%"><br>
 <sub><b>Menu Clima</b> · <i>Climate menu</i></sub></td>
+<td width="50%" valign="top"><img src="docs/guida-1.0.2-notte.png" alt="Menu Guida · Drive menu" width="100%"><br>
+<sub><b>Menu Guida</b> · <i>Drive menu</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI132-0.5.0-tendina-notte.png" alt="Tendina dall'alto" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/tendina-1.0.2-giorno.png" alt="Tendina dall'alto · Top panel" width="100%"><br>
 <sub><b>Tendina dall'alto</b> · <i>Top panel</i></sub></td>
-<td width="50%" valign="top"><img src="docs/home-1.4.2-temi.png" alt="Temi stagionali" width="100%"><br>
-<sub><b>Temi stagionali</b> · <i>Seasonal themes</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-1.0.2-natale-notte.png" alt="Temi stagionali · Seasonal themes (Christmas)" width="100%"><br>
+<sub><b>Temi stagionali (Natale)</b> · <i>Seasonal themes (Christmas)</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/home-1.0.1-margini-ridotti.png" alt="Margini ridotti" width="100%"><br>
-<sub><b>Margini ridotti</b> · <i>Reduced margins</i></sub></td>
-<td width="50%" valign="top"><img src="docs/impostazioni-1.0.1-licenza.png" alt="Licenza" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-1.0.2-margini-ridotti-giorno.png" alt="Margini ridotti e barra grande · Reduced margins and large bar" width="100%"><br>
+<sub><b>Margini ridotti e barra grande</b> · <i>Reduced margins and large bar</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.0.2-licenza-notte.png" alt="Licenza in Sistema · License in System" width="100%"><br>
 <sub><b>Licenza in Sistema</b> · <i>License in System</i></sub></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="docs/home-1.0.2-luci-stop.png" alt="Luci e stop sulla figura" width="100%"><br>
-<sub><b>Luci e stop sulla figura</b> · <i>Lights and brake light on the car figure</i></sub></td>
-<td width="50%" valign="top"><img src="docs/home-1.0.2-festa-paese.png" alt="Festa del Paese" width="100%"><br>
-<sub><b>Festa del Paese (regione it-CH → Italia)</b> · <i>National Day (it-CH region → Italy)</i></sub></td>
 </tr>
 </table>
 
@@ -123,6 +119,8 @@ Le impostazioni si aprono tenendo premuta l'auto.
 
 ### Installazione
 
+**Da MG4 Store**: se nell'auto c'è già [MG4 Store](https://github.com/ernestomicco2026-cell/store), aprilo, scegli **MG4 Launcher** e installalo.
+
 **Da chiavetta USB**
 1. Scarica l'APK con il pulsante in alto e copialo su una chiavetta **FAT32** o **exFAT**.
 2. Nell'auto apri un file manager e tocca l'APK.
@@ -141,7 +139,7 @@ Se installi più launcher, Android chiede quale usare: la tua scelta viene rispe
 ### Aggiornamenti
 
 Il launcher controlla da solo se c'è una versione nuova. In Wi-Fi la scarica; con la connessione dati dell'auto prima chiede.
-Con [MG4 Store](https://github.com/ernestomicco2026-cell/store), già incluso, installi e aggiorni anche le altre app MG4.
+Si aggiorna anche da [MG4 Store](https://github.com/ernestomicco2026-cell/store), già incluso, con cui installi e aggiorni anche le altre app MG4.
 
 ### Tornare alla home MG
 
@@ -183,7 +181,7 @@ Novità
 - Opzione «Un solo player quando il grande è occupato» in Media e navigazione, spenta di serie: con una mappa nel pannello grande la musica resta solo nella barra in basso e la mappa usa tutto lo spazio
 - «Solo parabrezza» nel giro della direzione dell'aria (sparisce se l'auto non lo accetta)
 - Pressione della levetta destra = play/pausa per la USB 2 del launcher (le altre sorgenti le gestisce già l'auto)
-- Opzione «Levetta: solo stazioni preferite», spenta di serie: con la radio la levetta passa solo tra i preferiti (compare solo dove i tasti arrivano al launcher e non all'auto)
+- Opzione «Levetta: solo stazioni preferite», spenta di serie, solo dove i tasti del volante arrivano al launcher: sulla SWI132 li gestisce l'auto, quindi la voce resta nascosta
 - Modalità officina comune a tutte le app MG4: se un'altra app la accende, il launcher si mette da parte fino alla fine
 - Icone del ricircolo nuove (disegno di rocchellid) nella home e nel menu Clima
 - Opzione «Al collegamento del telefono: Mappa» in Media e navigazione, spenta di serie e solo con MG4 Link: quando si collega Android Auto il pannello di destra passa alla mappa (idea di rocchellid)
@@ -236,6 +234,8 @@ Press and hold the car to open the settings.
 
 ### Installation
 
+**From MG4 Store**: if [MG4 Store](https://github.com/ernestomicco2026-cell/store) is already in the car, open it, choose **MG4 Launcher** and install it.
+
 **From a USB stick**
 1. Download the APK with the button at the top and copy it to a **FAT32** or **exFAT** stick.
 2. In the car, open a file manager and tap the APK.
@@ -254,7 +254,7 @@ If you install more than one launcher, Android asks which one to use: your choic
 ### Updates
 
 The launcher checks for new versions by itself. On Wi-Fi it downloads them; on the car's mobile data it asks first.
-With [MG4 Store](https://github.com/ernestomicco2026-cell/store), already included, you can also install and update the other MG4 apps.
+It also updates from [MG4 Store](https://github.com/ernestomicco2026-cell/store), already included, which installs and updates the other MG4 apps too.
 
 ### Going back to the MG home
 
@@ -296,7 +296,7 @@ New
 - "Single player when the large panel is busy" option in Media and navigation, off by default: with a map in the large panel, music stays only in the bottom bar and the map uses all the space
 - "Windscreen only" in the airflow direction cycle (hidden if the car does not accept it)
 - Right stalk press = play/pause for the launcher's USB 2 (the car already handles the other sources)
-- "Stalk: favourite stations only" option, off by default: with the radio the stalk moves only between favourites (shown only where the keys reach the launcher, not the car)
+- "Stalk: favourite stations only" option, off by default, only where the steering wheel keys reach the launcher: on the SWI132 the car handles them, so the option stays hidden
 - Workshop mode shared by all MG4 apps: if another app turns it on, the launcher steps aside until it ends
 - New recirculation icons (designed by rocchellid) on the home screen and in the Climate menu
 - "When the phone connects: Map" option in Media and navigation, off by default and only with MG4 Link: when Android Auto connects the right panel switches to the map (idea by rocchellid)
