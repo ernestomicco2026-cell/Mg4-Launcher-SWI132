@@ -13,6 +13,15 @@
 - Riga SPDX (dalla 1.0.1) in cima a ogni file di codice del progetto (.java, .py, .sh, build.sh, script e prove):
   `SPDX-License-Identifier: GPL-3.0-or-later` e `Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi`
   (mai nome e cognome). La controlla `tests/test_licenza.py`; i file di terzi vanno nell'elenco TERZI della prova.
+- Prove dalla 1.0.2: anche `tests/test_v102.py` (paese della «Festa del Paese» = paese dei loghi, abbinamento dei loghi
+  e alias del PT, interruttore delle luci sulla figura, indice dei pacchetti loghi coerente con gli zip; aggiunta: nome della stazione
+  nel riquadro radio grande con `RadioNome`, opzione «Un solo player» senza striscia sotto la mappa; seconda aggiunta:
+  giro dell'aria con «Solo parabrezza» `ClimaGiro`, levetta sui preferiti `FavCycle`, R all'accensione da confermare e
+  regola del tasto Home in `RetroLogic` (finestra aperta da `StartGuard.openWindow("accensione…")`), temperature gomme
+  `TyreTempHold`, loghi per inizio parola e logo ereditato in `LogoMatch`, app del riquadro bloccata `TileFreeze`, home
+  di riserva com.android.provision `HomeRule.provisionBlock`). I pacchetti dei
+  loghi (`loghi/` e `indice.json`) sono identici nei 4 launcher: si copiano dalla SWI68 così come sono (allineamento
+  del 24/12, li legge anche MG4 Radio), niente pulizie proprie; `alias_fix.py` non si usa più.
 - Prove dalla 1.0.1: anche `tests/test_v101.py` (tasti del menu Guida, margini ridotti, retroAvvio per versione,
   stazioni di homeRadio). Prove dalla 1.0.0: anche HomeRule e ViteBrevi, e il controllo che nel manifest ci sia una sola home non attiva prima
   dello sblocco (`tests/test_home.py`).

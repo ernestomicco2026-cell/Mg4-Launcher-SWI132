@@ -134,9 +134,17 @@ public final class WheelKeys {
                     if (rl != null) rl.onRaw(via, raw, down, lp);
                     // 0.3.9 (punto 14): tasti ★ del volante (solo se associati e con un'azione scelta nel launcher)
                     if (ACTION.equals(i.getAction()) && StarKeys.onKey(ctx, raw, down, lp)) return;
+                    // 1.0.2 (aggiunta E): pressione della levetta destra = play/pausa (codice 301 dall'avviso SAIC)
+                    if (ACTION.equals(i.getAction()) && raw == PRESS_RAW) {
+                        if (down && !lp && media != null) media.onWheelPress("avviso SAIC " + raw);
+                        return;
+                    }
                     // avanti/indietro dall'avviso: se il listener dei tasti multimediali non c'è, si prova come nella 0.3.2
                     MediaClient mc = media;
                     boolean learnedKey = raw != KeyEvent.KEYCODE_MEDIA_NEXT && raw != KeyEvent.KEYCODE_MEDIA_PREVIOUS;
+                    // 1.0.2 (aggiunta F, decisione della regia): qui il tasto lo gestisce già l'auto, che cambia stazione da
+                    // sola: niente «correzioni» dopo il suo salto, l'opzione «solo preferite» vale solo per i tasti
+                    // multimediali che arrivano al launcher (onMediaKey)
                     if (down && !lp && mc != null && (code == NEXT || code == PREV)) {
                         // 0.3.5: codici associati dal passo guidato (es. 297/298): li gestisce già il sistema, il launcher
                         // interviene solo con la USB 2 che suona (sul sistema finirebbero alla USB 1). Così niente doppio salto.
@@ -205,6 +213,17 @@ public final class WheelKeys {
             Listener l = probe;
             if (l != null) l.onKey(code, down, lp);
             MediaClient mc = media;
+            // 1.0.2 (aggiunta E): play/pausa dei tasti multimediali; li gestisce il sistema, tranne con la USB 2 del launcher
+            if (isPlayKey(raw) && mc != null && mc.usb2Active()) {
+                if (down && ev.getRepeatCount() == 0) mc.onWheelPress("tasto multimediale " + raw);
+                return true;
+            }
+            if (code == NEXT || code == PREV) noteLauncherKeys();
+            if ((code == NEXT || code == PREV) && mc != null && sp != null && sp.getBoolean("levettaPreferite", false)
+                    && mc.onWheelFav(code == NEXT, true)) {
+                // 1.0.2 (aggiunta F): il tasto è arrivato al launcher e non va alla radio dell'auto: un solo cambio
+                return true;
+            }
             if ((code == NEXT || code == PREV) && mc != null && mc.usb2Playing()) {
                 // suona la USB 2: avanti/indietro alla sua sessione (sia la pressione sia il rilascio restano al launcher)
                 if (down && ev.getRepeatCount() == 0) mc.skipUsb2(code == NEXT);
@@ -316,8 +335,70 @@ public final class WheelKeys {
         }
     }
 
+    /** 1.0.2 (aggiunta F): avanti/indietro della levetta sono arrivati almeno una volta come tasti multimediali al launcher. */
+    static final String K_LAUNCHER_KEYS = "tastiAlLauncher";
+
+    private static void noteLauncherKeys() {
+        if (sp != null && !sp.getBoolean(K_LAUNCHER_KEYS, false)) {
+            sp.edit().putBoolean(K_LAUNCHER_KEYS, true).apply();
+            Diag.put("verifica.levettaPreferite", favAvailability());
+        }
+    }
+
+    /**
+     * 1.0.2 (aggiunta F, decisione di Ernesto): l'opzione «Levetta: solo stazioni preferite» c'è solo se il launcher
+     * riceve davvero avanti/indietro (tasti multimediali, che il launcher può tenere per sé) e la radio dell'auto non
+     * cambia stazione da sola con lo stesso tasto. Se i tasti arrivano solo con l'avviso SAIC (li gestiscono i servizi
+     * dell'auto, come sulla SWI132 nei log) la voce resta nascosta.
+     */
+    public static boolean favAvailable() {
+        return keyListenerOn && sp != null && sp.getBoolean(K_LAUNCHER_KEYS, false);
+    }
+
+    /** verifica.levettaPreferite: disponibile sì/no e perché. */
+    public static String favAvailability() {
+        if (favAvailable()) return "✓ opzione disponibile: avanti/indietro arrivano al launcher come tasti multimediali · "
+                + (sp.getBoolean("levettaPreferite", false) ? "accesa" : "spenta");
+        return "✓ non disponibile: la stazione la cambia l'auto (voce nascosta; " + (!keyListenerOn ? "il launcher non riceve i tasti multimediali"
+                : "avanti/indietro arrivano solo con l'avviso SAIC, li gestiscono i servizi dell'auto") + ") · " + keysOwner();
+    }
+
+    /** 1.0.2 (regia, punto E): chi gestisce i tasti del volante su questa auto, dai tasti visti. */
+    public static String keysOwner() {
+        boolean media = sp != null && sp.getBoolean(K_LAUNCHER_KEYS, false);
+        return media ? "tasti al launcher (tasti multimediali); con l'avviso SAIC anche ai servizi dell'auto"
+                : "tasti ai servizi dell'auto (avviso SAIC: il launcher ascolta e interviene solo per la sua USB 2)";
+    }
+
+    /** 1.0.2 (aggiunta E): codice grezzo della pressione della levetta destra (log SWI132: 301 accanto a 299/300 avanti/indietro). */
+    static final int PRESS_RAW = 301;
+
+    /** Tasti multimediali di play/pausa: MEDIA_PLAY_PAUSE 85, HEADSETHOOK 79, MEDIA_PLAY 126, MEDIA_PAUSE 127. */
+    static boolean isPlayKey(int raw) {
+        return raw == 85 || raw == 79 || raw == 126 || raw == 127;
+    }
+
+    /** Per verifica.tasti. */
+    public static String pressText() {
+        return "levetta: pressione = play/pausa (avviso SAIC " + PRESS_RAW + ", tasti multimediali 85/79/126/127; dal launcher solo per la sua USB 2) · " + keysOwner();
+    }
+
+    private static final java.util.Map<String, String> unhandledDay = new java.util.HashMap<>();
+
+    /** 1.0.2 (aggiunta E): una riga tasti.volante per codice non gestito al giorno. */
+    private static void unhandled(String via, int raw, int code) {
+        if (code == NEXT || code == PREV || code == 1 || code == 2 || code == 3 || raw == 3 || raw == PRESS_RAW || isPlayKey(raw)) return;
+        String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        String k = via + " " + raw;
+        if (day.equals(unhandledDay.get(k))) return;
+        unhandledDay.put(k, day);
+        Diag.put("tasti.volante", "tasto non gestito: codice " + raw + " (" + via + ") · lasciato a quello che decide l'auto");
+    }
+
     private static synchronized void note(String via, int raw, int code, boolean down, boolean lp) {
+        if (down) unhandled(via, raw, code);
         Studio.key(raw);   // 0.5.8 (SWI68 1.3.7): studio della SystemUI (solo l'ora del tasto)
+        StudioTasti.onKey(via, raw, code, down);   // 1.0.2 (punto 9): studio tasti ★ e salvavita
         count++;
         String k = name(code) + " [" + via + " " + raw + "]";
         Integer n = perCode.get(k);

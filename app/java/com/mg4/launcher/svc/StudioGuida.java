@@ -31,6 +31,12 @@ public final class StudioGuida {
     private static Handler h;
     private static String lastHigh, lastSign;
 
+    /** Valori letti di una riga precedente (dopo «stato»), per la nota «prima». */
+    private static String stato(String line) {
+        int i = line.indexOf("· stato ");
+        return i < 0 ? line : line.substring(i + 8);
+    }
+
     private StudioGuida() {}
 
     public static synchronized void start() {
@@ -60,13 +66,18 @@ public final class StudioGuida {
                     + " · suono limite getSpeedLimitSoundMode " + read(vs, "com.saicmotor.carapi.vs.ICarVehicleSettingService", 182)
                     + " · dotazione getVehicleSpeedLimitConfigData " + read(cfg, "com.saicmotor.carapi.config.ICarConfigService", 66)
                     + " · in marcia: non indicato dal firmware";
+            // 1.0.2 (punto 6): i tasti restano nascosti finché non si conoscono i valori dei comandi; la riga dice
+            // anche la marcia e il valore di prima, così quando l'utente cambia la funzione dall'app originale si vede
+            // quale numero vuol dire acceso e quale spento
+            int g = VehicleClient.gear();
+            String gear = " · marcia " + (g == Integer.MIN_VALUE ? "?" : g == 1 ? "P" : String.valueOf(g));
             if (!high.equals(lastHigh)) {
+                Diag.put("studio.abbaglianti", high + gear + (lastHigh == null ? "" : " · cambiato (prima: " + stato(lastHigh) + ")"));
                 lastHigh = high;
-                Diag.put("studio.abbaglianti", high);
             }
             if (!sign.equals(lastSign)) {
+                Diag.put("studio.cartelli", sign + gear + (lastSign == null ? "" : " · cambiato (prima: " + stato(lastSign) + ")"));
                 lastSign = sign;
-                Diag.put("studio.cartelli", sign);
             }
         } catch (Throwable e) {
             Diag.put("studio.abbaglianti", "lettura non riuscita: " + e.getClass().getSimpleName());

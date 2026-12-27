@@ -1127,6 +1127,18 @@
     <string name="news_v201_3" formatted="false">MG4 Energia öffnet sich direkt, ohne den SAIC-Zwischenbildschirm.</string>
     <string name="news_v201_4" formatted="false">Symbole der MG4-Apps passen sich dem hellen und dunklen Design an; untere Leiste mit gleich großen Symbolen.</string>
     <string name="news_v201_5" formatted="false">Korrekturen: Radio-Favoriten, SAIC-Seitenleiste in den Original-Apps, Lizenz unter System.</string>
+    <string name="news_v202_1" formatted="false">Genauere Radiologos für Portugal und korrigierte Zuordnungen in anderen Ländern.</string>
+    <string name="news_v202_2" formatted="false">Das Design „Nationalfeiertag“ verwendet dasselbe Land wie die Radiologos.</string>
+    <string name="news_v202_3" formatted="false">Lichter an der Fahrzeugdarstellung: Die Option funktioniert jetzt richtig, mit Bremslicht bei der Rekuperation.</string>
+    <string name="news_v202_4" formatted="false">UKW-Sendersuchlauf durch Gedrückthalten der Vor- und Zurück-Tasten im Radiofeld.</string>
+    <string name="news_v202_5" formatted="false">Temperaturpfeile immer farbig, bei Tag und bei Nacht.</string>
+    <string name="set_single_player" formatted="false">Nur ein Player, wenn das große Feld belegt ist</string>
+    <string name="set_single_player_sub" formatted="false">Die Musik unter der Karte wird nur ausgeblendet, wenn der Player schon in der unteren Leiste ist. Mit Favoriten, Apps oder großen Tasten in der Leiste bleibt sie</string>
+    <string name="air_glass_only" formatted="false">Nur Frontscheibe</string>
+    <string name="set_fav_only" formatted="false">Lenkstockhebel: nur Lieblingssender</string>
+    <string name="set_fav_only_sub" formatted="false">Beim Radio wechseln Vor und Zurück am Hebel der Reihe nach zwischen den Lieblingssendern</string>
+    <string name="set_aa_map_sub" formatted="false">Beim Verbinden von Android Auto die Karte im rechten Feld zeigen</string>
+    <string name="aa_connect_map" formatted="false">Karte</string>
     <string name="sec_sounds" formatted="false">Töne</string>
     <string name="sec_sounds_sub" formatted="false">Klicks, Ver- und Entriegeln</string>
     <string name="snd_click_label" formatted="false">BEDIENKLICKS</string>

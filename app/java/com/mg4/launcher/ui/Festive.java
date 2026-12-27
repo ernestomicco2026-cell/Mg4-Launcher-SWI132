@@ -88,17 +88,28 @@ public final class Festive {
     public static String countryCode() {
         String t = testCountry;
         if (t != null) return t;
+        // 1.0.2 (punto 2): stesso paese dei loghi radio, non la sola regione di sistema (it-CH dava la Svizzera)
         try {
-            return java.util.Locale.getDefault().getCountry();
+            String[] r = com.mg4.launcher.svc.PaeseAuto.festa(com.mg4.launcher.svc.LogoPacks.choiceNow(),
+                    com.mg4.launcher.svc.LogoPacks.autoCountry(L.locale().getLanguage()));
+            String line = r[1] + " · " + (r[0].isEmpty() ? "nessuno" : r[0]);
+            if (!line.equals(lastPaese)) {
+                lastPaese = line;
+                Diag.put("festa.paese", line);
+            }
+            return r[0];
         } catch (Throwable e) {
             return "";
         }
     }
 
+    private static volatile String lastPaese = "";
+
     private static String lastLog = "";
 
     /** Tema da mostrare adesso (NONE = nessuno); scrive tema.feste quando cambia. */
     public static int current(Context c, Prefs p) {
+        if (testCountry == null) com.mg4.launcher.svc.LogoPacks.get(c);   // 1.0.2: la scelta dei loghi a mano
         if (previewing()) return previewTheme;
         LocalDate d = today();
         String cc = countryCode();

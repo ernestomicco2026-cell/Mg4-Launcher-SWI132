@@ -147,11 +147,15 @@ public final class Ui {
      * ✓ se tutti coincidono, ✗ con il motivo.
      */
     public static String checkKeys(Context c) {
-        StringBuilder ok = new StringBuilder(), bad = new StringBuilder();
+        StringBuilder ok = new StringBuilder(), bad = new StringBuilder(), skipped = new StringBuilder();
         synchronized (KEYS) {
             for (java.util.Map.Entry<View, Object[]> e : KEYS.entrySet()) {
                 View v = e.getKey();
-                if (v == null || !v.isAttachedToWindow() || v.getWidth() == 0) continue;
+                // 1.0.2 (aggiunta O): solo le viste davvero a schermo (l'elenco app chiuso misurava 0×0 e dava un falso ✗)
+                if (v == null || !v.isAttachedToWindow() || !v.isShown() || v.getWidth() == 0) {
+                    if (v != null) skipped.append(skipped.length() == 0 ? "" : ", ").append(e.getValue()[0]);
+                    continue;
+                }
                 Object[] k = e.getValue();
                 float sc = Boolean.TRUE.equals(k[3]) ? K : 1f;
                 int want = dp(c, Math.round((Integer) k[1] * sc)), wantIcon = dp(c, Math.round((Integer) k[2] * sc));
@@ -163,7 +167,9 @@ public final class Ui {
             }
         }
         if (ok.length() == 0 && bad.length() == 0) return null;
-        return (bad.length() == 0 ? "✓ " : "✗ ") + (ok.length() == 0 ? "" : "giusti: " + ok) + (bad.length() == 0 ? "" : (ok.length() == 0 ? "" : " · ") + "diversi: " + bad);
+        return (bad.length() == 0 ? "✓ " : "✗ ") + (ok.length() == 0 ? "" : "giusti: " + ok) + (bad.length() == 0 ? "" : (ok.length() == 0 ? "" : " · ") + "diversi: " + bad)
+                + (skipped.length() == 0 ? "" : " · non controllati ora (non a schermo): " + skipped)
+                + " · " + com.mg4.launcher.svc.WheelKeys.pressText();
     }
 
     public static LinearLayout row(Context c) {

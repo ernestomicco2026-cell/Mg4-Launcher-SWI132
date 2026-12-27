@@ -99,6 +99,12 @@ public final class HomeDefault {
         }
         if (why == null) Diag.put("avvio.homePredefinita", r);
         else if (!"ok".equals(r)) Diag.put("avvio.homePredefinita", r + " · motivo: " + why);
+        // 1.0.2 (aggiunta P): la prima configurazione di Android batte la home predefinita per priorità. Si sistema in un
+        // thread a parte (HomeLock ha il suo blocco: mai annidarlo dentro questo)
+        if (r.startsWith("non cambiata")) {
+            Context app = c.getApplicationContext();
+            new Thread(() -> HomeLock.fixProvision(app, "home predefinita non cambiata" + (why == null ? "" : " · " + why)), "mg4-provision").start();
+        }
     }
 
     // --- 1.0.0: un altro launcher scelto dall'utente non si sostituisce più -------------------------------------

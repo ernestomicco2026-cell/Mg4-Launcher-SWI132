@@ -107,6 +107,7 @@ public final class HomeLock {
         }
         if (want) lock(app, why);
         else release(app, why);
+        fixProvision(app, why);   // 1.0.2 (aggiunta P)
         if (HomeMode.active(app)) HomeDefault.ensure(app);
     }
 
@@ -150,6 +151,19 @@ public final class HomeLock {
             // priorità e la sostituisce StartGuard: home attuale MG non è un errore. ✗ solo se è spenta e la home non è nostra
             boolean nostra = app.getPackageName().equals(cur) || !mgOff && HomeDefault.MG.getPackageName().equals(cur);
             boolean ok = HomeRule.avvioOk(riserva, mgOff, dovrebbe, nostra);
+            if (!ok && HomeDefault.isProvision(cur) && fixProvision(app, "verifica.avvio")) {   // 1.0.2 (aggiunta P)
+                cur = HomeDefault.current(app);
+                a = HomeDefault.rule(app);
+                dovrebbe = active && (a == HomeRule.Action.KEEP || a == HomeRule.Action.TAKE);
+                nostra = app.getPackageName().equals(cur) || !mgOff && HomeDefault.MG.getPackageName().equals(cur);
+                ok = HomeRule.avvioOk(riserva, mgOff, dovrebbe, nostra);
+            }
+            if (!ok && !retryProvision && HomeDefault.isProvision(cur) && !setupDone(app)) {
+                // configurazione di Android davvero in corso: non è un errore del launcher
+                Diag.put("verifica.avvio", "— home attuale " + cur + ": prima configurazione di Android non finita ("
+                        + HomeDefault.provisionState(app) + "), il launcher non la tocca · " + da);
+                return;
+            }
             if (!ok && retryProvision && HomeDefault.isProvision(cur)) {
                 Diag.putQuiet("verifica.avvio.attesa", "home attuale " + cur + " (prima configurazione di Android): nuovo controllo tra 60 s · " + da);
                 new Thread(() -> {
@@ -208,6 +222,58 @@ public final class HomeLock {
             BootLog.mark(c, "avvioSicuro", null);
         } catch (Throwable e) {
             Diag.put("home.avvioSicuro", "non possibile: " + e);
+        }
+    }
+
+    /** 1.0.2 (aggiunta P): componente della prima configurazione spento dal launcher (per il log). */
+    private static final String K_PROV_OFF = "provisionSpenta";
+
+    static boolean setupDone(Context c) {
+        try {
+            return android.provider.Settings.Secure.getInt(c.getContentResolver(), "user_setup_complete", 0) == 1
+                    && android.provider.Settings.Global.getInt(c.getContentResolver(), android.provider.Settings.Global.DEVICE_PROVISIONED, 0) == 1;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    /**
+     * 1.0.2 (aggiunta P, log SWI69 su 3 auto): la home attuale è com.android.provision (la prima configurazione di
+     * Android, già finita) e non la nostra: la sua schermata ha una priorità che batte la home predefinita, quindi
+     * HomeDefault.ensure non basta («non cambiata: davanti c'è com.android.provision»). Si spegne solo la sua
+     * schermata HOME, come fa Android stesso alla fine della configurazione; resta la home di riserva delle
+     * Impostazioni e la home MG resta riattivabile come oggi. Riga avvio.home con la home trovata e cosa si è fatto.
+     * Restituisce true se l'ha spenta.
+     */
+    static synchronized boolean fixProvision(Context app, String why) {
+        String cur;
+        ResolveInfo ri;
+        try {
+            ri = app.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+                    PackageManager.MATCH_DEFAULT_ONLY);
+            cur = ri == null || ri.activityInfo == null ? "" : ri.activityInfo.packageName;
+        } catch (Throwable e) {
+            return false;
+        }
+        if (!HomeDefault.isProvision(cur)) return false;
+        boolean done = setupDone(app), riserva = systemFallback(app), active = HomeMode.active(app) && !uninstalling(app);
+        String block = HomeRule.provisionBlock(cur, done, riserva, active);
+        if (block != null) {
+            Diag.put("avvio.home", "home trovata " + cur + " · lasciata: " + block + " · " + HomeDefault.provisionState(app) + " · " + why);
+            return false;
+        }
+        ComponentName comp = new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name);
+        try {
+            app.getPackageManager().setComponentEnabledSetting(comp, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+            sp(app).edit().putString(K_PROV_OFF, comp.flattenToShortString()).apply();
+            HomeDefault.ensure(app, "prima configurazione di Android spenta");
+            String now = HomeDefault.current(app);
+            Diag.put("avvio.home", "home trovata " + cur + " (configurazione già finita) · spenta la sua schermata " + comp.flattenToShortString()
+                    + " · home adesso " + (now.isEmpty() ? "nessuna" : now) + " · home di riserva di Android presente · " + why);
+            return true;
+        } catch (Throwable e) {
+            Diag.put("avvio.home", "home trovata " + cur + " · non spenta: " + e.getClass().getSimpleName() + " · " + why);
+            return false;
         }
     }
 

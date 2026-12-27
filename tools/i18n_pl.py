@@ -1213,6 +1213,20 @@ PL = {
     'news_v201_3': 'MG4 Energia otwiera się bezpośrednio, bez pośredniego ekranu SAIC.',
     'news_v201_4': 'Ikony aplikacji MG4 dopasowane do jasnego i ciemnego motywu; dolny pasek z ikonami tej samej wielkości.',
     'news_v201_5': 'Poprawki: ulubione stacje radiowe, pasek boczny SAIC w oryginalnych aplikacjach, licencja w sekcji System.',
+    # --- 1.0.2 inizio ---
+    'news_v202_1': 'Dokładniejsze logo stacji dla Portugalii i poprawione dopasowania w innych krajach.',
+    'news_v202_2': 'Motyw „Święto narodowe” używa tego samego kraju co logo stacji radiowych.',
+    'news_v202_3': 'Światła na grafice auta: opcja działa teraz poprawnie, ze światłem stopu podczas odzyskiwania energii.',
+    'news_v202_4': 'Wyszukiwanie stacji FM przez przytrzymanie przycisków dalej i wstecz w panelu radia.',
+    'news_v202_5': 'Strzałki temperatury zawsze kolorowe, w dzień i w nocy.',
+    'set_single_player': 'Jeden odtwarzacz, gdy duży panel jest zajęty',
+    'set_single_player_sub': 'Muzyka pod mapą znika tylko wtedy, gdy odtwarzacz jest już na dolnym pasku. Gdy na pasku są ulubione, aplikacje lub duże przyciski, zostaje',
+    'air_glass_only': 'Tylko przednia szyba',
+    'set_fav_only': 'Dźwignia: tylko ulubione stacje',
+    'set_fav_only_sub': 'Przy radiu przyciski dalej i wstecz na dźwigni przechodzą kolejno między ulubionymi stacjami',
+    'set_aa_map_sub': 'Po połączeniu Android Auto pokaż mapę w prawym panelu',
+    'aa_connect_map': 'Mapa',
+    # --- 1.0.2 fine ---
     # --- 1.0.1 fine ---
     'sec_sounds': 'Dźwięki',
     'sec_sounds_sub': 'Kliki, blokada, otwarcie',

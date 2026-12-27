@@ -272,6 +272,9 @@ public final class VehicleClient {
         hub.start();
         bms.start();
         bg.post(loop);
+        // 1.0.2 (aggiunta D): la home mette l'ascoltatore del consumo prima che il client parta (bg ancora nullo):
+        // senza questo il giro della potenza non partiva mai finché non si cambiava l'opzione
+        if (powerListener != null) restartPower();
     }
 
     public void stop() {
@@ -528,15 +531,15 @@ public final class VehicleClient {
                     Diag.put("clima.tempGuidatore", drv + (s.acTemp != readTemp ? " (richiesta " + s.acTemp + ")" : ""));
                     Diag.put("clima.ventola", speed + (auto ? " auto" : "") + (s.fanLevel != readFan ? " (richiesta " + s.fanLevel + ")" : ""));
                     Diag.put("clima.accensione", power);
-                    s.acOn = held(AC_GET_AC, Rpc.callBool(a, AC, AC_GET_AC) ? 1 : 0, now);
-                    s.autoOn = held(AC_GET_AUTO, auto ? 1 : 0, now);
-                    s.defrostOn = held(AC_GET_DEFROST, Rpc.callBool(a, AC, AC_GET_DEFROST) ? 1 : 0, now);
+                    s.acOn = held(AC, AC_GET_AC, Rpc.callBool(a, AC, AC_GET_AC) ? 1 : 0, now);
+                    s.autoOn = held(AC, AC_GET_AUTO, auto ? 1 : 0, now);
+                    s.defrostOn = held(AC, AC_GET_DEFROST, Rpc.callBool(a, AC, AC_GET_DEFROST) ? 1 : 0, now);
                     Diag.put("clima.ac/auto/sbrinamento", s.acOn + " / " + s.autoOn + " / " + s.defrostOn);
                     // 0.3.5: letture facoltative, isolate (un errore non ferma gli altri comandi)
                     if (fanDirSupported) {
                         try {
                             int mode = Rpc.callInt(a, AC, AC_GET_FAN_DIR);
-                            s.blowerMode = held(AC_GET_FAN_DIR, mode >= 0 && mode <= 6 ? mode : -1, now);
+                            s.blowerMode = held(AC, AC_GET_FAN_DIR, mode >= 0 && mode <= 6 ? mode : -1, now);
                         } catch (Exception ex) {
                             fanDirSupported = false;
                             Diag.put("clima.direzione", "non leggibile: " + ex.getClass().getSimpleName());
@@ -544,7 +547,7 @@ public final class VehicleClient {
                     }
                     if (rearDefrostSupported) {
                         try {
-                            s.rearDefrostOn = held(AC_GET_REAR_DEFROST, Rpc.callBool(a, AC, AC_GET_REAR_DEFROST) ? 1 : 0, now);
+                            s.rearDefrostOn = held(AC, AC_GET_REAR_DEFROST, Rpc.callBool(a, AC, AC_GET_REAR_DEFROST) ? 1 : 0, now);
                         } catch (Exception ex) {
                             rearDefrostSupported = false;
                             Diag.put("clima.lunotto", "non leggibile: " + ex.getClass().getSimpleName());
@@ -554,7 +557,7 @@ public final class VehicleClient {
                     if (loopSupported) {
                         try {
                             int loop = Rpc.callInt(a, AC, AC_GET_LOOP);
-                            s.loopMode = held(AC_GET_LOOP, loop >= 0 && loop <= 2 ? loop : -1, now);
+                            s.loopMode = held(AC, AC_GET_LOOP, loop >= 0 && loop <= 2 ? loop : -1, now);
                             Diag.put("clima.ricircolo", loop + " (0 interno, 1 esterno, 2 auto)");
                         } catch (Exception ex) {
                             loopSupported = false;   // non si richiede più: il pulsante resta nascosto
@@ -664,19 +667,19 @@ public final class VehicleClient {
         Diag.put("ricarica.limite", "supportato " + (s.chargeLimitSupported ? "sì" : "no") + " · valore letto " + code
                 + (s.chargeLimit > 0 ? " (" + s.chargeLimit + "%)" : "") + " · scelta " + limitMode);
         readSchedule(s, now);
-        int lim = held(CarBms.CHRG_TRGT_SOC, s.chargeLimitCode, now);
+        int lim = held(SVC_BMS, CarBms.CHRG_TRGT_SOC, s.chargeLimitCode, now);
         if (lim >= 1 && lim != s.chargeLimitCode) {
             s.chargeLimitCode = lim;
             s.chargeLimit = limitPercent(lim);
         }
         int cur = bms.getInt(CarBms.ALTNG_CHRG_CRNT);
-        s.currentLimit = held(CarBms.ALTNG_CHRG_CRNT, cur >= 0 && cur <= 4 ? cur : -1, now);
+        s.currentLimit = held(SVC_BMS, CarBms.ALTNG_CHRG_CRNT, cur >= 0 && cur <= 4 ? cur : -1, now);
         int ctl = bms.getInt(CarBms.CHRG_CTRL);
-        s.chargeControl = held(CarBms.CHRG_CTRL, ctl == Integer.MIN_VALUE ? -1 : ctl, now);
+        s.chargeControl = held(SVC_BMS, CarBms.CHRG_CTRL, ctl == Integer.MIN_VALUE ? -1 : ctl, now);
         int v2x = bms.getInt(CarBms.V2X);
-        s.dischargeControl = held(CarBms.V2X, v2x == Integer.MIN_VALUE ? -1 : v2x, now);
+        s.dischargeControl = held(SVC_BMS, CarBms.V2X, v2x == Integer.MIN_VALUE ? -1 : v2x, now);
         int lk = bms.getInt(CarBms.CHRG_LOCK);
-        s.chargeLock = held(CarBms.CHRG_LOCK, lk == 1 || lk == 2 ? lk : -1, now);
+        s.chargeLock = held(SVC_BMS, CarBms.CHRG_LOCK, lk == 1 || lk == 2 ? lk : -1, now);
         Diag.putQuiet("ricarica.bloccoPresa", s.chargeLock > 0 ? (s.chargeLock == 1 ? "bloccata" : "sbloccata") : "non letto");
         int dl = bms.getInt(CarBms.V2X_SP_SOC);
         s.dischargeLimit = dl >= 0 && dl <= 7 ? (dl + 1) * 10 : -1;
@@ -714,7 +717,7 @@ public final class VehicleClient {
         int eh = bms.getInt(CarBms.RESV_END_H), em = bms.getInt(CarBms.RESV_END_M);
         boolean timesOk = sh >= 0 && sh <= 23 && sm >= 0 && sm <= 59 && eh >= 0 && eh <= 23 && em >= 0 && em <= 59;
         int st = sw >= 1 && sw <= 3 && timesOk ? (sw == 2 ? 0 : 1) : -1;
-        st = held(CarBms.RESV_SWITCH, st, now);
+        st = held(SVC_BMS, CarBms.RESV_SWITCH, st, now);
         schedCache = new int[]{st};
         schedText[0] = timesOk ? String.format(java.util.Locale.US, "%02d:%02d", sh, sm) : "";
         schedText[1] = timesOk ? String.format(java.util.Locale.US, "%02d:%02d", eh, em) : "";
@@ -732,7 +735,7 @@ public final class VehicleClient {
     /** Attiva o spegne la ricarica programmata (stessi valori dell'app Energia: 1 attiva, 2 spenta). */
     public void setScheduled(boolean on) {
         if (bg == null) return;
-        hold(CarBms.RESV_SWITCH, on ? 1 : 0);
+        hold(SVC_BMS, CarBms.RESV_SWITCH, on ? 1 : 0);
         schedAt = 0;
         bg.post(() -> {
             boolean sent = bms.setInt(CarBms.RESV_SWITCH, on ? 1 : 2);
@@ -990,9 +993,9 @@ public final class VehicleClient {
             IBinder l = sub(BIND_LAMP);
             if (l != null) {
                 long now = android.os.SystemClock.uptimeMillis();
-                s.rearFog = held(LAMP_GET_REAR_FOG, Rpc.callInt(l, LAMP, LAMP_GET_REAR_FOG) == 1 ? 1 : 0, now);
+                s.rearFog = held(LAMP, LAMP_GET_REAR_FOG, Rpc.callInt(l, LAMP, LAMP_GET_REAR_FOG) == 1 ? 1 : 0, now);
                 s.hasFrontFog = frontFogConfig == 0;
-                if (s.hasFrontFog) s.frontFog = held(LAMP_GET_FRONT_FOG, Rpc.callInt(l, LAMP, LAMP_GET_FRONT_FOG) == 1 ? 1 : 0, now);
+                if (s.hasFrontFog) s.frontFog = held(LAMP, LAMP_GET_FRONT_FOG, Rpc.callInt(l, LAMP, LAMP_GET_FRONT_FOG) == 1 ? 1 : 0, now);
                 Diag.put("luci.fendinebbia ant/post", s.frontFog + " / " + s.rearFog);
                 if (lampsReadable) {
                     try {
@@ -1032,6 +1035,10 @@ public final class VehicleClient {
     static final int MAIN_BEAM_LGHT = 555782943, DIRCN_IND_LAMP = 557880102;
     static final int[] TIRE_TEMP = {557847899, 557847900, 557847901, 557847902};
     private long figureTempAt;
+    /** 1.0.2 (aggiunta I): ultimo valore valido delle temperature delle gomme (fino a 10 minuti). */
+    private final TyreTempHold tempHold = new TyreTempHold();
+    private String lastTempState = "", tempVerState = "";
+    private long tempVerAt = -100_000;
     private int figureHigh = -1, figureHighFails;
     private final float[] figureTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
     private String figureTempRaw = "", figureLast = "", figureHighFrom = "";
@@ -1101,7 +1108,21 @@ public final class VehicleClient {
             leverFrom = screen ? "telecamera frecce" : "schermo spento";
         }
         s.highBeam = figureHigh;
-        System.arraycopy(figureTemp, 0, s.tireTemp, 0, 4);
+        // 1.0.2 (aggiunta I): in marcia (nessuna lettura) o con una lettura non valida, l'ultimo valido fino a 10 minuti
+        long nowT = android.os.SystemClock.uptimeMillis();
+        String tst = tempHold.update(stopped ? figureTemp : null, nowT, s.tireTemp);
+        if (!tst.equals(lastTempState)) {
+            lastTempState = tst;
+            long age = tempHold.ageMs(nowT);
+            Diag.put("gomme.temp", tst + (TyreTempHold.LAST.equals(tst) ? " (da " + age / 1000 + " s, " + (stopped ? "lettura non valida" : "in marcia: niente letture") + ")" : ""));
+        }
+        if (nowT - tempVerAt > 60_000 || !tst.equals(tempVerState)) {   // verifica.gomme: al cambio e al massimo una volta al minuto
+            tempVerAt = nowT;
+            tempVerState = tst;
+            boolean on = ctx.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean("temperaturaGommeHome", false);
+            Diag.put("verifica.gomme", (on ? "✓ interruttore acceso · " : "✓ interruttore spento (di serie): temperature non mostrate · ")
+                    + "stato " + tst + " · " + (stopped ? "in P: letture ogni 5 s" : "in marcia: ultimo valido fino a 10 minuti"));
+        }
         String desc = (!screen ? "schermo spento: niente letture" : stopped ? "in P" : "in marcia: niente letture nuove")
                 + " · anabbaglianti " + DayNight.lowBeam() + " · posizione " + DayNight.positionLights()
                 + " · abbaglianti " + s.highBeam + (stopped && !figureHighFrom.isEmpty() ? " (" + figureHighFrom + ")" : "")
@@ -1141,19 +1162,19 @@ public final class VehicleClient {
         if (v == null) return;
         try {
             int at = Rpc.callInt(v, VS, VS_GET_ACC_TJA);
-            s.accTja = held(K_ACC_TJA, at == 1 || at == 2 || at == 4 ? at : -1, now);
+            s.accTja = held(SVC_AUTO, K_ACC_TJA, at == 1 || at == 2 || at == 4 ? at : -1, now);
             int bp = Rpc.callInt(v, VS, VS_GET_PEDAL);
-            s.pedal = held(K_PEDAL, bp >= 0 && bp <= 2 ? bp : -1, now);
+            s.pedal = held(SVC_AUTO, K_PEDAL, bp >= 0 && bp <= 2 ? bp : -1, now);
             Diag.put("assistenza.guida", "ACC/TJA " + at + ", pedale " + bp);
             // 0.3.9: modalità, recupero e voci Custom (valori fuori scala = non disponibile)
             int dm = Rpc.callInt(v, VS, VS_GET_DRIVE_MODE);
-            s.driveMode = held(K_DRIVE_MODE, driveValid(DRV_MODE, dm) ? dm : -1, now);
+            s.driveMode = held(SVC_AUTO, K_DRIVE_MODE, driveValid(DRV_MODE, dm) ? dm : -1, now);
             int rg = Rpc.callInt(v, VS, VS_GET_REGEN);
-            s.regen = held(K_REGEN, driveValid(DRV_REGEN, rg) ? rg : -1, now);
+            s.regen = held(SVC_AUTO, K_REGEN, driveValid(DRV_REGEN, rg) ? rg : -1, now);
             int re = Rpc.callInt(v, VS, VS_GET_REGEN_ENABLE);
             int pw = Rpc.callInt(v, VS, VS_GET_POWERTRAIN), sg = Rpc.callInt(v, VS, VS_GET_STEERING);
-            s.powertrain = held(K_POWERTRAIN, driveValid(DRV_POWER, pw) ? pw : -1, now);
-            s.steering = held(K_STEERING, driveValid(DRV_STEER, sg) ? sg : -1, now);
+            s.powertrain = held(SVC_AUTO, K_POWERTRAIN, driveValid(DRV_POWER, pw) ? pw : -1, now);
+            s.steering = held(SVC_AUTO, K_STEERING, driveValid(DRV_STEER, sg) ? sg : -1, now);
             String gs = "modalità " + dm + " · recupero " + rg + " (abilitazione " + re + ") · potenza " + pw + " · sterzo " + sg
                     + " · pedale " + bp;
             if (!gs.equals(lastDriveState)) {   // solo quando cambia
@@ -1167,11 +1188,11 @@ public final class VehicleClient {
             int mode = Rpc.callInt(v, VS, VS_GET_LAS);
             s.lkaMode = mode;
             int on = mode == 1 ? 0 : mode >= 2 && mode <= 5 ? 1 : -1;
-            s.lka = held(K_LKA, on, now);
+            s.lka = held(SVC_AUTO, K_LKA, on, now);
         }
         if (onePedalConfig == 0) {
             int o = Rpc.callInt(v, VS, VS_GET_OPD);
-            s.opd = held(K_OPD, o == 1 ? 1 : o == 0 ? 0 : -1, now);
+            s.opd = held(SVC_AUTO, K_OPD, o == 1 ? 1 : o == 0 ? 0 : -1, now);
             s.opdInhibit = Rpc.callInt(v, VS, VS_GET_OPD_INHIBIT);
         }
         Diag.put("assistenza.stato", "LKA " + s.lka + " (modo " + s.lkaMode + "), OPD " + s.opd + " (blocco " + s.opdInhibit + ")");
@@ -1196,18 +1217,16 @@ public final class VehicleClient {
         return Float.isNaN(v) ? "velocità non letta" : String.format(java.util.Locale.US, "%.0f km/h", Math.abs(v));
     }
 
-    private void unhold(int key) {
-        synchronized (holds) {
-            holds.remove(key);
-        }
+    private void unhold(String svc, int key) {
+        holds.unhold(svc, key);
     }
 
     public void toggleLka() {
         if (bg == null || lkaBusy) return;
-        int cur = predicted(K_LKA, last.lka);
+        int cur = predicted(SVC_AUTO, K_LKA, last.lka);
         if (cur < 0) return;
         lkaBusy = true;
-        hold(K_LKA, cur == 0 ? 1 : 0);
+        hold(SVC_AUTO, K_LKA, cur == 0 ? 1 : 0);
         bg.post(() -> {
             try {
                 IBinder st = vs();
@@ -1215,7 +1234,7 @@ public final class VehicleClient {
                 int modeBefore = Rpc.callInt(st, VS, VS_GET_LAS);
                 int before = lkaOn(modeBefore);
                 if (before < 0) {
-                    unhold(K_LKA);
+                    unhold(SVC_AUTO, K_LKA);
                     lkaBusy = false;
                     Diag.put("assistenza.comando", "LKA · prima " + modeBefore + " (non disponibile) · nessun comando · " + speedTxt());
                     poll();
@@ -1231,11 +1250,11 @@ public final class VehicleClient {
                     try {
                         int modeAfter = Rpc.callInt(st, VS, VS_GET_LAS);
                         boolean ok = lkaOn(modeAfter) == (turnOn ? 1 : 0);
-                        if (!ok) unhold(K_LKA);
+                        if (!ok) unhold(SVC_AUTO, K_LKA);
                         after = "dopo " + (lkaOn(modeAfter) == 1 ? "acceso" : lkaOn(modeAfter) == 0 ? "spento" : "non disponibile")
                                 + " (modo " + modeAfter + ")" + (ok ? " · ok" : " · NON cambiato: pulsante rimesso com'era");
                     } catch (Exception e) {
-                        unhold(K_LKA);
+                        unhold(SVC_AUTO, K_LKA);
                         after = "rilettura non riuscita: " + e.getClass().getSimpleName();
                     }
                     Diag.put("assistenza.comando", head + " · " + after);
@@ -1243,7 +1262,7 @@ public final class VehicleClient {
                     poll();
                 }, ASSIST_REREAD_MS);
             } catch (Exception e) {
-                unhold(K_LKA);
+                unhold(SVC_AUTO, K_LKA);
                 lkaBusy = false;
                 Diag.error("assistenza.lka", e.toString());
                 forget(BIND_VS);
@@ -1297,18 +1316,18 @@ public final class VehicleClient {
             return ACC_REVERSE;
         }
         if (bg == null || accBusy) return ACC_BUSY;
-        int cur = predicted(K_ACC_TJA, last.accTja);
+        int cur = predicted(SVC_AUTO, K_ACC_TJA, last.accTja);
         if (cur < 0) return ACC_UNAVAILABLE;
         int guess = cur == 4 ? 1 : cur == 1 ? 2 : 4;
         accBusy = true;
-        hold(K_ACC_TJA, guess);
+        hold(SVC_AUTO, K_ACC_TJA, guess);
         boolean posted = bg.post(() -> {
             try {
                 IBinder b = vs();
                 if (b == null) throw new RemoteException("servizio impostazioni dell'auto assente");
                 int before = Rpc.callInt(b, VS, VS_GET_ACC_TJA);
                 if (before != 1 && before != 2 && before != 4) {
-                    unhold(K_ACC_TJA);
+                    unhold(SVC_AUTO, K_ACC_TJA);
                     Diag.put("assistenza.accTja", accText(before) + " · nessun comando · " + speedTxt());
                     accBusy = false;
                     poll();
@@ -1317,14 +1336,14 @@ public final class VehicleClient {
                 // condizioni ricontrollate subito prima del comando, con la marcia letta adesso: nel dubbio no
                 String no = accBlocked();
                 if (no != null) {
-                    unhold(K_ACC_TJA);
+                    unhold(SVC_AUTO, K_ACC_TJA);
                     Diag.put("assistenza.accTja", "rifiutato: " + no + " · " + speedTxt());
                     accBusy = false;
                     poll();
                     return;
                 }
                 int next = before == 4 ? 1 : before == 1 ? 2 : 4;
-                hold(K_ACC_TJA, next);
+                hold(SVC_AUTO, K_ACC_TJA, next);
                 String where = stopped() ? "da fermo" : "in marcia " + speedTxt();
                 Rpc.call(b, VS, VS_SET_ACC_TJA, p -> p.writeInt(next));
                 bg.postDelayed(() -> {
@@ -1332,10 +1351,10 @@ public final class VehicleClient {
                     try {
                         int a = Rpc.callInt(b, VS, VS_GET_ACC_TJA);
                         boolean ok = a == next;
-                        if (!ok) unhold(K_ACC_TJA);   // il pulsante mostra il valore vero
+                        if (!ok) unhold(SVC_AUTO, K_ACC_TJA);   // il pulsante mostra il valore vero
                         after = accText(a) + (ok ? "" : " (NON accettato dall'auto: pulsante rimesso al valore vero)");
                     } catch (Exception e) {
-                        unhold(K_ACC_TJA);
+                        unhold(SVC_AUTO, K_ACC_TJA);
                         after = "rilettura non riuscita: " + e.getClass().getSimpleName();
                     }
                     Diag.put("assistenza.accTja", accText(before) + " → " + after + " · " + where);
@@ -1343,7 +1362,7 @@ public final class VehicleClient {
                     poll();
                 }, ASSIST_REREAD_MS);
             } catch (Exception e) {
-                unhold(K_ACC_TJA);
+                unhold(SVC_AUTO, K_ACC_TJA);
                 accBusy = false;
                 Diag.error("assistenza.accTja", e.toString());
                 forget(BIND_VS);
@@ -1352,7 +1371,7 @@ public final class VehicleClient {
         });
         if (!posted) {   // thread di lavoro chiuso: il pulsante non resta bloccato
             accBusy = false;
-            unhold(K_ACC_TJA);
+            unhold(SVC_AUTO, K_ACC_TJA);
             return ACC_BUSY;
         }
         return ACC_OK;
@@ -1408,10 +1427,10 @@ public final class VehicleClient {
 
     /** Un comando di guida dal pulsante (esito sul thread principale). Vedi setDriveSync. */
     public void setDrive(int kind, int value, String why, DriveDone done) {
-        hold(DRV_KEY[kind], value);
+        hold(SVC_AUTO, DRV_KEY[kind], value);
         driveExec.execute(() -> {
             int[] r = setDriveSync(kind, value, why);
-            if (r[1] != DRV_OK) unhold(DRV_KEY[kind]);
+            if (r[1] != DRV_OK) unhold(SVC_AUTO, DRV_KEY[kind]);
             pollSoon();
             if (done != null) main.post(() -> done.done(r[0], r[1]));
         });
@@ -1587,17 +1606,17 @@ public final class VehicleClient {
     /** One Pedal Drive acceso/spento. Se l'auto lo blocca (in carica, condizioni…) lo stato letto resta com'era. */
     public void toggleOpd() {
         if (bg == null || opdBusy) return;
-        int cur = predicted(K_OPD, last.opd);
+        int cur = predicted(SVC_AUTO, K_OPD, last.opd);
         if (cur < 0) return;
         opdBusy = true;
-        hold(K_OPD, cur == 1 ? 0 : 1);
+        hold(SVC_AUTO, K_OPD, cur == 1 ? 0 : 1);
         bg.post(() -> {
             try {
                 IBinder st = vs();
                 if (st == null) throw new RemoteException("servizio impostazioni veicolo assente");
                 int before = Rpc.callInt(st, VS, VS_GET_OPD);
                 if (before != 0 && before != 1) {
-                    unhold(K_OPD);
+                    unhold(SVC_AUTO, K_OPD);
                     opdBusy = false;
                     Diag.put("assistenza.comando", "OPD · prima " + before + " (non disponibile) · nessun comando · " + speedTxt());
                     poll();
@@ -1611,11 +1630,11 @@ public final class VehicleClient {
                     try {
                         int a = Rpc.callInt(st, VS, VS_GET_OPD);
                         boolean ok = a == next;
-                        if (!ok) unhold(K_OPD);
+                        if (!ok) unhold(SVC_AUTO, K_OPD);
                         after = "dopo " + (a == 1 ? "acceso" : a == 0 ? "spento" : String.valueOf(a)) + " · blocco "
                                 + Rpc.callInt(st, VS, VS_GET_OPD_INHIBIT) + (ok ? " · ok" : " · NON cambiato: pulsante rimesso com'era");
                     } catch (Exception e) {
-                        unhold(K_OPD);
+                        unhold(SVC_AUTO, K_OPD);
                         after = "rilettura non riuscita: " + e.getClass().getSimpleName();
                     }
                     Diag.put("assistenza.comando", head + " · " + after);
@@ -1623,7 +1642,7 @@ public final class VehicleClient {
                     poll();
                 }, ASSIST_REREAD_MS);
             } catch (Exception e) {
-                unhold(K_OPD);
+                unhold(SVC_AUTO, K_OPD);
                 opdBusy = false;
                 Diag.error("assistenza.opd", e.toString());
                 forget(BIND_VS);
@@ -1869,36 +1888,27 @@ public final class VehicleClient {
 
     // ---- pulsanti a commutazione ----------------------------------------------------------------
 
-    private final Map<Integer, long[]> holds = new HashMap<>();   // codice lettura -> {valore, scadenza}
+    /** Letture «tenute» dopo un tocco: chiave servizio + codice (1.0.2, allineamento punto comune 1), vedi HoldMap. */
+    private final HoldMap holds = new HoldMap(HOLD_MS);
+    /** Spazi dei codici che non sono un servizio SAIC: proprietà dell'auto e comandi di guida (K_*), BMS di CarService. */
+    static final String SVC_AUTO = "auto", SVC_BMS = "bms";
 
-    /** Dopo un tocco mostra subito il nuovo stato per qualche secondo, finché l'auto non lo conferma. */
-    private int held(int getCode, int read, long now) {
-        synchronized (holds) {
-            long[] h = holds.get(getCode);
-            if (h == null) return read;
-            if (now < h[1] && read != h[0]) return (int) h[0];
-            holds.remove(getCode);
-            return read;
-        }
+    private int held(String svc, int getCode, int read, long now) {
+        return holds.held(svc, getCode, read, now);
     }
 
-    private int predicted(int getCode, int fallback) {
-        synchronized (holds) {
-            long[] h = holds.get(getCode);
-            return h != null && android.os.SystemClock.uptimeMillis() < h[1] ? (int) h[0] : fallback;
-        }
+    private int predicted(String svc, int getCode, int fallback) {
+        return holds.predicted(svc, getCode, fallback, android.os.SystemClock.uptimeMillis());
     }
 
-    private void hold(int getCode, int value) {
-        synchronized (holds) {
-            holds.put(getCode, new long[]{value, android.os.SystemClock.uptimeMillis() + HOLD_MS});
-        }
+    private void hold(String svc, int getCode, int value) {
+        holds.hold(svc, getCode, value, android.os.SystemClock.uptimeMillis());
     }
 
     /** Commuta: il servizio SWI69 ha solo "cambia stato" (senza argomenti) per il clima, set(1) per le luci. */
     private void press(int bind, String desc, int setCode, boolean withOne, int getCode, int current, String what) {
         if (bg == null) return;
-        if (current == 0 || current == 1) hold(getCode, 1 - current);
+        if (current == 0 || current == 1) hold(desc, getCode, 1 - current);
         bg.post(() -> {
             try {
                 IBinder b = sub(bind);
@@ -1929,7 +1939,7 @@ public final class VehicleClient {
     /** 0.3.5: lunotto termico, separato dal parabrezza (commuta). */
     public void toggleRearDefrost() {
         if (last.rearDefrostOn < 0) return;
-        press(BIND_HVAC, AC, AC_SWITCH_REAR_DEFROST, false, AC_GET_REAR_DEFROST, predicted(AC_GET_REAR_DEFROST, last.rearDefrostOn), "clima.lunotto");
+        press(BIND_HVAC, AC, AC_SWITCH_REAR_DEFROST, false, AC_GET_REAR_DEFROST, predicted(AC, AC_GET_REAR_DEFROST, last.rearDefrostOn), "clima.lunotto");
     }
 
     /**
@@ -1944,12 +1954,10 @@ public final class VehicleClient {
                 IBinder a = sub(BIND_HVAC);
                 if (a == null) return;
                 Rpc.call(a, AC, AC_SET_FAN_DIR, p -> p.writeInt(mode));
-                hold(AC_GET_FAN_DIR, mode);   // tocchi rapidi in ordine
+                hold(AC, AC_GET_FAN_DIR, mode);   // tocchi rapidi in ordine
                 Diag.put("comando.ultimo", "clima.direzione → " + mode);
             } catch (Exception e) {
-                synchronized (holds) {
-                    holds.remove(AC_GET_FAN_DIR);
-                }
+                holds.unhold(AC, AC_GET_FAN_DIR);
                 Diag.error("clima.direzione", e.toString());
                 forget(BIND_HVAC);
             }
@@ -2104,12 +2112,12 @@ public final class VehicleClient {
         if (seats) {
             ls = seatLevel(a, SEAT_DRIVER);
             rs = seatLevel(a, SEAT_PASSENGER);
-            s.seatLeft = held(K_SEAT_L, ls >= 0 && ls <= 3 ? ls : show ? 0 : -1, now);
-            s.seatRight = held(K_SEAT_R, rs >= 0 && rs <= 3 ? rs : show ? 0 : -1, now);
+            s.seatLeft = held(SVC_AUTO, K_SEAT_L, ls >= 0 && ls <= 3 ? ls : show ? 0 : -1, now);
+            s.seatRight = held(SVC_AUTO, K_SEAT_R, rs >= 0 && rs <= 3 ? rs : show ? 0 : -1, now);
         }
         if (wheel) {
             wh = Rpc.callInt(a, AC, AC_GET_WHEEL_HEAT);
-            s.wheelHeat = held(K_WHEEL, wh == 3 ? 1 : 0, now);
+            s.wheelHeat = held(SVC_AUTO, K_WHEEL, wh == 3 ? 1 : 0, now);
         }
         lastSeatRead[0] = ls;
         lastSeatRead[1] = rs;
@@ -2137,9 +2145,7 @@ public final class VehicleClient {
                 int now = seat > 0 ? seatLevel(a, seat) : Rpc.callInt(a, AC, AC_GET_WHEEL_HEAT);
                 boolean changed = now != before;
                 if (!changed) {
-                    synchronized (holds) {
-                        holds.remove(key);
-                    }
+                    holds.unhold(SVC_AUTO, key);
                 }
                 lastComfortCmd = what + " · prima " + before + " · riletto " + now + (changed ? " · ok" : " · NON cambiato: pulsante riportato allo stato reale");
                 Diag.put("comfort.riscaldamento.comando", lastComfortCmd);
@@ -2179,9 +2185,9 @@ public final class VehicleClient {
 
     private void pressSeat(int seat, int key, int current, String what) {
         if (bg == null) return;
-        int cur = predicted(key, current);
+        int cur = predicted(SVC_AUTO, key, current);
         if (cur < 0) return;
-        hold(key, cur == 0 ? 3 : cur - 1);
+        hold(SVC_AUTO, key, cur == 0 ? 3 : cur - 1);
         bg.post(() -> {
             int before = -1;
             try {
@@ -2202,9 +2208,9 @@ public final class VehicleClient {
     /** Volante: acceso ↔ spento con un "premuto", come l'app Clima originale (l'auto usa 3 per acceso). */
     public void toggleWheelHeat() {
         if (bg == null) return;
-        int cur = predicted(K_WHEEL, last.wheelHeat);
+        int cur = predicted(SVC_AUTO, K_WHEEL, last.wheelHeat);
         if (cur < 0) return;
-        hold(K_WHEEL, cur > 0 ? 0 : 1);
+        hold(SVC_AUTO, K_WHEEL, cur > 0 ? 0 : 1);
         bg.post(() -> {
             int before = -1;
             try {
@@ -2230,10 +2236,10 @@ public final class VehicleClient {
     public void stepSeat(boolean driver) {
         if (bg == null) return;
         int key = driver ? K_SEAT_L : K_SEAT_R, seat = driver ? SEAT_DRIVER : SEAT_PASSENGER;
-        int cur = predicted(key, driver ? last.seatLeft : last.seatRight);
+        int cur = predicted(SVC_AUTO, key, driver ? last.seatLeft : last.seatRight);
         if (cur < 0) return;
         int target = (cur + 1) % 4;
-        hold(key, target);
+        hold(SVC_AUTO, key, target);
         if (driver) seatTargetLeft = target; else seatTargetRight = target;
         String what = driver ? "clima.sedileSx" : "clima.sedileDx";
         bg.post(() -> {
@@ -2251,9 +2257,7 @@ public final class VehicleClient {
                 Diag.put("comando.ultimo", what + " · livello " + target + " · pressioni " + presses + " · letto " + now);
                 lastComfortCmd = what + " → livello " + target + " · pressioni " + presses + " · riletto " + now + (now == target ? " · ok" : " · NON raggiunto");
                 if (now != target) {
-                    synchronized (holds) {
-                        holds.remove(key);
-                    }
+                    holds.unhold(SVC_AUTO, key);
                 }
             } catch (Exception e) {
                 Diag.error(what, e.toString());
@@ -2269,9 +2273,9 @@ public final class VehicleClient {
      */
     public void toggleRecirc() {
         if (bg == null) return;
-        int cur = predicted(AC_GET_LOOP, last.loopMode);
+        int cur = predicted(AC, AC_GET_LOOP, last.loopMode);
         if (cur < 0) return;
-        hold(AC_GET_LOOP, cur == 0 ? 1 : cur == 1 ? 2 : 0);   // giro Interno → Esterno → Auto
+        hold(AC, AC_GET_LOOP, cur == 0 ? 1 : cur == 1 ? 2 : 0);   // giro Interno → Esterno → Auto
         bg.post(() -> {
             try {
                 IBinder a = sub(BIND_HVAC);
@@ -2390,7 +2394,7 @@ public final class VehicleClient {
 
     private void chargeCommand(int prop, int shown, int value, String what) {
         if (bg == null) return;
-        hold(prop, shown);
+        hold(SVC_BMS, prop, shown);
         bg.post(() -> {
             boolean sent = bms.setInt(prop, value);
             Diag.put("ricarica.ultimoComando", what + (sent ? " · inviato" : " · non inviato (gestore batteria non pronto)"));
@@ -2401,7 +2405,7 @@ public final class VehicleClient {
     /** 0.4.0 (punto 6): sblocca la presa di ricarica (stesso comando della Gestione ricarica: blocco presa = 2). */
     public void unlockChargingSocket() {
         if (bg == null) return;
-        hold(CarBms.CHRG_LOCK, 2);
+        hold(SVC_BMS, CarBms.CHRG_LOCK, 2);
         bg.post(() -> {
             boolean sent = bms.setInt(CarBms.CHRG_LOCK, 2);
             String ora = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date());

@@ -364,7 +364,19 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             onJump(p, now - startedAt);
             return;
         }
-        if (now - startedAt >= KEEP_ALIVE_MS && now - lastKeepAlive >= KEEP_ALIVE_MS && now - lastLauncherTouch >= 20_000
+        boolean moving = TileFreeze.moving(com.mg4.launcher.svc.VehicleClient.speedKmh());
+        if (getWindowVisibility() == VISIBLE && TileFreeze.needsRevive(now, lastFrameAt, startedAt, moving, reviveAt, reviveRun)) {
+            // 1.0.2 (aggiunta M): fotogramma fermo da più di 20 s in marcia: l'app è bloccata, la si riporta davanti
+            long frozen = now - Math.max(lastFrameAt, startedAt);
+            reviveAt = now;
+            reviveWaiting = true;
+            revives++;
+            reviveRun++;
+            Diag.put("riquadro.app", p + " · fotogramma fermo da " + frozen / 1000 + " s in marcia ("
+                    + Math.round(com.mg4.launcher.svc.VehicleClient.speedKmh()) + " km/h): ripresa senza riaprirla (volta " + revives + ")");
+            setVerifica("✗ " + p + " · bloccata in marcia (fermo da " + frozen / 1000 + " s): ripresa in corso, volta " + revives);
+            keepAlive(now);
+        } else if (now - startedAt >= KEEP_ALIVE_MS && now - lastKeepAlive >= KEEP_ALIVE_MS && now - lastLauncherTouch >= 20_000
                 && getWindowVisibility() == VISIBLE) keepAlive(now);
         postDelayed(watch, JUMP_CHECK_MS);
     }
@@ -388,6 +400,25 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     }
 
     private long lastKeepAlive;
+    /** 1.0.2 (aggiunta M): ultimo fotogramma dell'app, ultima ripresa per blocco (-1 nessuna) e quante in questo avvio. */
+    private long lastFrameAt = -1, reviveAt = -1;
+    private boolean reviveWaiting;
+    /** Riprese di fila: si azzera quando l'app disegna per almeno un minuto senza fermarsi. */
+    private int reviveRun;
+    private long flowSince = -1;
+    private static int revives;
+    private static volatile String verifica = "";
+
+    /** verifica.riquadro (Controllo funzioni). */
+    public static String verificaRiquadro() {
+        return verifica;
+    }
+
+    private static void setVerifica(String v) {
+        if (v.equals(verifica)) return;
+        verifica = v;
+        Diag.put("verifica.riquadro", v);
+    }
 
     private static android.app.Activity activityOf(Context c) {
         while (c instanceof android.content.ContextWrapper) {
@@ -638,6 +669,16 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
 
     @Override
     public void onSurfaceTextureUpdated(SurfaceTexture st) {
+        long nowF = SystemClock.uptimeMillis();
+        if (projection == null && vd != null && reviveWaiting) {
+            reviveWaiting = false;
+            // 1.0.2 (aggiunta M): primo fotogramma dopo una ripresa: l'app si è sbloccata
+            Diag.put("riquadro.app", pkg + " · ripartita dopo la ripresa: fotogramma nuovo " + (nowF - reviveAt) + " ms dopo");
+            setVerifica("✓ " + pkg + " · bloccata in marcia e ripresa senza riaprirla (" + revives + " volte in questo avvio)");
+        }
+        if (lastFrameAt < 0 || nowF - lastFrameAt > TileFreeze.FROZEN_MS) flowSince = nowF;
+        else if (reviveRun > 0 && flowSince >= 0 && nowF - flowSince >= TileFreeze.HEALTHY_MS) reviveRun = 0;
+        lastFrameAt = nowF;
         // 1.1.0: il primo fotogramma vuol dire che Android Auto / CarPlay è partito davvero nel riquadro
         if (projection == null || firstFrame || vd == null) return;
         firstFrame = true;
@@ -1224,6 +1265,13 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             current = new java.lang.ref.WeakReference<>(this);
             startedAt = SystemClock.uptimeMillis();
             lastKeepAlive = startedAt;
+            lastFrameAt = -1;
+            reviveAt = -1;
+            reviveWaiting = false;
+            reviveRun = 0;
+            flowSince = -1;
+            setVerifica("✓ " + pkg + " nel riquadro · controllo del fotogramma attivo (fermo oltre 20 s in marcia → ripresa senza riaprire)"
+                    + (revives > 0 ? " · riprese in questo avvio: " + revives : ""));
             ownFull = false;
             initForwarder(id);
             Diag.put("pip.prova", "riuscita · " + pkg + " · schermo " + id + " · " + w + "×" + h + " · " + (SystemClock.uptimeMillis() - t0) + " ms");

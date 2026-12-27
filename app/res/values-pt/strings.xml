@@ -1127,6 +1127,18 @@
     <string name="news_v201_3" formatted="false">O MG4 Energia abre diretamente, sem o ecrã SAIC intermédio.</string>
     <string name="news_v201_4" formatted="false">Ícones das apps MG4 adaptados ao tema claro e escuro; barra inferior com ícones do mesmo tamanho.</string>
     <string name="news_v201_5" formatted="false">Correções: favoritos do rádio, barra lateral SAIC nas apps originais, licença em Sistema.</string>
+    <string name="news_v202_1" formatted="false">Logótipos de rádio mais precisos para Portugal e associações corrigidas noutros países.</string>
+    <string name="news_v202_2" formatted="false">O tema «Dia Nacional» usa o mesmo país dos logótipos de rádio.</string>
+    <string name="news_v202_3" formatted="false">Luzes na figura do carro: a opção funciona agora corretamente, com a luz de travagem durante a regeneração.</string>
+    <string name="news_v202_4" formatted="false">Pesquisa de estações FM mantendo premidos os botões avançar e recuar do painel de rádio.</string>
+    <string name="news_v202_5" formatted="false">Setas da temperatura sempre coloridas, de dia e de noite.</string>
+    <string name="set_single_player" formatted="false">Um só leitor quando o painel grande está ocupado</string>
+    <string name="set_single_player_sub" formatted="false">A música sob o mapa só se esconde se o leitor já estiver na barra inferior. Com favoritos, apps ou comandos grandes na barra fica</string>
+    <string name="air_glass_only" formatted="false">Só para-brisas</string>
+    <string name="set_fav_only" formatted="false">Alavanca: só estações favoritas</string>
+    <string name="set_fav_only_sub" formatted="false">Com o rádio, avançar e recuar na alavanca passam de uma favorita para a seguinte, por ordem</string>
+    <string name="set_aa_map_sub" formatted="false">Ao ligar o Android Auto, mostra o mapa no painel direito</string>
+    <string name="aa_connect_map" formatted="false">Mapa</string>
     <string name="sec_sounds" formatted="false">Sons</string>
     <string name="sec_sounds_sub" formatted="false">Cliques, fecho, abertura</string>
     <string name="snd_click_label" formatted="false">CLIQUES DOS COMANDOS</string>

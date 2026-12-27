@@ -1127,6 +1127,18 @@
     <string name="news_v201_3" formatted="false">MG4 Energia si apre direttamente, senza la schermata SAIC intermedia.</string>
     <string name="news_v201_4" formatted="false">Icone delle app MG4 adattate al tema chiaro e scuro; barra in basso con icone della stessa misura.</string>
     <string name="news_v201_5" formatted="false">Correzioni: preferiti della radio, barra laterale SAIC nelle app originali, licenza in Sistema.</string>
+    <string name="news_v202_1" formatted="false">Loghi radio più precisi per il Portogallo e abbinamenti corretti negli altri paesi.</string>
+    <string name="news_v202_2" formatted="false">Il tema «Festa del Paese» usa lo stesso paese dei loghi radio.</string>
+    <string name="news_v202_3" formatted="false">Luci sulla figura dell\'auto: l\'opzione ora funziona correttamente, con la luce di stop durante il recupero.</string>
+    <string name="news_v202_4" formatted="false">Ricerca delle stazioni FM tenendo premuti i tasti avanti e indietro del riquadro radio.</string>
+    <string name="news_v202_5" formatted="false">Frecce della temperatura sempre colorate, di giorno e di notte.</string>
+    <string name="set_single_player" formatted="false">Un solo player quando il grande è occupato</string>
+    <string name="set_single_player_sub" formatted="false">La musica sotto la mappa si nasconde solo se il player è già nella barra in basso. Con preferiti, app o comandi grandi nella barra resta</string>
+    <string name="air_glass_only" formatted="false">Solo parabrezza</string>
+    <string name="set_fav_only" formatted="false">Levetta: solo stazioni preferite</string>
+    <string name="set_fav_only_sub" formatted="false">Con la radio, avanti e indietro della levetta passano da una preferita all\'altra, in ordine</string>
+    <string name="set_aa_map_sub" formatted="false">Al collegamento di Android Auto mostra la mappa nel pannello di destra</string>
+    <string name="aa_connect_map" formatted="false">Mappa</string>
     <string name="sec_sounds" formatted="false">Suoni</string>
     <string name="sec_sounds_sub" formatted="false">Click, blocco, sblocco</string>
     <string name="snd_click_label" formatted="false">CLIC DEI COMANDI</string>

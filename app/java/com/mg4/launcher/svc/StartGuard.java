@@ -170,6 +170,7 @@ public final class StartGuard {
     /** Apre la finestra di avvio (accensione o risveglio dello schermo). */
     public static synchronized void openWindow(Context c, String why) {
         markProcess();
+        if (why != null && why.startsWith("accensione")) Front.ignition();   // 1.0.2 (aggiunta H)
         if (!HomeMode.active(c)) {
             Diag.put("avvio.homeRipresa", "no (" + HomeMode.reason(c) + ")");
             return;

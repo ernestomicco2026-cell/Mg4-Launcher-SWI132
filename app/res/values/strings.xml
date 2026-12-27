@@ -1127,6 +1127,18 @@
     <string name="news_v201_3" formatted="false">MG4 Energia opens directly, without the intermediate SAIC screen.</string>
     <string name="news_v201_4" formatted="false">MG4 app icons follow the light and dark theme; bottom bar icons all have the same size.</string>
     <string name="news_v201_5" formatted="false">Fixes: radio favourites, SAIC side bar in the original apps, license in System.</string>
+    <string name="news_v202_1" formatted="false">More accurate radio logos for Portugal and corrected matches in other countries.</string>
+    <string name="news_v202_2" formatted="false">The \"National Day\" theme uses the same country as the radio logos.</string>
+    <string name="news_v202_3" formatted="false">Lights on the car figure: the option now works correctly, with the brake light during regeneration.</string>
+    <string name="news_v202_4" formatted="false">FM station search by holding the forward and back buttons in the radio panel.</string>
+    <string name="news_v202_5" formatted="false">Temperature arrows always coloured, by day and by night.</string>
+    <string name="set_single_player" formatted="false">Single player when the large panel is busy</string>
+    <string name="set_single_player_sub" formatted="false">Music under the map is hidden only if the player is already in the bottom bar. With favourites, apps or large controls in the bar it stays</string>
+    <string name="air_glass_only" formatted="false">Windscreen only</string>
+    <string name="set_fav_only" formatted="false">Stalk: favourite stations only</string>
+    <string name="set_fav_only_sub" formatted="false">With the radio, the stalk forward and back buttons move from one favourite to the next, in order</string>
+    <string name="set_aa_map_sub" formatted="false">When Android Auto connects, show the map in the right panel</string>
+    <string name="aa_connect_map" formatted="false">Map</string>
     <string name="sec_sounds" formatted="false">Sounds</string>
     <string name="sec_sounds_sub" formatted="false">Clicks, lock, unlock</string>
     <string name="snd_click_label" formatted="false">CONTROL CLICKS</string>

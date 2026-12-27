@@ -1,7 +1,7 @@
 {
-  "version": "1.0.1",
-  "apk": "releases/MG4Launcher-SWI132-1.0.1.apk",
-  "size": 3573007,
-  "notes": "Nuova opzione «Margini ridotti» in Aspetto e lingua. Con la Radio attiva, un tocco sul riquadro multimediale apre MG4 Radio. MG4 Energia si apre direttamente quando sostituisce l'app Energia originale. Icone delle app MG4 adattate al tema chiaro e scuro. Voce Licenza in Sistema e correzioni varie.",
-  "sha256": "18276930a29ce28590fdaaf9cae1e06d63708a3a6217d53e43ae066b0ffb1f65"
+  "version": "1.0.2",
+  "apk": "releases/MG4Launcher-SWI132-1.0.2.apk",
+  "size": 3618063,
+  "notes": "Loghi radio più precisi e Festa del Paese sul paese dei loghi. Luci e stop sulla figura dell'auto. Ricerca FM tenendo premuti avanti e indietro. Nome della stazione nel riquadro radio grande. Nuove opzioni: un solo player, mappa al collegamento di Android Auto. «Solo parabrezza» nel clima, nuove icone del ricircolo. Correzioni: barra del consumo all'avvio, retromarcia all'accensione e tasto Home, temperature delle gomme in marcia, ripresa in pausa, app nel riquadro mappe, home di riserva di Android.",
+  "sha256": "c076b2e7ab04aed7651d3fb7dbe8300eaf33b4fdc368394b382d68ad2d7fc148"
 }

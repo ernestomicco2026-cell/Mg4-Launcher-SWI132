@@ -196,6 +196,7 @@ public final class BootAccessibility extends AccessibilityService {
         VehicleEvents.start();   // 0.5.8 (SWI68 1.3.8 / SWI69 0.6.9): marcia e ricarica wireless anche con il launcher in secondo piano
         Studio.start(this);   // 0.5.8 (SWI68 1.3.7, punti 8A, 8B, 9): studi in sola lettura
         StudioGuida.start();   // 1.0.1 (punto 4b): abbaglianti automatici e cartelli, solo letture
+        StudioTasti.start(this);   // 1.0.2 (punto 9): tasti ★ e salvavita, solo letture
         RetroNet.start(this);   // 0.5.8 (SWI68 1.3.8, punto 13): rete di sicurezza della retromarcia
         Front.start();   // 0.6.1 (SWI68 1.4.0, punto 1): regola «mai sopra una telecamera» (uscita dalla R anche in secondo piano)
         WirelessCharge.start(this);   // 0.5.8 (SWI68 1.3.8, punto 11A): icona della ricarica wireless (spenta di serie)
@@ -203,6 +204,7 @@ public final class BootAccessibility extends AccessibilityService {
         Diag.put("avvio.accessibilita", "attivo");
         ReverseReturn.init(this, null);
         HomeMode.checkExpiry(this);
+        HomeMode.startCommonWatch(this);   // 1.0.2 (aggiunta G): officina comune con MG4 Store
         StartGuard.openWindow(this, "accensione");
         // 0.5.4 (SWI68 1.3.4): dock di sistema d'accordo con l'opzione (spenta = valore di prima rimesso, se era rimasto il nostro)
         new Thread(() -> DockHide.sync(this, "avvio"), "mg4-dock").start();

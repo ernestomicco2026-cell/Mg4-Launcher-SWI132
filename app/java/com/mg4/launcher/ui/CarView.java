@@ -234,6 +234,17 @@ public final class CarView extends View {
         invalidate();
     }
 
+    private boolean stopOn;
+    private final Paint stopPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private float stopX = Float.NaN, stopY, stopR;
+
+    /** 1.0.2 (punto 3b): luce di stop sulla figura (solo estetica, consumo negativo). */
+    public void setStop(boolean on) {
+        if (on == stopOn) return;
+        stopOn = on;
+        invalidate();
+    }
+
     /** 0.5.5: fari e frecce per la figura con «Luci e gomme» accesa; beam -1 torna al disegno di prima. */
     public void setFigure(int beam, int leverNow) {
         int lv = leverNow < 0 ? 0 : leverNow;
@@ -331,7 +342,21 @@ public final class CarView extends View {
         } else if (lights) {
             drawLights(c, s, left, top);
         }
+        if (stopOn && beamLevel >= 0) drawStop(c, s, left, top);
         if (lever > 0 && blinkOn) drawTurn(c, s, left, top);
+    }
+
+    /** 1.0.2: luce di stop rossa sul fanale posteriore (rosso della palette, DANGER E5484D). */
+    private void drawStop(Canvas c, float s, float left, float top) {
+        float x = left + 905f * s, y = top + 104f * s, r = 46 * s;
+        if (x != stopX || y != stopY || r != stopR) {   // gradiente rifatto solo se cambia la misura
+            stopX = x;
+            stopY = y;
+            stopR = r;
+            stopPaint.setShader(new RadialGradient(x, y, r, new int[]{0xF0E5484D, 0x77E5484D, 0x00E5484D}, new float[]{0f, 0.45f, 1f},
+                    Shader.TileMode.CLAMP));
+        }
+        c.drawCircle(x, y, r, stopPaint);
     }
 
     /** 0.5.5: fascio davanti al faro; abbaglianti più lungo e più chiaro. */

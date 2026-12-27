@@ -714,6 +714,24 @@ public final class Prefs {
         sp.edit().putBoolean("pannelloMappeFinestra", b).apply();
     }
 
+    /** 1.0.2 (aggiunta F): levetta avanti/indietro solo tra le stazioni preferite (spenta di serie). */
+    public boolean favOnly() {
+        return sp.getBoolean("levettaPreferite", false);
+    }
+
+    public void setFavOnly(boolean b) {
+        sp.edit().putBoolean("levettaPreferite", b).apply();
+    }
+
+    /** 1.0.2 (aggiunta B, issue SWI69 #21): un solo player quando il pannello grande mostra la mappa (spenta di serie). */
+    public boolean singlePlayer() {
+        return sp.getBoolean("playerUnico", false);
+    }
+
+    public void setSinglePlayer(boolean b) {
+        sp.edit().putBoolean("playerUnico", b).apply();
+    }
+
     /** 0.3.9 (SWI68 1.2.0, issue SWI69 #2): tocco nel riquadro dell'app: true = comanda l'app (di serie), false = tutto schermo. */
     public boolean pipTouchControl() {
         return sp.getBoolean("riquadroToccoComanda", true);
@@ -732,6 +750,18 @@ public final class Prefs {
      * 0.5.8 (SWI68 1.3.7, punto 8C): al collegamento del telefono Android Auto / CarPlay va nel riquadro mappe invece che a tutto
      * schermo. SPENTA di serie (tutto schermo, come prima). Vale solo con il riquadro del launcher (aaWindow).
      */
+    /**
+     * 1.0.2 (aggiunta Q, PR #85 di rocchellid sulla SWI68): al collegamento di Android Auto il pannello di destra passa
+     * alla mappa di MG4 Link. Spenta di serie, solo con MG4 Link installato.
+     */
+    public boolean aaConnectMap() {
+        return sp.getBoolean("aaCollegamentoMappa", false);
+    }
+
+    public void setAaConnectMap(boolean b) {
+        sp.edit().putBoolean("aaCollegamentoMappa", b).apply();
+    }
+
     public boolean aaConnectTile() {
         return sp.getBoolean("aaCollegamentoRiquadro", false);
     }

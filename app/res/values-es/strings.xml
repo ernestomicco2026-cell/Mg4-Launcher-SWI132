@@ -1127,6 +1127,18 @@
     <string name="news_v201_3" formatted="false">MG4 Energia se abre directamente, sin la pantalla SAIC intermedia.</string>
     <string name="news_v201_4" formatted="false">Iconos de las apps MG4 adaptados al tema claro y oscuro; barra inferior con iconos del mismo tamaño.</string>
     <string name="news_v201_5" formatted="false">Correcciones: favoritos de la radio, barra lateral SAIC en las apps originales, licencia en Sistema.</string>
+    <string name="news_v202_1" formatted="false">Logotipos de radio más precisos para Portugal y asociaciones corregidas en otros países.</string>
+    <string name="news_v202_2" formatted="false">El tema «Fiesta nacional» usa el mismo país que los logotipos de radio.</string>
+    <string name="news_v202_3" formatted="false">Luces en la figura del coche: la opción ahora funciona correctamente, con la luz de freno durante la regeneración.</string>
+    <string name="news_v202_4" formatted="false">Búsqueda de emisoras FM manteniendo pulsados los botones adelante y atrás del panel de radio.</string>
+    <string name="news_v202_5" formatted="false">Flechas de temperatura siempre en color, de día y de noche.</string>
+    <string name="set_single_player" formatted="false">Un solo reproductor cuando el panel grande está ocupado</string>
+    <string name="set_single_player_sub" formatted="false">La música bajo el mapa se oculta solo si el reproductor ya está en la barra inferior. Con favoritos, apps o mandos grandes en la barra se queda</string>
+    <string name="air_glass_only" formatted="false">Solo parabrisas</string>
+    <string name="set_fav_only" formatted="false">Palanca: solo emisoras favoritas</string>
+    <string name="set_fav_only_sub" formatted="false">Con la radio, adelante y atrás de la palanca pasan de una favorita a otra, en orden</string>
+    <string name="set_aa_map_sub" formatted="false">Al conectar Android Auto, muestra el mapa en el panel derecho</string>
+    <string name="aa_connect_map" formatted="false">Mapa</string>
     <string name="sec_sounds" formatted="false">Sonidos</string>
     <string name="sec_sounds_sub" formatted="false">Clics, bloqueo, desbloqueo</string>
     <string name="snd_click_label" formatted="false">CLICS DE CONTROLES</string>

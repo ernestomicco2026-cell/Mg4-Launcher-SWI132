@@ -71,8 +71,71 @@ public final class RetroLogic {
             if (g != Integer.MIN_VALUE) lastBadGear = g;
             return false;
         }
+        lastGearAt = now;
         if (g == REVERSE) {
             if (reverse) return false;
+            // 1.0.2 (aggiunta H, issue SWI68 #79): all'accensione l'auto può dare per un attimo la R. Nei primi secondi
+            // una R conta solo se confermata: seconda lettura R ad almeno 500 ms, o telecamera davvero davanti
+            if (bootAt >= 0 && now - bootAt < STARTUP_MS && !lastTopCamera) {   // telecamera già davanti: R vera, subito
+                if (pendingRAt < 0) {
+                    pendingRAt = now;
+                    return false;
+                }
+                if (now - pendingRAt < CONFIRM_MS) return false;
+                avvioR = "confermata: seconda lettura R dopo " + (now - pendingRAt) + " ms";
+                long at = pendingRAt;
+                pendingRAt = -1;
+                startReverse(at);
+                return false;
+            }
+            startReverse(now);
+            return false;
+        }
+        if (pendingRAt >= 0) {   // lettura diversa da R: la R dell'accensione non è confermata
+            avvioR = "scartata: dopo " + (now - pendingRAt) + " ms la marcia letta è " + gearName(g);
+            pendingRAt = -1;
+            pendingEndAt = now;   // per prudenza i 3 s dopo valgono lo stesso (il launcher si era fatto da parte)
+        }
+        if (!reverse) return false;
+        reverse = false;
+        reverseEndAt = now;
+        endOver(now);
+        return true;
+    }
+
+    /** 1.0.2 (aggiunta H): finestra dell'accensione, conferma della R, marcia vecchia. */
+    public static final long STARTUP_MS = 15_000, CONFIRM_MS = 500, STALE_MS = 3000;
+    long bootAt = -1, pendingRAt = -1, lastGearAt = -1, pendingEndAt = -1;
+    /** Ultimo esito della R all'accensione (confermata/scartata e perché), null se nessuna; letto e azzerato da takeAvvioR. */
+    String avvioR;
+
+    /** Accensione (finestra di avvio di StartGuard): apre la finestra in cui una R va confermata. */
+    public void boot(long now) {
+        bootAt = now;
+    }
+
+    public String takeAvvioR() {
+        String r = avvioR;
+        avvioR = null;
+        return r;
+    }
+
+    /** R dell'accensione in attesa di conferma. */
+    public boolean reversePending() {
+        return pendingRAt >= 0;
+    }
+
+    /** In R da più di STALE_MS senza una lettura nuova della marcia: va riletta subito. */
+    public boolean gearStale(long now) {
+        return reverse && lastGearAt >= 0 && now - lastGearAt > STALE_MS;
+    }
+
+    static String gearName(int g) {
+        return g == PARK ? "P" : g == REVERSE ? "R" : g == 3 ? "N" : g == 4 ? "D" : String.valueOf(g);
+    }
+
+    private void startReverse(long now) {
+        {
             reverse = true;
             reverseAt = now;
             reverseEndAt = -1;
@@ -87,13 +150,7 @@ public final class RetroLogic {
                 responderMs = 0;
                 seenInReverse.add(lastTop);
             }
-            return false;
         }
-        if (!reverse) return false;
-        reverse = false;
-        reverseEndAt = now;
-        endOver(now);
-        return true;
     }
 
     /**
@@ -146,6 +203,14 @@ public final class RetroLogic {
      */
     public void top(String pkg, boolean camera, boolean ours, boolean system, long now) {
         if (pkg == null || system) return;
+        if (camera && pendingRAt >= 0) {   // 1.0.2 (aggiunta H): telecamera davvero davanti = R vera
+            avvioR = "confermata: telecamera davanti (" + pkg + ")";
+            long at = pendingRAt;
+            pendingRAt = -1;
+            lastTop = pkg;
+            lastTopCamera = true;
+            startReverse(at);
+        }
         if (lastTopCamera && !camera && reverse) cameraGoneAt = now;   // 1.4.3 (punto 3): la telecamera è sparita
         if (camera) cameraGoneAt = -1;
         lastTop = pkg;
@@ -284,7 +349,9 @@ public final class RetroLogic {
      */
     public String blockReason(long now, boolean reverseNow, String top, boolean topCamera, boolean user) {
         if (reverseNow || reverse) return "leva in R";
+        if (pendingRAt >= 0) return "leva in R (da confermare, accensione)";
         if (reverseEndAt >= 0 && now - reverseEndAt < AFTER_R_MS) return "uscita dalla R da " + (now - reverseEndAt) + " ms";
+        if (pendingEndAt >= 0 && now - pendingEndAt < AFTER_R_MS) return "uscita dalla R non confermata da " + (now - pendingEndAt) + " ms";
         if (user) return null;   // fuori dalla R i comandi toccati dall'utente funzionano
         String t = top != null ? top : lastTop;
         boolean cam = top != null ? topCamera : lastTopCamera;
@@ -297,6 +364,16 @@ public final class RetroLogic {
     /** d) il tasto Home porta al launcher? (fuori dalla R e dai 3 s dopo: sempre, anche con una telecamera davanti) */
     public boolean homeAllowed(long now, boolean reverseNow) {
         return !(reverseNow || reverse) && !(reverseEndAt >= 0 && now - reverseEndAt < AFTER_R_MS);
+    }
+
+    /**
+     * 1.0.2 (aggiunta H, issue SWI68 #79): il tasto Home riporta SEMPRE il launcher davanti, tranne quando la marcia
+     * letta in quel momento è R E una telecamera è davvero visibile (mai coprire la telecamera in una R vera).
+     * Ritorna null se può, altrimenti il motivo.
+     */
+    public static String homeBlock(int gearReadNow, boolean cameraVisible) {
+        if (gearReadNow == REVERSE && cameraVisible) return "marcia letta adesso R e telecamera visibile";
+        return null;
     }
 
     void startOver(long now) {
@@ -338,6 +415,8 @@ public final class RetroLogic {
         cameraGoneAt = closedNoticeAt = -1;
         reverses = overTimes = cleanedAfterEnd = 0;
         lastBadGear = Integer.MIN_VALUE;
+        bootAt = pendingRAt = lastGearAt = pendingEndAt = -1;
+        avvioR = null;
         overMaxMs = 0;
         overSince = -1;
     }

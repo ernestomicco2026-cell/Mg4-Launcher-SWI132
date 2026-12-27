@@ -1127,6 +1127,18 @@
     <string name="news_v201_3" formatted="false">MG4 Energia, arada SAIC ekranı olmadan doğrudan açılır.</string>
     <string name="news_v201_4" formatted="false">MG4 uygulama simgeleri açık ve koyu temaya uyum sağlar; alt çubuktaki simgeler aynı boyuttadır.</string>
     <string name="news_v201_5" formatted="false">Düzeltmeler: radyo favorileri, orijinal uygulamalarda SAIC yan çubuğu, Sistem bölümünde lisans.</string>
+    <string name="news_v202_1" formatted="false">Portekiz için daha doğru radyo logoları ve diğer ülkelerde düzeltilmiş eşleşmeler.</string>
+    <string name="news_v202_2" formatted="false">\"Ulusal Bayram\" teması radyo logolarıyla aynı ülkeyi kullanır.</string>
+    <string name="news_v202_3" formatted="false">Araç görselindeki ışıklar: seçenek artık doğru çalışıyor, rejenerasyon sırasında fren lambası yanar.</string>
+    <string name="news_v202_4" formatted="false">Radyo panelindeki ileri ve geri düğmelerini basılı tutarak FM istasyon arama.</string>
+    <string name="news_v202_5" formatted="false">Sıcaklık okları gündüz ve gece her zaman renkli.</string>
+    <string name="set_single_player" formatted="false">Büyük panel doluyken tek oynatıcı</string>
+    <string name="set_single_player_sub" formatted="false">Haritanın altındaki müzik yalnızca oynatıcı zaten alt çubuktaysa gizlenir. Çubukta favoriler, uygulamalar veya büyük kontroller varsa kalır</string>
+    <string name="air_glass_only" formatted="false">Yalnızca ön cam</string>
+    <string name="set_fav_only" formatted="false">Kumanda kolu: yalnızca favori istasyonlar</string>
+    <string name="set_fav_only_sub" formatted="false">Radyoda kumanda kolunun ileri ve geri tuşları sırayla bir favoriden diğerine geçer</string>
+    <string name="set_aa_map_sub" formatted="false">Android Auto bağlandığında haritayı sağ panelde göster</string>
+    <string name="aa_connect_map" formatted="false">Harita</string>
     <string name="sec_sounds" formatted="false">Sesler</string>
     <string name="sec_sounds_sub" formatted="false">Tık, kilitleme, açma</string>
     <string name="snd_click_label" formatted="false">KONTROL TIKLARI</string>

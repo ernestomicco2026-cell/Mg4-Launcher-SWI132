@@ -188,6 +188,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         // avvio all'accensione: servizio di accessibilità, scadenza officina, riconferma della home predefinita
         com.mg4.launcher.svc.StartGuard.markProcess();
         com.mg4.launcher.svc.HomeMode.checkExpiry(getApplicationContext());
+        com.mg4.launcher.svc.HomeMode.startCommonWatch(getApplicationContext());   // 1.0.2 (aggiunta G)
         com.mg4.launcher.svc.HomeMode.diag(getApplicationContext());
         new Thread(() -> {
             com.mg4.launcher.svc.BootAccessibility.ensureEnabled(getApplicationContext());
@@ -241,7 +242,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     private void askOfficina() {
         android.content.Context app = getApplicationContext();
-        if (!com.mg4.launcher.svc.HomeMode.officina(app)) {
+        // 1.0.2 (aggiunta G): si chiede solo per l'officina del launcher; quella comune la gestisce MG4 Store
+        if (!com.mg4.launcher.svc.HomeMode.localOfficina(app)) {
             officinaAsked = false;
             return;
         }
@@ -561,8 +563,31 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
                 + " · app MG4 con la variante giusta " + n[0] + (n[1].isEmpty() ? "" : " · senza meta-data: " + n[1])
                 + (wrong ? " · variante sbagliata: " + n[2] : "") + " · " + sb + (bad == null ? "" : " · " + bad));
         com.mg4.launcher.svc.Diag.put("verifica.margini", home.marginReport());
+        com.mg4.launcher.svc.Diag.put("verifica.frecce", home.arrowsReport());   // 1.0.2 (punto 7)
+        com.mg4.launcher.svc.Diag.put("verifica.playerUnico", home.singlePlayerReport());   // 1.0.2 (aggiunta B)
+        com.mg4.launcher.svc.Diag.put("verifica.aaMappa", home.aaMapReport());   // 1.0.2 (aggiunta Q)
+        com.mg4.launcher.svc.Diag.put("verifica.consumoBarra", home.powerBarReport());   // 1.0.2 (aggiunta D)
+        logGesti();   // 1.0.2 (aggiunta N)
+        com.mg4.launcher.svc.Diag.put("verifica.levettaPreferite", com.mg4.launcher.svc.WheelKeys.favAvailability());   // 1.0.2 (aggiunta F)
+        String mv = com.mg4.launcher.svc.MediaClient.mediaVerifica();   // 1.0.2 (aggiunta K)
+        com.mg4.launcher.svc.Diag.put("verifica.media", mv.isEmpty() ? "✓ nessuna ripresa in questo avvio (la riga media.avvio dice se era in pausa allo spegnimento)" : mv);
         logKeys();
     };
+
+    /**
+     * 1.0.2 (aggiunta N, issue SWI133 #6): verifica.gesti. In Impostazioni → Gesti ci sono le voci «Menu rapido» e
+     * «Indietro galleggiante», uguali alla SWI68; il tasto del gesto è tra i riquadri della tendina.
+     */
+    private void logGesti() {
+        Prefs p = prefs;
+        if (p == null) return;
+        boolean swipe = com.mg4.launcher.svc.EdgeGestures.mg4SwipeActive(this);
+        boolean tile = p.panelTiles().contains(Prefs.TP_GESTURE);
+        com.mg4.launcher.svc.Diag.put("verifica.gesti", "✓ voci presenti in Impostazioni → Gesti: Menu rapido " + (p.quickMenu() ? "acceso" : "spento")
+                + ", Indietro galleggiante " + (p.floatingBack() ? "acceso" : "spento")
+                + " · tasto del gesto nella tendina: " + (tile ? "tra i riquadri scelti" : "non scelto (si aggiunge in Riquadri della tendina)")
+                + (swipe ? " · MG4 Swipe attivo: i nostri gesti restano spenti" : ""));
+    }
 
     /** 1.0.1 (regola «X e ingranaggio»): riga verifica.tasti con i tasti della regola visibili adesso. */
     private void logKeys() {
@@ -573,6 +598,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.2":
+                return new int[]{R.string.news_v202_1, R.string.news_v202_2, R.string.news_v202_3, R.string.news_v202_4, R.string.news_v202_5};
             case "1.0.1":
                 return new int[]{R.string.news_v201_1, R.string.news_v201_2, R.string.news_v201_3, R.string.news_v201_4, R.string.news_v201_5};
             case "1.0.0":
@@ -837,6 +864,9 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         super.onPause();
     }
 
+    /** 1.0.2 (aggiunta H): ultimo tasto Home permesso (uptime), per non togliersi da davanti subito dopo. */
+    private static long homeOkAt = -100_000;
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -844,7 +874,12 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         front = new java.lang.ref.WeakReference<>(this);
         // 1.4.1 (punto 10a) / 1.4.2 (punto 1): con la leva in R il launcher non resta davanti (all'accensione Android lo
         // rimette davanti da solo, è la home): si toglie subito, e basta (la telecamera la apre l'auto)
-        if (!wrongFirmware && com.mg4.launcher.svc.RetroNet.reverseNow()) {
+        boolean homeJustAllowed = android.os.SystemClock.uptimeMillis() - homeOkAt < 2000;
+        if (!wrongFirmware && homeJustAllowed && com.mg4.launcher.svc.RetroNet.reverseNow()) {
+            // 1.0.2 (aggiunta H): Home premuto e nessuna telecamera visibile: il launcher resta davanti anche se la R è
+            // ancora creduta (marcia vecchia o R falsa dell'accensione)
+            com.mg4.launcher.svc.Diag.put("retro.home", "Home premuto in R creduta senza telecamera visibile: launcher resta davanti");
+        } else if (!wrongFirmware && com.mg4.launcher.svc.RetroNet.reverseNow()) {
             // 1.4.3 (punto 3): se l'auto ha appena chiuso la telecamera (marcia letta in ritardo) non si toglie subito
             if (com.mg4.launcher.svc.RetroNet.shouldLeaveFront()) {
                 boolean back;
@@ -1004,7 +1039,10 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         }
         // 1.4.2 (punto 1e): fuori dalla R il tasto Home porta sempre qui, anche sopra una telecamera; la telecamera del
         // tasto 360 non è più protetta dalla regola
-        if (intent != null && intent.hasCategory(Intent.CATEGORY_HOME)) com.mg4.launcher.svc.Front.noteHome();   // 0.6.3: solo il vero Home
+        if (intent != null && intent.hasCategory(Intent.CATEGORY_HOME)) {   // 0.6.3: solo il vero Home
+            // 1.0.2 (aggiunta H, issue SWI68 #79): Home riporta sempre il launcher, tranne R letta adesso + telecamera visibile
+            if (com.mg4.launcher.svc.Front.noteHome()) homeOkAt = android.os.SystemClock.uptimeMillis();
+        }
         // tasto Home: torna sempre alla schermata principale
         // 0.4.0 (punto 3): con il launcher già davanti chiude anche ogni popup aperto (Clima, Comfort, Guida,
         // conferme, elenchi, avvisi)

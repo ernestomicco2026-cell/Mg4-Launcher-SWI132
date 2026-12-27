@@ -20,7 +20,7 @@ import com.mg4.launcher.ui.Cam360;
  * controllo «retromarcia». Le regole stanno in {@link RetroLogic}; la sicurezza della telecamera in {@link CameraGuard}.
  */
 public final class RetroNet {
-    private static volatile Context app;
+    static volatile Context app;
     private static volatile Handler h;
     private static volatile String lastResponderLogged = "";
     private static volatile boolean shownLogged;
@@ -363,6 +363,13 @@ public final class RetroNet {
         Diag.put("retro.primaMarcia", "accensione con la R: launcher già davanti prima che la marcia fosse letta");
         if (shouldLeaveFront()) launcherResumedInReverse(c, com.mg4.launcher.MainActivity.moveBackIfFront(), false);
         else launcherResumedInReverse(c, false, true);
+    }
+
+    /** 1.0.2 (aggiunta H): una telecamera come finestra sopra le altre è visibile adesso (MG4 Camera Mod, MG4 Vista). */
+    static boolean cameraWindowVisible() {
+        synchronized (Front.LOGIC) {
+            return Front.LOGIC.lastTopCamera;
+        }
     }
 
     /** MainActivity.onPause: il launcher non è più davanti. */

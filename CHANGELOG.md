@@ -4,6 +4,21 @@
 
 ## Italiano
 
+#### 1.0.1
+Novità
+- Opzione «Margini ridotti» in Impostazioni › Aspetto e lingua, spenta di serie: meno spazio intorno ai riquadri, la home occupa meglio lo schermo
+- Con la Radio attiva, un tocco sul riquadro multimediale (fuori dai tasti) apre MG4 Radio, se è installata. Stazione e sorgente non cambiano
+- MG4 Energia si apre direttamente dal riquadro dell'auto e dall'elenco app quando sostituisce l'app Energia originale, senza la schermata SAIC che compariva per un attimo
+- Voce «Licenza» in Impostazioni › Sistema: GNU GPL-3.0 o successive, indirizzo del codice sorgente, parti di terzi e testo completo della licenza, leggibile anche senza internet
+
+Correzioni
+- Icone: le app MG4 mostrano l'icona chiara col tema chiaro e quella scura col tema scuro; le scorciatoie alle app esterne nella barra in basso hanno la stessa misura delle altre icone
+- Barra grande: le scorciatoie Radio e Impostazioni restano, come nella barra normale
+- Preferiti della radio: si scorrono con il dito, senza far partire una stazione per sbaglio
+- Barra laterale SAIC: si nasconde solo nelle app esterne, nelle app SAIC originali resta
+- Ingranaggi della tendina e dell'elenco app nel formato comune a tutte le app MG4
+- Diagnostica più precisa: retromarcia contata solo per la versione in uso, nessun cambio di stazione segnalato per il solo nome RDS, verifica dell'avvio ripetuta dopo 60 s se Android sta ancora finendo la prima configurazione
+
 #### 1.0.0
 Correzioni
 - Avvio: tolta la schermata di attesa dei primi secondi. Derivava da MG4Dash e, con entrambe le app installate, può essere la causa del blocco sul logo MG segnalato da due auto. Nei primi secondi ora si vede la schermata di attesa di Android
@@ -521,6 +536,21 @@ il pannello Mappa mostra le indicazioni del telefono e apre CarPlay / Android Au
 </details>
 
 ## English
+
+#### 1.0.1
+New
+- "Reduced margins" option in Settings › Appearance and language, off by default: less space around the panels, so the home screen makes better use of the display
+- With the Radio playing, a tap on the media panel (outside the buttons) opens MG4 Radio, if installed. Station and source do not change
+- MG4 Energia opens directly from the car panel and the app list when it replaces the original Energy app, without the SAIC screen that used to flash briefly
+- "License" item in Settings › System: GNU GPL-3.0 or later, source code address, third-party parts and the full license text, readable even offline
+
+Fixes
+- Icons: MG4 apps show their light icon with the light theme and their dark icon with the dark theme; shortcuts to external apps in the bottom bar have the same size as the other icons
+- Large bar: the Radio and Settings shortcuts stay, as in the normal bar
+- Radio favourites: they scroll with your finger, without starting a station by mistake
+- SAIC side bar: hidden only in external apps, it stays in the original SAIC apps
+- Gear buttons of the quick panel and of the app list in the format shared by all MG4 apps
+- More accurate diagnostics: reverse counted only for the version in use, no station change reported for a new RDS name alone, start-up check repeated after 60 s if Android is still finishing its first setup
 
 #### 1.0.0
 Fixes

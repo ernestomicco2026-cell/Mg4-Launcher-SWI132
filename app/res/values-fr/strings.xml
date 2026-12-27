@@ -1127,6 +1127,18 @@
     <string name="news_v201_3" formatted="false">MG4 Energia s\'ouvre directement, sans l\'écran SAIC intermédiaire.</string>
     <string name="news_v201_4" formatted="false">Icônes des apps MG4 adaptées au thème clair et sombre ; barre du bas avec des icônes de même taille.</string>
     <string name="news_v201_5" formatted="false">Corrections : favoris de la radio, barre latérale SAIC dans les apps d’origine, licence dans Système.</string>
+    <string name="news_v202_1" formatted="false">Logos radio plus précis pour le Portugal et associations corrigées dans les autres pays.</string>
+    <string name="news_v202_2" formatted="false">Le thème « Fête nationale » utilise le même pays que les logos radio.</string>
+    <string name="news_v202_3" formatted="false">Feux sur l\'illustration de la voiture : l\'option fonctionne désormais correctement, avec le feu stop pendant la récupération.</string>
+    <string name="news_v202_4" formatted="false">Recherche des stations FM en maintenant les boutons suivant et précédent du panneau radio.</string>
+    <string name="news_v202_5" formatted="false">Flèches de température toujours en couleur, de jour comme de nuit.</string>
+    <string name="set_single_player" formatted="false">Un seul lecteur quand le grand panneau est occupé</string>
+    <string name="set_single_player_sub" formatted="false">La musique sous la carte n\'est masquée que si le lecteur est déjà dans la barre du bas. Avec favoris, apps ou grandes commandes dans la barre, elle reste</string>
+    <string name="air_glass_only" formatted="false">Pare-brise seul</string>
+    <string name="set_fav_only" formatted="false">Commodo : stations favorites uniquement</string>
+    <string name="set_fav_only_sub" formatted="false">Avec la radio, suivant et précédent du commodo passent d\'une favorite à l\'autre, dans l\'ordre</string>
+    <string name="set_aa_map_sub" formatted="false">À la connexion d\'Android Auto, affiche la carte dans le panneau de droite</string>
+    <string name="aa_connect_map" formatted="false">Carte</string>
     <string name="sec_sounds" formatted="false">Sons</string>
     <string name="sec_sounds_sub" formatted="false">Clics, verrouillage, déverrouillage</string>
     <string name="snd_click_label" formatted="false">CLICS DES COMMANDES</string>

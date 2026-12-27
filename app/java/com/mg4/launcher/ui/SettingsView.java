@@ -1753,7 +1753,10 @@ public final class SettingsView extends FrameLayout {
         else if ("offline".equals(state)) st.append('\n').append(L.s(R.string.logos_offline));
         else if ("error".equals(state)) st.append('\n').append(L.s(R.string.logos_error));
         LinearLayout btns = Ui.row(c);
-        TextView upd = button(c, L.s(R.string.btn_update), v -> lp.refresh(true));
+        TextView upd = button(c, L.s(R.string.btn_update), v -> {
+            com.mg4.launcher.svc.StationLogos.clearCurrent("Aggiorna nelle impostazioni");   // 1.0.2 (aggiunta J): anche la cache
+            lp.refresh(true);
+        });
         upd.setEnabled(!lp.isBusy());
         upd.setAlpha(lp.isBusy() ? 0.4f : 1f);
         btns.addView(upd);
@@ -2053,11 +2056,35 @@ public final class SettingsView extends FrameLayout {
             srcSel.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
         card.addView(row(c, L.s(R.string.set_sources), L.s(R.string.set_sources_sub), srcSel, false));
+        // 1.0.2 (aggiunta Q, PR #85 di rocchellid): al collegamento di Android Auto mostra la mappa (solo con MG4 Link)
+        if (mg4Link) {
+            card.addView(row(c, L.s(R.string.set_aa_connect), L.s(R.string.set_aa_map_sub),
+                    choices(c, new String[]{L.s(R.string.off), L.s(R.string.aa_connect_map)}, prefs.aaConnectMap() ? 1 : 0, i -> {
+                        boolean on = i == 1;
+                        if (on == prefs.aaConnectMap()) return;
+                        prefs.setAaConnectMap(on);
+                        com.mg4.launcher.svc.Diag.put("impostazioni.aaMappa", on ? "accesa" : "spenta");
+                        reshow();
+                    }), false));
+        }
         // 0.3.9 (SWI68 1.2.0, issue #55): ripresa dell'audio all'accensione (solo con l'auto davvero accesa, una volta per viaggio)
         card.addView(row(c, L.s(R.string.set_resume_audio), L.s(R.string.set_resume_audio_sub), toggle(c, prefs.resumeAudio(), on -> {
             prefs.setResumeAudio(on);
             com.mg4.launcher.svc.Diag.put("media.ripresa", "opzione \"Riprendi l'audio all'accensione\" " + (on ? "accesa" : "spenta"));
         }), false));
+        // 1.0.2 (aggiunta B, issue SWI69 #21): un solo player quando il pannello grande mostra la mappa
+        card.addView(row(c, L.s(R.string.set_single_player), L.s(R.string.set_single_player_sub), toggle(c, prefs.singlePlayer(), on -> {
+            prefs.setSinglePlayer(on);
+            com.mg4.launcher.svc.Diag.put("impostazioni.playerUnico", "«Un solo player quando il grande è occupato» " + (on ? "accesa" : "spenta"));
+            host.settingsChanged(true);
+        }), false));
+        // 1.0.2 (aggiunta F): levetta solo tra le preferite; voce nascosta dove i tasti li gestisce l'auto (regola delle
+        // voci non supportate)
+        if (com.mg4.launcher.svc.WheelKeys.favAvailable())
+            card.addView(row(c, L.s(R.string.set_fav_only), L.s(R.string.set_fav_only_sub), toggle(c, prefs.favOnly(), on -> {
+                prefs.setFavOnly(on);
+                com.mg4.launcher.svc.Diag.put("verifica.levettaPreferite", com.mg4.launcher.svc.WheelKeys.favAvailability());
+            }), false));
         // 0.5.6 (SWI69 0.6.6): tasti avanti/indietro imparati nel Controllo funzioni, con «Azzera» (si torna ai tasti di serie)
         int[] wk = com.mg4.launcher.svc.WheelKeys.learnedCodes();
         boolean anyKey = wk[0] != Integer.MIN_VALUE || wk[1] != Integer.MIN_VALUE;
@@ -2358,13 +2385,7 @@ public final class SettingsView extends FrameLayout {
                     }), true));
         }
         col.addView(card, topFull(14));
-        LinearLayout ac = card(c);
-        ac.addView(row(c, L.s(R.string.set_temp_arrows), L.s(R.string.set_temp_arrows_sub),
-                toggle(c, prefs.tempArrowsColored(), on -> {
-                    prefs.setTempArrowsColored(on);
-                    host.settingsChanged(true);
-                }), true));
-        col.addView(ac, topFull(14));
+        // 1.0.2 (punto 7): frecce della temperatura sempre colorate, la voce «Frecce colorate» non serve più
     }
 
     /** 1.4.4: click dei comandi e jingle di blocco/sblocco, con prova. Preferenze in Prefs. */

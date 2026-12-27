@@ -1127,6 +1127,18 @@
     <string name="news_v201_3" formatted="false">MG4 Energia otwiera się bezpośrednio, bez pośredniego ekranu SAIC.</string>
     <string name="news_v201_4" formatted="false">Ikony aplikacji MG4 dopasowane do jasnego i ciemnego motywu; dolny pasek z ikonami tej samej wielkości.</string>
     <string name="news_v201_5" formatted="false">Poprawki: ulubione stacje radiowe, pasek boczny SAIC w oryginalnych aplikacjach, licencja w sekcji System.</string>
+    <string name="news_v202_1" formatted="false">Dokładniejsze logo stacji dla Portugalii i poprawione dopasowania w innych krajach.</string>
+    <string name="news_v202_2" formatted="false">Motyw „Święto narodowe” używa tego samego kraju co logo stacji radiowych.</string>
+    <string name="news_v202_3" formatted="false">Światła na grafice auta: opcja działa teraz poprawnie, ze światłem stopu podczas odzyskiwania energii.</string>
+    <string name="news_v202_4" formatted="false">Wyszukiwanie stacji FM przez przytrzymanie przycisków dalej i wstecz w panelu radia.</string>
+    <string name="news_v202_5" formatted="false">Strzałki temperatury zawsze kolorowe, w dzień i w nocy.</string>
+    <string name="set_single_player" formatted="false">Jeden odtwarzacz, gdy duży panel jest zajęty</string>
+    <string name="set_single_player_sub" formatted="false">Muzyka pod mapą znika tylko wtedy, gdy odtwarzacz jest już na dolnym pasku. Gdy na pasku są ulubione, aplikacje lub duże przyciski, zostaje</string>
+    <string name="air_glass_only" formatted="false">Tylko przednia szyba</string>
+    <string name="set_fav_only" formatted="false">Dźwignia: tylko ulubione stacje</string>
+    <string name="set_fav_only_sub" formatted="false">Przy radiu przyciski dalej i wstecz na dźwigni przechodzą kolejno między ulubionymi stacjami</string>
+    <string name="set_aa_map_sub" formatted="false">Po połączeniu Android Auto pokaż mapę w prawym panelu</string>
+    <string name="aa_connect_map" formatted="false">Mapa</string>
     <string name="sec_sounds" formatted="false">Dźwięki</string>
     <string name="sec_sounds_sub" formatted="false">Kliki, blokada, otwarcie</string>
     <string name="snd_click_label" formatted="false">KLIKNIĘCIA STEROWANIA</string>

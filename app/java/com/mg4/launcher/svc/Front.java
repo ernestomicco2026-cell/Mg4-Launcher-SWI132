@@ -63,6 +63,7 @@ public final class Front {
      */
     public static void noteGear(int gear) {
         boolean was, now, ended;
+        String avvioR;
         RetroLogic.Ended snap = null;
         int bad;
         boolean first;
@@ -73,13 +74,21 @@ public final class Front {
             was = LOGIC.reverse();
             ended = LOGIC.gear(gear, uptime());
             now = LOGIC.reverse();
+            avvioR = LOGIC.takeAvvioR();
             if (ended) snap = LOGIC.ended();   // 1.4.4: dati della R presi qui, prima che una R nuova li azzeri
             bad = LOGIC.lastBadGear != badBefore ? LOGIC.lastBadGear : Integer.MIN_VALUE;
         }
         if (bad != Integer.MIN_VALUE && bad != 0 && bad != -1)
             Diag.put("retro.marciaScartata", "codice di marcia " + bad + " fuori da 1–4: non conta né per iniziare né per finire una R");
+        if (avvioR != null) {
+            Diag.put("retro.avvioR", "R all'accensione " + avvioR);
+            lastAvvioR = avvioR;
+            verificaRetro();
+        }
         if (was != now) RetroNet.gearChanged(now);
         if (first && now) H.post(RetroNet::firstGearIsReverse);   // 1.0.0: accensione con la R inserita
+        // 1.0.2 (aggiunta H): R dell'accensione confermata dopo: stesso controllo dell'accensione con la R inserita
+        else if (!was && now && avvioR != null && avvioR.startsWith("confermata")) H.post(RetroNet::firstGearIsReverse);
         if (ended) RetroNet.reverseEnded(snap);   // 1.4.3: dopo le letture delle finestre in corso
         // sicurezza della telecamera: controllo a riposo a ogni passaggio in P (non a ogni lettura)
         if (RetroLogic.validGear(gear)) {
@@ -113,9 +122,21 @@ public final class Front {
     /** Leva in R: l'ultima marcia valida dice R (una lettura non valida non fa finire la R). */
     static boolean reverse() {
         int g = gearNow();
+        // 1.0.2 (aggiunta H): «in R» da più di 3 s senza una lettura nuova: si rilegge subito dal servizio
+        boolean stale;
+        synchronized (LOGIC) {
+            stale = LOGIC.gearStale(uptime());
+        }
+        if (stale && testGear == null) {
+            int fresh = freshGear();
+            if (RetroLogic.validGear(fresh)) g = fresh;
+        }
         noteGear(g);
         synchronized (LOGIC) {
-            return g == REVERSE || LOGIC.reverse();
+            // 1.0.2 (aggiunta H): una R dell'accensione ancora da confermare non avvia la retro (conteggi, telecamera,
+            // passaggio all'originale) ma per prudenza il launcher si fa da parte lo stesso finché non arriva la
+            // conferma o una lettura diversa; il tasto Home ha la sua regola (homeAllowed)
+            return g == REVERSE || LOGIC.reverse() || LOGIC.reversePending();
         }
     }
 
@@ -142,11 +163,48 @@ public final class Front {
         }
     }
 
-    /** d) il tasto Home porta al launcher adesso? (fuori dalla R e dai 3 s dopo: sempre) */
+    /**
+     * d) il tasto Home porta al launcher adesso? 1.0.2 (aggiunta H, issue SWI68 #79): SEMPRE, tranne quando la marcia
+     * letta in questo momento è R E una telecamera è davvero visibile. Log retro.home.
+     */
     public static boolean homeAllowed() {
-        boolean r = reverse();
-        synchronized (LOGIC) {
-            return LOGIC.homeAllowed(uptime(), r);
+        int g = freshGear();
+        if (!RetroLogic.validGear(g)) g = gearNow();
+        noteGear(g);
+        boolean cam = false;
+        Context c = RetroNet.app;
+        if (g == REVERSE && c != null) {
+            // quando arriva il tasto Home il launcher può essere già davanti: conta anche la telecamera che era davanti
+            // fino a un attimo prima o che è ancora nella pila delle attività (nel dubbio: telecamera visibile)
+            String t = top(c);
+            cam = Cameras.isCamera(c, t) || RetroNet.cameraWindowVisible() || RetroNet.cameraInStack();
+        }
+        String why = RetroLogic.homeBlock(g, cam);
+        lastHome = why == null ? "launcher davanti" : "launcher non davanti (" + why + ")";
+        verificaRetro();
+        Diag.put("retro.home", why == null ? "Home premuto: launcher davanti · marcia " + RetroLogic.gearName(g)
+                + (g == REVERSE ? " ma nessuna telecamera visibile" : "") : "Home premuto: launcher NON davanti · " + why);
+        return why == null;
+    }
+
+    private static volatile String lastAvvioR = "nessuna R all'accensione", lastHome = "nessun Home premuto";
+
+    /** 1.0.2 (aggiunta H): verifica.retro con le regole nuove e gli ultimi esiti. */
+    static void verificaRetro() {
+        Diag.put("verifica.retro", "✓ R all'accensione: conta solo se confermata (seconda lettura dopo 500 ms o telecamera davanti) · ultima: "
+                + lastAvvioR + " · Home: sempre davanti tranne R letta adesso + telecamera visibile · ultimo Home: " + lastHome
+                + " · marcia vecchia in R (oltre 3 s): riletta dal servizio · il launcher non apre né chiude telecamere");
+    }
+
+    /** 1.0.2 (aggiunta H): marcia letta adesso dal servizio (non il valore salvato), Integer.MIN_VALUE se non si legge. */
+    static int freshGear() {
+        java.util.function.IntSupplier t = testGear;
+        if (t != null) return t.getAsInt();
+        try {
+            VehicleClient v = SelfCheck.vehicle();
+            return v == null ? Integer.MIN_VALUE : v.gearNow();
+        } catch (Throwable e) {
+            return Integer.MIN_VALUE;
         }
     }
 
@@ -157,12 +215,16 @@ public final class Front {
         }
     }
 
-    /** d) tasto Home (intent HOME del sistema) fuori dalla R: la protezione del tasto 360 finisce. */
-    public static void noteHome() {
-        boolean r = reverse();
+    /**
+     * d) tasto Home (intent HOME del sistema): se porta il launcher davanti, la protezione del tasto 360 finisce.
+     * Restituisce l'esito di homeAllowed (una sola lettura e una sola riga retro.home per pressione).
+     */
+    public static boolean noteHome() {
+        boolean ok = homeAllowed();
         synchronized (LOGIC) {
-            if (LOGIC.homeAllowed(uptime(), r)) LOGIC.homePressed();
+            if (ok) LOGIC.homePressed();
         }
+        return ok;
     }
 
     /** true se si può; altrimenti scrive front.bloccato e non fa niente. */
@@ -263,6 +325,17 @@ public final class Front {
             return new Object[]{r[0], r[1]};
         } catch (Throwable e) {
             return new Object[]{true, "non letto (" + e.getClass().getSimpleName() + ")"};
+        }
+    }
+
+    /**
+     * 1.0.2 (aggiunta H, issue SWI68 #79): accensione (finestra di avvio di StartGuard). Nei 15 s dopo, una R letta va
+     * confermata (seconda lettura R ad almeno 500 ms o telecamera davanti); un riavvio del launcher a metà viaggio non
+     * apre la finestra.
+     */
+    public static void ignition() {
+        synchronized (LOGIC) {
+            LOGIC.boot(uptime());
         }
     }
 

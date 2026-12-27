@@ -54,4 +54,19 @@ public final class HomeRule {
     public static boolean newLauncher(java.util.Collection<String> others, java.util.Collection<String> seen) {
         return !others.isEmpty() && (seen == null || !seen.containsAll(others));
     }
+
+    /**
+     * 1.0.2 (aggiunta P): la home attuale è la prima configurazione di Android (com.android.provision). Con priorità alta
+     * vince sulla home predefinita scelta, quindi riconfermare la nostra non basta. Si spegne la sua schermata (come fa
+     * Android stesso a configurazione finita) solo se: è davvero provision, la configurazione risulta finita, c'è la home
+     * di riserva di Android e il launcher è attivo come home. Restituisce null se si spegne, altrimenti il motivo per
+     * lasciarla.
+     */
+    public static String provisionBlock(String current, boolean setupDone, boolean riserva, boolean active) {
+        if (!"com.android.provision".equals(current)) return "la home attuale non è la prima configurazione di Android";
+        if (!active) return "launcher non attivo come home";
+        if (!setupDone) return "prima configurazione di Android non finita";
+        if (!riserva) return "manca la home di riserva di Android";
+        return null;
+    }
 }
