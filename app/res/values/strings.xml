@@ -87,8 +87,8 @@
     <string name="home_default_sub" formatted="false">MG4 Launcher opens at power-on and with the Home button</string>
     <string name="home_default_off_sub" formatted="false">Off: the original MG home is used</string>
     <string name="officina_until_sub">Service mode until %1$s</string>
-    <string name="officina_title" formatted="false">Service mode</string>
-    <string name="officina_sub" formatted="false">For a few days the car uses the original MG home, then the launcher comes back by itself</string>
+    <string name="officina_title" formatted="false">Service mode (all MG4 apps)</string>
+    <string name="officina_sub" formatted="false">Brings back the original MG apps and stops updates and notices of all MG4 apps.</string>
     <string name="days_1" formatted="false">1 day</string>
     <string name="days_3" formatted="false">3 days</string>
     <string name="days_7" formatted="false">7 days</string>
@@ -105,9 +105,9 @@
     <string name="confirm_home_off_title" formatted="false">Use the original MG home?</string>
     <string name="confirm_home_off_msg" formatted="false">The MG home becomes the default, also at power-on. The MG home does not list MG4 Launcher among its apps: to come back you will need a computer (adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity). If you only need it for a few days, use Service mode: the launcher comes back by itself.</string>
     <string name="confirm_officina_title" formatted="false">Turn on service mode?</string>
-    <string name="confirm_officina_msg">Until %1$s the car will use the original MG home and updates will be paused. When it expires, MG4 Launcher comes back by itself, as before.</string>
+    <string name="confirm_officina_msg">Until %1$s, for all MG4 apps:\n• the original MG apps come back (home, climate, energy, radio)\n• no updates, news or notices\n• the launcher does not come back to the front by itself\nAt the end everything goes back as it was.</string>
     <string name="officina_active_title" formatted="false">Service mode is on</string>
-    <string name="officina_active_msg">Service mode is on until %1$s. Do you want to turn it off?</string>
+    <string name="officina_active_msg">Service mode is on for all MG4 apps until %1$s. Do you want to end it?</string>
     <string name="set_ui_size" formatted="false">CONTROL SIZE</string>
     <string name="ui_size_normal" formatted="false">Normal</string>
     <string name="ui_size_large" formatted="false">Large</string>
@@ -1216,4 +1216,27 @@
     <string name="news_v139_2" formatted="false">The wireless charging icon appears by itself, next to Bluetooth and Wi-Fi, when the phone is charging or there is a warning</string>
     <string name="news_v139_3" formatted="false">Default navigator: «Other app…» now also lists CarPlay / Android Auto apps (like MG4CPlay) and «Show all apps»</string>
     <string name="news_v139_4" formatted="false">New «ADB debugging» item in Settings → System (with the MG4 ADB app). In reverse the backup camera comes after 1.5 seconds</string>
+    <string name="officina_until_time">On until %1$s at %2$s</string>
+    <string name="btn_terminate" formatted="false">End</string>
+    <string name="officina_open_store" formatted="false">Open MG4 Store</string>
+    <string name="chart_title" formatted="false">Consumption chart</string>
+    <string name="chart_sub" formatted="false">Consumption in kWh/100 km since switch-on, with regenerative braking below zero.</string>
+    <string name="chart_in_car" formatted="false">In the car panel</string>
+    <string name="chart_in_media" formatted="false">In the media panel</string>
+    <string name="chart_foot">since switch-on · average %1$s kWh/100 km</string>
+    <string name="chart_foot_wait" formatted="false">since switch-on · the average appears after the first metres</string>
+    <string name="usb_tracks_title" formatted="false">Tracks on the USB stick</string>
+    <string name="bar_music_title" formatted="false">Music in the bottom bar</string>
+    <string name="bar_music_sub" formatted="false">With \"Only if not already on the home screen\" the climate buttons use the whole bar when the Media panel is open.</string>
+    <string name="bar_music_always" formatted="false">Always</string>
+    <string name="bar_music_not_home" formatted="false">Only if not already on the home screen</string>
+    <string name="news_v203_1" formatted="false">Right steering-wheel stalk working again: next, previous and play/pause on radio, USB and Bluetooth.</string>
+    <string name="news_v203_2" formatted="false">More accurate radio logos: no generic logos, and DAB logos are saved only when reliable.</string>
+    <string name="news_v203_3" formatted="false">Link with MG4 Radio: the home screen and the app show the same station, favourites and logos.</string>
+    <string name="news_v203_4" formatted="false">Consumption chart (contributed by rocchellid): Consumption tab, in the car panel or in the Media panel, as you prefer.</string>
+    <string name="news_v203_5" formatted="false">List of USB tracks in the right panel: tap one to play it.</string>
+    <string name="news_v203_6" formatted="false">New bottom bar option: the music can give way to the climate buttons when it is already on the home screen.</string>
+    <string name="news_v203_7" formatted="false">Service mode shared by all MG4 apps: one switch for all of them.</string>
+    <string name="chart_in_tab" formatted="false">\"Consumption\" tab</string>
+    <string name="tab_chart" formatted="false">Consumption</string>
 </resources>

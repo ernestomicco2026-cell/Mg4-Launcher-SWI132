@@ -515,6 +515,11 @@ public final class DayNight {
     private static volatile boolean appliedOk = true;
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
 
+    /** 1.0.3: tema voluto (scelta manuale o automatico del launcher), per la chiave mg4_tema. */
+    public static Boolean wantedDay(Context c) {
+        return wanted(c);
+    }
+
     private static Boolean wanted(Context c) {
         String mode = c.getApplicationContext().getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getString("theme", "auto");
         return "giorno".equals(mode) ? Boolean.TRUE : "notte".equals(mode) ? Boolean.FALSE : applied;
@@ -582,6 +587,7 @@ public final class DayNight {
             modeTxt = " · tema SAIC " + SKIN_MODE_KEY + " " + modeBefore + " · scrittura non riuscita " + e.getClass().getSimpleName();
         }
         Boolean day = wanted(c);
+        ThemeShare.write(c, day, why);   // 1.0.3 (punto 4, ALLEGATO 2): tema per le altre app MG4 (Settings.Global mg4_tema)
         if (day == null) {
             Diag.put("tema.sistema", "alle " + at + " · " + why + modeTxt);
             return;

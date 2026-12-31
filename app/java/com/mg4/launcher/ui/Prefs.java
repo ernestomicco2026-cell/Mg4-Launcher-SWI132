@@ -723,6 +723,28 @@ public final class Prefs {
         sp.edit().putBoolean("levettaPreferite", b).apply();
     }
 
+    /** 1.0.3 (punto 5B): grafico dei consumi: spento (di serie), nel riquadro dell'auto, nel pannello media. */
+    public static final String CHART_OFF = "spento", CHART_TAB = "scheda", CHART_CAR = "auto", CHART_MEDIA = "media";
+
+    public String chartPos() {
+        String v = sp.getString("graficoConsumi", CHART_OFF);
+        return CHART_TAB.equals(v) || CHART_CAR.equals(v) || CHART_MEDIA.equals(v) ? v : CHART_OFF;
+    }
+
+    public void setChartPos(String v) {
+        sp.edit().putString("graficoConsumi", v).apply();
+    }
+
+    /** 1.0.3 (punto 7, SWI69 #25): musica nella barra in basso: sempre (di serie) o solo se non è già nella home. */
+    public String barMusic() {
+        String v = sp.getString("musicaBarra", com.mg4.launcher.svc.BarMusicRule.ALWAYS);
+        return com.mg4.launcher.svc.BarMusicRule.NOT_IN_HOME.equals(v) ? v : com.mg4.launcher.svc.BarMusicRule.ALWAYS;
+    }
+
+    public void setBarMusic(String v) {
+        sp.edit().putString("musicaBarra", v).apply();
+    }
+
     /** 1.0.2 (aggiunta B, issue SWI69 #21): un solo player quando il pannello grande mostra la mappa (spenta di serie). */
     public boolean singlePlayer() {
         return sp.getBoolean("playerUnico", false);

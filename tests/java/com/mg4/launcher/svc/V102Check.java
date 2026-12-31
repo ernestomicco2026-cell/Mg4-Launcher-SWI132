@@ -68,9 +68,12 @@ public final class V102Check {
         eq("su un confine di parola", LogoMatch.prefix(files, "radiocomercialrock", "Rádio Comercial Rock"), "radiocomercial");
         eq("senza nome trasmesso: niente", LogoMatch.prefix(files, "rtl1025traffic", null), null);
         Map<String, Integer> two = new HashMap<>(files);
+        // 1.0.3 (punto 2): «radio» da sola è una parola generica e non è più un candidato; due candidati veri restano ambigui
         two.put("radio", 1);
         two.put("radiocom", 1);
-        eq("due candidati: nessun logo", LogoMatch.prefix(two, "radiocomercialrock", "Radio Comercial Rock"), null);
+        eq("solo «radio» in più: non conta (parola generica)", LogoMatch.prefix(two, "radiocomercialrock", "Radio Comercial Rock"), "radiocomercial");
+        two.put("radiocomercialrock", 1);
+        eq("due candidati: nessun logo", LogoMatch.prefix(two, "radiocomercialrockhits", "Radio Comercial Rock Hits"), null);
         eq("logo ereditato: stessa immagine, altra stazione", String.valueOf(LogoMatch.inherited("dab_1", 77, "dab_2", 77)), "true");
         eq("stessa stazione: non ereditato", String.valueOf(LogoMatch.inherited("dab_1", 77, "dab_1", 77)), "false");
         eq("immagine nuova: non ereditato", String.valueOf(LogoMatch.inherited("dab_1", 77, "dab_2", 78)), "false");

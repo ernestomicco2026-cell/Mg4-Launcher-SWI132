@@ -56,6 +56,9 @@ public final class Festive {
 
     // ---- quale tema adesso ----------------------------------------------------------------------------------------------
 
+    /** 1.0.3: giri (o pezzi) di decorazione saltati per misure non valide (verifica.temaFeste). */
+    static volatile long skipped;
+
     /** «Prova»: tema mostrato fino a previewUntil (uptime). */
     private static volatile int previewTheme = NONE;
     private static volatile long previewUntil;
@@ -139,7 +142,7 @@ public final class Festive {
         return new Object[]{ok, txt};
     }
 
-    private static String KEY_OR(int t) {
+    static String KEY_OR(int t) {
         return t == NONE ? "nessuno" : KEY[t];
     }
 
@@ -618,8 +621,10 @@ public final class Festive {
                     case HALLOWEEN: {
                         int hc = col;
                         float hr = 4.2f * d * (day ? 2.2f : 3f);
-                        halo.setShader(new RadialGradient(x, y + 6 * d, hr, ((day ? 0x33 : 0x55) << 24) | (hc & 0xFFFFFF), hc & 0xFFFFFF, Shader.TileMode.CLAMP));
-                        cv.drawCircle(x, y + 6 * d, hr, halo);
+                        if (FestiveSafe.ok(hr)) {   // 1.0.3: mai un RadialGradient con raggio 0, negativo o NaN
+                            halo.setShader(new RadialGradient(x, y + 6 * d, hr, ((day ? 0x33 : 0x55) << 24) | (hc & 0xFFFFFF), hc & 0xFFFFFF, Shader.TileMode.CLAMP));
+                            cv.drawCircle(x, y + 6 * d, hr, halo);
+                        } else skipped++;
                         bulb.setColor(hc);
                         cv.drawOval(x - 5.5f * d, y + 1.5f * d, x + 5.5f * d, y + 10.5f * d, bulb);
                         bulb.setColor(GRASS);
@@ -647,6 +652,10 @@ public final class Festive {
     private static void bulbAt(Canvas cv, float x, float y, float d, boolean day, int col) {
         float br = 4.2f * d, hr = br * (day ? 2.4f : 3.2f);
         int ha = day ? 0x40 : 0x66;
+        if (!FestiveSafe.ok(hr)) {   // 1.0.3: raggio non valido, niente alone e niente lucina in questo giro
+            skipped++;
+            return;
+        }
         halo.setShader(new RadialGradient(x, y, hr, (ha << 24) | (col & 0xFFFFFF), col & 0xFFFFFF, Shader.TileMode.CLAMP));
         cv.drawCircle(x, y, hr, halo);
         bulb.setColor(day ? 0xFF8A9099 : 0xFF6B7078);
@@ -958,11 +967,17 @@ public final class Festive {
         }
 
         void draw(Canvas cv, float d, float rad, boolean day, Rect[] skip) {
+            // 1.0.3 (crash SWI68 2.0.2, «radius must be > 0»): raggio o densità non validi = questo giro non si disegna
+            if (!FestiveSafe.ok(rad, d)) {
+                skipped++;
+                return;
+            }
             long t0 = System.nanoTime();
             for (int i = 0; i < n; i++) {
                 if (until[i] < 0 || (ax[i] == 0 && ay[i] == 0)) continue;
                 float x = ax[i] + (float) Math.cos(ph[i]) * rad * 0.45f, y = ay[i] + (float) Math.sin(ph[i] * 1.3f) * rad * 0.25f;
                 if (inside(skip, x, y, rad)) continue;   // mai sopra la telecamera o l'app nel riquadro
+                if (Float.isNaN(x) || Float.isNaN(y) || Float.isInfinite(x) || Float.isInfinite(y)) continue;
                 if (i < 2) {   // leggero alone viola
                     glow.setShader(new RadialGradient(x, y, rad * 2.2f, ((day ? 0x14 : 0x26) << 24) | (VIOLET & 0xFFFFFF), VIOLET & 0xFFFFFF, Shader.TileMode.CLAMP));
                     cv.drawCircle(x, y, rad * 2.2f, glow);
@@ -1041,6 +1056,10 @@ public final class Festive {
         }
 
         void draw(Canvas cv, float d, float rad, long now, Rect[] skip) {
+            if (!FestiveSafe.ok(rad, d)) {   // 1.0.3: come i pipistrelli
+                skipped++;
+                return;
+            }
             long t0 = System.nanoTime();
             p.setStrokeWidth(Math.max(1, 1.6f * d));
             for (int i = 0; i < n; i++) {

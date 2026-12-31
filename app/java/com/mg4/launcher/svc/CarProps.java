@@ -431,6 +431,38 @@ public final class CarProps {
         }
     }
 
+    /** 1.0.3 (studio fine viaggio): booleano su un'area, null se non leggibile. Sola lettura, nessuna riga nel log. */
+    public Boolean getBoolAreaQuiet(int prop, int area) {
+        if (unsupported.contains(prop) || denied.contains(prop)) return null;
+        try {
+            Object p = pm();
+            if (p == null) return null;
+            return (Boolean) p.getClass().getMethod("getBooleanProperty", int.class, int.class).invoke(p, prop, area);
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /** 1.0.3 (studio fine viaggio): vettore di interi su un'area (es. stato delle porte), null se non leggibile. */
+    public int[] getIntVecQuiet(int prop, int area) {
+        if (unsupported.contains(prop) || denied.contains(prop)) return null;
+        try {
+            Object p = pm();
+            if (p == null) return null;
+            Object v = p.getClass().getMethod("getIntArrayProperty", int.class, int.class).invoke(p, prop, area);
+            if (v instanceof int[]) return (int[]) v;
+            if (v instanceof Integer[]) {
+                Integer[] a = (Integer[]) v;
+                int[] o = new int[a.length];
+                for (int i = 0; i < a.length; i++) o[i] = a[i] == null ? Integer.MIN_VALUE : a[i];
+                return o;
+            }
+            return null;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     /** 0.5.8 (SWI69 0.6.8): decimale per un'area, senza righe nel log; NaN se non leggibile (studio dei finestrini). */
     public float getFloatQuiet(int prop, int areaId) {
         if (unsupported.contains(prop) || denied.contains(prop)) return Float.NaN;

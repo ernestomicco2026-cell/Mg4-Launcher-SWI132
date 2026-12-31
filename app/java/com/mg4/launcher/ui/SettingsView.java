@@ -1265,6 +1265,16 @@ public final class SettingsView extends FrameLayout {
                                 }), false));
             }
         }
+        // 1.0.3 (punto 5B, contributo di rocchellid): grafico dei consumi. Sulla SWI132 potenza e velocità arrivano dal
+        // CarService (CarPropertyManager): la voce c'è sempre (senza uno dei due dati resterebbe nascosta)
+        String[] chv = {Prefs.CHART_OFF, Prefs.CHART_TAB, Prefs.CHART_CAR, Prefs.CHART_MEDIA};
+        String[] chn = {L.s(R.string.off), L.s(R.string.chart_in_tab), L.s(R.string.chart_in_car), L.s(R.string.chart_in_media)};
+        card.addView(rowBelow(c, L.s(R.string.chart_title), L.s(R.string.chart_sub),
+                choices(c, chn, Math.max(0, java.util.Arrays.asList(chv).indexOf(prefs.chartPos())), i -> {
+                    prefs.setChartPos(chv[i]);
+                    Diag.put("consumi.grafico", "scelta: " + new String[]{"spento", "scheda Consumi", "nel riquadro dell'auto", "nel pannello media"}[i]);
+                    host.settingsChanged(true);
+                }), false));
         if (!prefs.carPanel()) {
             String[] sv = {Prefs.SIDE_CLOCK, Prefs.SIDE_MAP, Prefs.SIDE_MEDIA, Prefs.SIDE_PHONE};
             String[] sn = {L.s(R.string.side_clock), L.s(R.string.tab_map), L.s(R.string.tab_media), L.s(R.string.tile_phone)};
@@ -1509,7 +1519,18 @@ public final class SettingsView extends FrameLayout {
             tileRow.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
         // 1.2.3: tre pulsanti sotto il testo (in tedesco la riga diventava troppo alta)
-        card.addView(rowBelow(c, L.s(R.string.set_tile), L.s(R.string.set_tile_sub), tileRow, true));
+        card.addView(rowBelow(c, L.s(R.string.set_tile), L.s(R.string.set_tile_sub), tileRow, !Prefs.TILE_MEDIA.equals(tile)));
+        // 1.0.3 (punto 7, SWI69 #25): musica nella barra in basso, solo con il riquadro Media accanto al clima
+        if (Prefs.TILE_MEDIA.equals(tile)) {
+            String[] bmv = {com.mg4.launcher.svc.BarMusicRule.ALWAYS, com.mg4.launcher.svc.BarMusicRule.NOT_IN_HOME};
+            card.addView(rowBelow(c, L.s(R.string.bar_music_title), L.s(R.string.bar_music_sub),
+                    choices(c, new String[]{L.s(R.string.bar_music_always), L.s(R.string.bar_music_not_home)},
+                            com.mg4.launcher.svc.BarMusicRule.NOT_IN_HOME.equals(prefs.barMusic()) ? 1 : 0, i -> {
+                                prefs.setBarMusic(bmv[i]);
+                                Diag.put("barra.musica", i == 0 ? "sempre" : "solo se non è già nella home");
+                                host.settingsChanged(true);
+                            }), true));
+        }
         // 1.4.2 (punto 1b): la scelta del tasto 360 è diventata «Telecamera» in Impostazioni → Auto (buildCamera)
         col.addView(card, topFull(14));
     }
@@ -2540,39 +2561,62 @@ public final class SettingsView extends FrameLayout {
             hc.addView(row(c, L.s(R.string.set_other_launchers), L.f(R.string.set_other_launchers_sub, android.text.TextUtils.join(", ", others)),
                     warn, false));
         }
-        LinearLayout oc = Ui.row(c);
-        if (officina) {
-            oc.addView(button(c, L.s(R.string.btn_deactivate), v -> {
-                com.mg4.launcher.svc.HomeMode.end(app, "annullata");
-                reshow();
-            }));
-        } else {
-            int[] days = {1, 3, 7};
-            int[] names = {R.string.days_1, R.string.days_3, R.string.days_7};
-            for (int i = 0; i < 3; i++) {
-                final int d = days[i];
-                TextView ch = choice(c, L.s(names[i]), officinaDays == d, v -> {
-                    officinaDays = d;
-                    reshow();
-                });
-                // sulla scheda (sfondo chip) le scelte non selezionate hanno lo sfondo del pannello
-                if (officinaDays != d) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
-                oc.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), 0, 0, dp(10), 0));
-            }
-            TextView act = button(c, L.s(R.string.btn_activate), v -> {
-                String until = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US)
-                        .format(new java.util.Date(System.currentTimeMillis() + officinaDays * 24L * 3600_000L));
-                Confirm.show(this, t, L.s(R.string.confirm_officina_title), L.f(R.string.confirm_officina_msg, until),
-                        L.s(R.string.btn_cancel), L.s(R.string.btn_activate), () -> com.mg4.launcher.svc.HomeMode.startOfficina(app, officinaDays));
-            });
-            act.setTextColor(t.panel);
-            act.setBackground(Ui.pressable(c, t.text, 16 * Ui.K, t));
-            oc.addView(act, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), dp(6), 0, 0, 0));
-        }
-        hc.addView(rowBelow(c, L.s(R.string.officina_title), officina   // 0.4.2 (SWI68 1.2.3): scelte e pulsante sotto il testo
-                ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app)) : L.s(R.string.officina_sub), oc, false));
         hc.addView(subRow(c, L.s(R.string.set_launch_more), L.s(R.string.set_launch_more_sub), SUB_LAUNCH_MORE, true));
         col.addView(hc, topFull(14));
+
+        // 1.0.3 (punto 4, ALLEGATO 1): riquadro «Modalità officina (tutte le app MG4)», uguale in tutte le app MG4
+        LinearLayout ocCard = card(c);
+        LinearLayout oc = Ui.row(c);
+        boolean canWrite = com.mg4.launcher.svc.HomeMode.canWrite(app);
+        long until = com.mg4.launcher.svc.HomeMode.officinaUntil(app);
+        String sub;
+        if (officina) {
+            sub = L.f(R.string.officina_until_time, new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US).format(new java.util.Date(until)),
+                    new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(new java.util.Date(until)));
+            if (canWrite) oc.addView(button(c, L.s(R.string.btn_terminate), v -> {
+                com.mg4.launcher.svc.HomeMode.end(app, "Termina nelle impostazioni");
+                postDelayed(this::reshow, 300);
+            }));
+        } else {
+            sub = L.s(R.string.officina_sub);
+            if (canWrite) {
+                int[] days = com.mg4.launcher.svc.OfficinaLogic.DAYS;
+                int[] names = {R.string.days_1, R.string.days_3, R.string.days_7};
+                for (int i = 0; i < 3; i++) {
+                    final int d = days[i];
+                    TextView ch = choice(c, L.s(names[i]), officinaDays == d, v -> {
+                        officinaDays = d;
+                        reshow();
+                    });
+                    // sulla scheda (sfondo chip) le scelte non selezionate hanno lo sfondo del pannello
+                    if (officinaDays != d) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+                    oc.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), 0, 0, dp(10), 0));
+                }
+                TextView act = button(c, L.s(R.string.btn_activate), v -> {
+                    String end = new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US)
+                            .format(new java.util.Date(System.currentTimeMillis() + officinaDays * 24L * 3600_000L));
+                    Confirm.show(this, t, L.s(R.string.confirm_officina_title), L.f(R.string.confirm_officina_msg, end),
+                            L.s(R.string.btn_cancel), L.s(R.string.btn_activate), () -> {
+                                if (!com.mg4.launcher.svc.HomeMode.startOfficina(app, officinaDays)) reshow();
+                            });
+                });
+                act.setTextColor(t.panel);
+                act.setBackground(Ui.pressable(c, t.text, 16 * Ui.K, t));
+                oc.addView(act, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), dp(6), 0, 0, 0));
+            }
+        }
+        if (!canWrite) {
+            // senza WRITE_SECURE_SETTINGS (o firma platform) solo lo stato e «Apri MG4 Store»: mai un errore in rosso
+            oc.addView(button(c, L.s(R.string.officina_open_store), v -> {
+                try {
+                    android.content.Intent si = c.getPackageManager().getLaunchIntentForPackage("com.mg4.store");
+                    if (si != null) c.startActivity(si.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Throwable ignored) {
+                }
+            }));
+        }
+        ocCard.addView(rowBelow(c, L.s(R.string.officina_title), sub, oc, false));
+        col.addView(ocCard, topFull(14));
 
         LinearLayout tc = card(c);
         tc.addView(subRow(c, L.s(R.string.set_tests), L.s(R.string.set_tests_sub), SUB_TESTS, true));

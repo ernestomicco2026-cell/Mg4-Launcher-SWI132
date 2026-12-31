@@ -87,8 +87,8 @@
     <string name="home_default_sub" formatted="false">MG4 Launcher açılışta ve Ana ekran düğmesiyle açılır</string>
     <string name="home_default_off_sub" formatted="false">Kapalı: orijinal MG ana ekranı kullanılır</string>
     <string name="officina_until_sub">Servis modu %1$s tarihine kadar</string>
-    <string name="officina_title" formatted="false">Servis modu</string>
-    <string name="officina_sub" formatted="false">Birkaç gün araç orijinal MG ana ekranını kullanır, sonra başlatıcı kendiliğinden geri gelir</string>
+    <string name="officina_title" formatted="false">Servis modu (tüm MG4 uygulamaları)</string>
+    <string name="officina_sub" formatted="false">Orijinal MG uygulamalarını geri getirir, tüm MG4 uygulamalarının güncellemelerini ve uyarılarını durdurur.</string>
     <string name="days_1" formatted="false">1 gün</string>
     <string name="days_3" formatted="false">3 gün</string>
     <string name="days_7" formatted="false">7 gün</string>
@@ -105,9 +105,9 @@
     <string name="confirm_home_off_title" formatted="false">Orijinal MG ana ekranı kullanılsın mı?</string>
     <string name="confirm_home_off_msg" formatted="false">MG ana ekranı, açılışta da varsayılan olur. MG ana ekranı uygulamaları arasında MG4 Launcher\'ı göstermez: geri dönmek için bilgisayar gerekir (adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity). Yalnızca birkaç gün içinse Servis modunu kullan: başlatıcı kendiliğinden geri gelir.</string>
     <string name="confirm_officina_title" formatted="false">Servis modu açılsın mı?</string>
-    <string name="confirm_officina_msg">%1$s tarihine kadar araç orijinal MG ana ekranını kullanacak ve güncellemeler duraklatılacak. Süre bitince MG4 Launcher kendiliğinden, eskisi gibi geri gelir.</string>
+    <string name="confirm_officina_msg">%1$s tarihine kadar, tüm MG4 uygulamaları için:\n• orijinal MG uygulamaları geri gelir (ana ekran, klima, enerji, radyo)\n• güncelleme, yenilik ve uyarı yok\n• launcher kendiliğinden öne gelmez\nSonunda her şey eskisi gibi olur.</string>
     <string name="officina_active_title" formatted="false">Servis modu açık</string>
-    <string name="officina_active_msg">Servis modu %1$s tarihine kadar açık. Kapatmak istiyor musun?</string>
+    <string name="officina_active_msg">Servis modu tüm MG4 uygulamaları için %1$s tarihine kadar açık. Bitirmek ister misin?</string>
     <string name="set_ui_size" formatted="false">KONTROL BOYUTU</string>
     <string name="ui_size_normal" formatted="false">Normal</string>
     <string name="ui_size_large" formatted="false">Büyük</string>
@@ -1216,4 +1216,27 @@
     <string name="news_v139_2" formatted="false">Kablosuz şarj simgesi, telefon şarj olurken veya bir uyarı olduğunda Bluetooth ve Wi-Fi\'nin yanında kendiliğinden görünür</string>
     <string name="news_v139_3" formatted="false">Varsayılan navigasyon: «Diğer uygulama…» artık CarPlay / Android Auto uygulamalarını (MG4CPlay gibi) ve «Tüm uygulamaları göster»i de içeriyor</string>
     <string name="news_v139_4" formatted="false">Ayarlar → Sistem\'de yeni «ADB hata ayıklama» (MG4 ADB uygulamasıyla). Geri viteste yedek kamera 1,5 saniye sonra gelir</string>
+    <string name="officina_until_time">%1$s, saat %2$s\'e kadar açık</string>
+    <string name="btn_terminate" formatted="false">Bitir</string>
+    <string name="officina_open_store" formatted="false">MG4 Store\'u aç</string>
+    <string name="chart_title" formatted="false">Tüketim grafiği</string>
+    <string name="chart_sub" formatted="false">Kontaktan beri kWh/100 km tüketim; rejeneratif frenleme sıfırın altında.</string>
+    <string name="chart_in_car" formatted="false">Araç panelinde</string>
+    <string name="chart_in_media" formatted="false">Medya panelinde</string>
+    <string name="chart_foot">kontaktan beri · ortalama %1$s kWh/100 km</string>
+    <string name="chart_foot_wait" formatted="false">kontaktan beri · ortalama ilk metrelerden sonra görünür</string>
+    <string name="usb_tracks_title" formatted="false">USB bellekteki parçalar</string>
+    <string name="bar_music_title" formatted="false">Alt çubukta müzik</string>
+    <string name="bar_music_sub" formatted="false">\"Yalnızca ana ekranda yoksa\" seçiliyken Medya paneli açıkken klima tuşları tüm çubuğu kullanır.</string>
+    <string name="bar_music_always" formatted="false">Her zaman</string>
+    <string name="bar_music_not_home" formatted="false">Yalnızca ana ekranda yoksa</string>
+    <string name="news_v203_1" formatted="false">Sağ direksiyon kolu yeniden çalışıyor: radyo, USB ve Bluetooth\'ta ileri, geri ve oynat/duraklat.</string>
+    <string name="news_v203_2" formatted="false">Daha doğru radyo logoları: genel logo yok, DAB logoları yalnızca güvenilirse kaydedilir.</string>
+    <string name="news_v203_3" formatted="false">MG4 Radio bağlantısı: ana ekran ve uygulama aynı istasyonu, favorileri ve logoları gösterir.</string>
+    <string name="news_v203_4" formatted="false">Tüketim grafiği (rocchellid katkısı): Tüketim sekmesi, araç paneli veya medya paneli, tercihe göre.</string>
+    <string name="news_v203_5" formatted="false">Sağ panelde USB parça listesi: dinlemek için dokunun.</string>
+    <string name="news_v203_6" formatted="false">Alt çubuk için yeni seçenek: müzik ana ekranda zaten varsa yerini klima tuşlarına bırakır.</string>
+    <string name="news_v203_7" formatted="false">Tüm MG4 uygulamaları için ortak servis modu: hepsi için tek anahtar.</string>
+    <string name="chart_in_tab" formatted="false">\"Tüketim\" sekmesi</string>
+    <string name="tab_chart" formatted="false">Tüketim</string>
 </resources>

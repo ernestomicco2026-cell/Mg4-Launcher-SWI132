@@ -33,7 +33,7 @@ public final class LogoMatch {
      */
     public static <T> String prefix(Map<String, T> files, String norm, String raw) {
         if (norm == null || norm.isEmpty() || raw == null) return null;
-        java.util.Set<String> bounds = boundaries(raw);
+        java.util.Set<String> bounds = meaningful(raw);   // 1.0.3: le parole generiche da sole non contano mai
         String found = null;
         int n = 0;
         for (String k : files.keySet()) {
@@ -55,6 +55,41 @@ public final class LogoMatch {
             if (sb.length() > 0) out.add(sb.toString());
         }
         return out;
+    }
+
+    /**
+     * 1.0.3 (punto 2, SWI68 #81): parole generiche che nella regola «inizio parola» non contano mai («RADIO UNERHÖRT» e
+     * «Radio TEDDY» prendevano il logo «radio»).
+     */
+    public static final java.util.Set<String> GENERIC = new java.util.HashSet<>(java.util.Arrays.asList(
+            "radio", "radios", "fm", "dab", "dabplus", "am", "das", "die", "der", "the", "la", "il", "lo", "le", "el", "los",
+            "rete", "network", "hits", "hit", "music", "musica", "musik", "musique", "info", "news", "plus", "tv", "web",
+            "online", "station", "sender", "kanal", "canal", "channel", "de", "di", "del", "della", "du", "des", "and", "und"));
+
+    /** Inizi del nome su un confine di parola che contengono almeno una parola NON generica (vedi GENERIC). */
+    public static java.util.Set<String> meaningful(String raw) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        String[] words = java.text.Normalizer.normalize(cleanName(raw), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(java.util.Locale.ROOT).split("[^a-z0-9]+");
+        StringBuilder sb = new StringBuilder();
+        boolean real = false;
+        for (int i = 0; i < words.length - 1; i++) {
+            sb.append(words[i]);
+            if (!words[i].isEmpty() && !GENERIC.contains(words[i])) real = true;
+            if (sb.length() > 0 && real) out.add(sb.toString());
+        }
+        return out;
+    }
+
+    /**
+     * 1.0.3 (punto 2): nome della stazione pronto per l'abbinamento: il «#» davanti ai nomi DAB (es. «#RTL 102.5» su una
+     * SWI132) e gli spazi in più si tolgono.
+     */
+    public static String cleanName(String s) {
+        if (s == null) return "";
+        String t = s.replaceAll("\\s+", " ").trim();
+        while (t.startsWith("#")) t = t.substring(1).trim();
+        return t;
     }
 
     /**

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI132-1.0.2.apk"><img alt="Scarica / Download 1.0.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI132-1.0.3.apk"><img alt="Scarica / Download 1.0.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -61,6 +61,12 @@
 <sub><b>Margini ridotti e barra grande</b> · <i>Reduced margins and large bar</i></sub></td>
 <td width="50%" valign="top"><img src="docs/impostazioni-1.0.2-licenza-notte.png" alt="Licenza in Sistema · License in System" width="100%"><br>
 <sub><b>Licenza in Sistema</b> · <i>License in System</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/home-1.0.3-scheda-consumi-giorno.png" alt="Grafico dei consumi · Consumption chart" width="100%"><br>
+<sub><b>Grafico dei consumi</b> · <i>Consumption chart</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-1.0.3-usb-notte.png" alt="Brani della chiavetta USB · USB stick tracks" width="100%"><br>
+<sub><b>Brani della chiavetta USB</b> · <i>USB stick tracks</i></sub></td>
 </tr>
 </table>
 
@@ -130,7 +136,7 @@ Le impostazioni si aprono tenendo premuta l'auto.
 **Da computer, con [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-SWI132-1.0.2.apk
+adb install -r -f MG4Launcher-SWI132-1.0.3.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -174,32 +180,22 @@ MG4 Launcher è e resterà **gratuito**. Se ti è utile puoi lasciare un'offerta
 
 ### Versioni
 
-#### 1.0.2
+#### 1.0.3
 Novità
-- Luce di stop sulla figura dell'auto quando l'auto recupera più di 2 kW (solo estetica, con «Luci e gomme» accesa)
-- Ricerca delle stazioni FM tenendo premuti per mezzo secondo i tasti avanti e indietro del riquadro radio, tramite il servizio radio dell'auto; il tocco breve resta il salto di prima. DAB e preferiti non cambiano
-- Opzione «Un solo player quando il grande è occupato» in Media e navigazione, spenta di serie: con una mappa nel pannello grande la musica resta solo nella barra in basso e la mappa usa tutto lo spazio
-- «Solo parabrezza» nel giro della direzione dell'aria (sparisce se l'auto non lo accetta)
-- Pressione della levetta destra = play/pausa per la USB 2 del launcher (le altre sorgenti le gestisce già l'auto)
-- Opzione «Levetta: solo stazioni preferite», spenta di serie, solo dove i tasti del volante arrivano al launcher: sulla SWI132 li gestisce l'auto, quindi la voce resta nascosta
-- Modalità officina comune a tutte le app MG4: se un'altra app la accende, il launcher si mette da parte fino alla fine
-- Icone del ricircolo nuove (disegno di rocchellid) nella home e nel menu Clima
-- Opzione «Al collegamento del telefono: Mappa» in Media e navigazione, spenta di serie e solo con MG4 Link: quando si collega Android Auto il pannello di destra passa alla mappa (idea di rocchellid)
+- Grafico dei consumi (contributo di rocchellid), in Impostazioni › Home, spento di serie: scheda «Consumi» accanto a Mappa e Media, nel riquadro dell'auto al posto della figura, oppure nel pannello Media sotto la musica. Scala fissa da −10 a 30 kWh/100 km, recupero in frenata sotto lo zero in verde, media dall'accensione; riparte da zero a ogni accensione e legge la potenza solo quando è acceso
+- Collegamento con MG4 Radio (dalla 0.1.9): se è installata, home e app mostrano la stessa stazione, lo stesso testo, le stesse preferite e gli stessi loghi, e i tasti del launcher comandano MG4 Radio. Senza MG4 Radio il launcher fa da solo come prima
+- Elenco dei brani della chiavetta USB nel pannello di destra, con il brano in onda evidenziato: un tocco per ascoltarne un altro (fino a 500 brani)
+- Opzione «Musica nella barra in basso: Sempre / Solo se non è già nella home» in Barra in basso, di serie «Sempre»: con la seconda scelta, quando il pannello Media è aperto, i tasti del clima usano tutta la barra
+- Modalità officina comune a tutte le app MG4, in Impostazioni › Sistema: un solo interruttore per 1, 3 o 7 giorni, che qualunque app MG4 o lo Store possono accendere e terminare. Se era attiva la vecchia officina del launcher, passa a quella comune
+- Il tema giorno/notte deciso dal launcher è disponibile anche per le altre app MG4
 
 Correzioni
-- Luci sulla figura dell'auto: l'opzione «Luci e gomme» funzionava al contrario. Ora accesa = luci, frecce e temperatura gomme visibili, spenta = nascoste
-- Il tema «Festa del Paese» prende il paese dei loghi radio (scelta a mano o automatica) e non più la sola regione di sistema: con la regione «it-CH» usciva la Svizzera
-- Loghi radio: alias del Portogallo rifatti (sigle RDS come «OBSRVDOR» e «COMRCIAL», nomi delle radio principali) e tolti gli abbinamenti sbagliati, in Portogallo e negli altri paesi. Con la sola frequenza la stazione non si riconosce e resta senza logo
-- Frecce della temperatura sempre colorate (blu per abbassare, arancione per alzare), di giorno e di notte
-- Riquadro radio grande: compare sempre il nome della stazione (RDS o DAB), con la stessa fonte del riquadro in basso; senza nome, la frequenza
-- Barra del consumo con «Entrambe»: ora compare subito all'avvio
-- Retromarcia all'accensione: una R letta per un attimo all'avvio conta solo se confermata; il tasto Home riporta sempre il launcher, tranne in R con la telecamera davanti
-- Temperature delle gomme: in marcia resta l'ultimo valore valido, fino a 10 minuti
-- Loghi radio: un logo «per inizio del nome» vale solo con un candidato sicuro, niente logo ereditato dalla stazione di prima, e «Aggiorna» svuota anche la memoria dei loghi
-- Ripresa all'accensione: se allo spegnimento la sorgente era in pausa, riparte in pausa
-- App nel riquadro mappe (es. ABRP) che si bloccava: in marcia, con l'immagine ferma da oltre 20 s, il launcher la risveglia senza riaprirla
-- Tasti del volante e ingranaggi: niente più falsi errori nel Controllo funzioni per le schermate non aperte
-- Home di riserva della prima configurazione di Android rimasta attiva: il launcher torna home predefinita, senza lasciare l'auto senza home
+- Levetta destra del volante: avanti, indietro e pressione (play/pausa) tornano a funzionare con radio, USB, USB 2, Bluetooth e app in riproduzione. Se l'auto non risponde entro mezzo secondo, il comando lo dà il launcher; mai in retromarcia, durante le chiamate o con Android Auto/CarPlay. Con le preferite la radio passa tra le preferite
+- Loghi radio: le parole generiche («radio», «FM», «the», «die»…) non bastano più per abbinare un logo; il «#» davanti ai nomi DAB non blocca più il logo («#RTL 102.5»); un logo trasmesso in DAB si salva solo se arriva due volte uguale per la stessa stazione
+- «Aggiorna» dei loghi svuota anche i loghi DAB salvati nella cartella comune (MG4 Radio li riscarica)
+- Menu Clima: un tocco su volante o sedili che arriva subito dopo un tocco su un altro di questi tasti viene ignorato (prima un tocco veloce sul sedile poteva spegnere il volante)
+- Controllo funzioni: niente falsi errori del nome della stazione e dei tasti appena accesa l'auto; se non si può controllare entro 2 minuti, la riga dice «non controllato»
+- Corretto un arresto del launcher con la prova del tema di Halloween.
 
 Le versioni precedenti sono in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -245,7 +241,7 @@ Press and hold the car to open the settings.
 **From a computer, with [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-SWI132-1.0.2.apk
+adb install -r -f MG4Launcher-SWI132-1.0.3.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -289,32 +285,22 @@ even **€2** is a precious help. So are a star on the repository or a bug repor
 
 ### Changelog
 
-#### 1.0.2
+#### 1.0.3
 New
-- Brake light on the car figure while the car regenerates more than 2 kW (cosmetic only, with "Lights and tyres" on)
-- FM station search by holding the forward and back buttons in the radio panel for half a second, through the car's radio service; a short tap still skips as before. DAB and favourites are unchanged
-- "Single player when the large panel is busy" option in Media and navigation, off by default: with a map in the large panel, music stays only in the bottom bar and the map uses all the space
-- "Windscreen only" in the airflow direction cycle (hidden if the car does not accept it)
-- Right stalk press = play/pause for the launcher's USB 2 (the car already handles the other sources)
-- "Stalk: favourite stations only" option, off by default, only where the steering wheel keys reach the launcher: on the SWI132 the car handles them, so the option stays hidden
-- Workshop mode shared by all MG4 apps: if another app turns it on, the launcher steps aside until it ends
-- New recirculation icons (designed by rocchellid) on the home screen and in the Climate menu
-- "When the phone connects: Map" option in Media and navigation, off by default and only with MG4 Link: when Android Auto connects the right panel switches to the map (idea by rocchellid)
+- Consumption chart (contributed by rocchellid), in Settings › Home, off by default: a "Consumption" tab next to Map and Media, in the car panel instead of the car picture, or in the Media panel below the music. Fixed scale from −10 to 30 kWh/100 km, regenerative braking below zero in green, average since switch-on; it restarts from zero at every switch-on and reads the power only while it is on
+- Link with MG4 Radio (from 0.1.9): when it is installed, the home screen and the app show the same station, text, favourites and logos, and the launcher buttons control MG4 Radio. Without MG4 Radio the launcher works on its own as before
+- List of the USB stick tracks in the right panel, with the playing track highlighted: tap one to play it (up to 500 tracks)
+- "Music in the bottom bar: Always / Only if not already on the home screen" option in Bottom bar, "Always" by default: with the second choice, while the Media panel is open the climate buttons use the whole bar
+- Service mode shared by all MG4 apps, in Settings › System: one switch for 1, 3 or 7 days that any MG4 app or the Store can turn on and end. If the launcher's old service mode was on, it moves to the shared one
+- The day/night theme chosen by the launcher is also available to the other MG4 apps
 
 Fixes
-- Lights on the car figure: the "Lights and tyres" option worked the wrong way round. Now on = lights, indicators and tyre temperature shown, off = hidden
-- The "National Day" theme takes the country of the radio logos (manual or automatic choice) instead of the system region alone: with the "it-CH" region it showed Switzerland
-- Radio logos: Portugal aliases rebuilt (RDS names such as "OBSRVDOR" and "COMRCIAL", main station names) and wrong matches removed, in Portugal and in other countries. With only the frequency the station cannot be identified and stays without a logo
-- Temperature arrows always coloured (blue to lower, orange to raise), by day and by night
-- Large radio panel: the station name (RDS or DAB) is always shown, from the same source as the bottom panel; without a name, the frequency
-- Consumption bar with "Both": now shown right at start-up
-- Reverse at ignition: an R read for a moment at start-up counts only if confirmed; the Home button always brings back the launcher, except in R with the camera in front
-- Tyre temperatures: while driving the last valid value stays, for up to 10 minutes
-- Radio logos: a logo "by start of name" is used only with one safe candidate, no logo inherited from the previous station, and "Update" also clears the logo memory
-- Resume at ignition: if the source was paused when the car was switched off, it resumes paused
-- App in the map panel (e.g. ABRP) freezing: while driving, with the picture frozen for over 20 s, the launcher wakes it up without reopening it
-- Steering wheel keys and gear buttons: no more false errors in the Function check for screens that are not open
-- Android first-setup fallback home left active: the launcher becomes the default home again, never leaving the car without a home
+- Right steering-wheel stalk: next, previous and press (play/pause) work again with radio, USB, USB 2, Bluetooth and apps playing. If the car does not react within half a second, the launcher sends the command; never in reverse, during calls or with Android Auto/CarPlay. With favourites, the radio moves between favourites
+- Radio logos: generic words ("radio", "FM", "the", "die"…) are no longer enough to match a logo; the "#" in front of DAB names no longer blocks the logo ("#RTL 102.5"); a logo broadcast over DAB is saved only when it arrives twice, identical, for the same station
+- Logo "Update" also clears the DAB logos saved in the shared folder (MG4 Radio downloads them again)
+- Climate menu: a tap on the steering wheel or seats that comes right after a tap on another of these buttons is ignored (before, a quick tap on the seat could switch off the steering wheel)
+- Function check: no more false errors for the station name and the buttons right after switch-on; if the check cannot run within 2 minutes, the line says "not checked"
+- Fixed a launcher crash when previewing the Halloween theme.
 
 Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -325,7 +311,7 @@ Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 - **[sommistica](https://github.com/sommistica):** icone delle manovre e comandi dell'aria nel menu Clima · manoeuvre icons and airflow controls in the Climate menu.
 - **[lukeet332](https://github.com/lukeet332):** telecamera degli indicatori, gesti che seguono il dito, suoni, nomi DAB britannici · indicator camera, gestures that follow your finger, sounds, UK DAB labels.
 - **[SliDeeN](https://github.com/SliDeeN/MG4Control)** (MG4 Control) e · and **[Tommasov](https://github.com/Tommasov/MG4_Swipe)** (MG4 Swipe): alcune idee su guida e gesti · some ideas about driving and gestures.
-- **[rocchellid](https://github.com/rocchellid):** icone del ricircolo e mappa al collegamento di Android Auto · recirculation icons and map when Android Auto connects.
+- **[rocchellid](https://github.com/rocchellid):** icone del ricircolo, mappa al collegamento di Android Auto e grafico dei consumi · recirculation icons, map when Android Auto connects and consumption chart.
 - **Tutti gli utenti** che mandano log e segnalazioni · **All the users** who send logs and reports.
 
 ## Crediti e licenza / Credits and license

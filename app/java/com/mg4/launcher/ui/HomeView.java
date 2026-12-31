@@ -56,7 +56,7 @@ public final class HomeView extends LinearLayout {
         boolean canOpenCamera();
     }
 
-    private static final int TAB_MAP = 0, TAB_MEDIA = 1, TAB_PHONE = 2;
+    private static final int TAB_MAP = 0, TAB_MEDIA = 1, TAB_PHONE = 2, TAB_CHART = 3;
 
     private final Theme t;
     private final Prefs prefs;
@@ -87,6 +87,18 @@ public final class HomeView extends LinearLayout {
     private final VehicleClient.PowerListener powerListener = this::onPower;
     private CarView car;
     private ChargeAnimView chargeAnim;
+    // ---- 1.0.3 (punto 5B): grafico dei consumi (contributo di rocchellid, PR #86) ----------------------------------
+    /** Dati del grafico: durano quanto il launcher (la home si ricostruisce al cambio di tema), azzerati a ogni accensione. */
+    private static final com.mg4.launcher.svc.ConsumptionLog CHART_LOG = new com.mg4.launcher.svc.ConsumptionLog();
+    private static int chartReadyLast = -1;
+    private static long chartOffAt;
+    private ConsumptionChart chart;
+    private String chartPos = Prefs.CHART_OFF;
+    /** 1.0.3 (correzione 1): scheda «Consumi» del pannello di destra (solo se scelta nelle impostazioni). */
+    private View chartPanel;
+    private TextView tabChart, chartNow, chartAvg;
+    private static int keptTab = TAB_MEDIA;
+    private float titleSp = 48;
 
     // pannello destro
     private FrameLayout right;
@@ -348,8 +360,47 @@ public final class HomeView extends LinearLayout {
     @Override
     protected void dispatchDraw(android.graphics.Canvas cv) {
         super.dispatchDraw(cv);
-        if (!festive) return;
+        if (!festive || festiveBroken) return;
+        // 1.0.3 (aggiunta finale, punto 1): una decorazione non deve mai chiudere il launcher. Al primo errore le
+        // decorazioni si spengono fino al prossimo avvio (riga tema.errore, una al giorno); la home resta disegnata
+        int save = cv.save();
+        try {
+            drawFestive(cv);
+        } catch (Throwable e) {
+            festiveBroken = true;
+            festiveErrors++;
+            String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+            if (FestiveSafe.logToday(festiveErrorDay, day)) {
+                festiveErrorDay = day;
+                StackTraceElement at = e.getStackTrace().length > 0 ? e.getStackTrace()[0] : null;
+                com.mg4.launcher.svc.Diag.put("tema.errore", "decorazioni spente fino al prossimo avvio: " + e.getClass().getSimpleName()
+                        + " (" + e.getMessage() + ")" + (at == null ? "" : " in " + at.getClassName().replace("com.mg4.launcher.", "")
+                        + "." + at.getMethodName() + ":" + at.getLineNumber()) + " · tema " + Festive.KEY_OR(festTheme)
+                        + (Festive.previewing() ? " (prova)" : ""));
+            }
+        } finally {
+            cv.restoreToCount(save);
+        }
+    }
+
+    /** 1.0.3: decorazioni spente fino al prossimo avvio dopo un errore nel disegno. */
+    private static volatile boolean festiveBroken;
+    private static volatile int festiveErrors;
+    private static String festiveErrorDay = "";
+
+    /** verifica.temaFeste: tema attivo, prova, giri saltati per misure non valide, errori. */
+    public String festiveReport() {
+        return (festiveErrors > 0 ? "✗ " : "✓ ") + "tema " + (festive ? Festive.KEY_OR(festTheme) : "nessuno")
+                + " · prova " + (Festive.previewing() ? "sì" : "no") + " · giri saltati per misure non valide " + Festive.skipped
+                + " · errori " + festiveErrors + (festiveBroken ? " (decorazioni spente fino al prossimo avvio)" : "");
+    }
+
+    private void drawFestive(android.graphics.Canvas cv) {
         float d = getResources().getDisplayMetrics().density;
+        if (getWidth() <= 0 || getHeight() <= 0 || !FestiveSafe.ok(d)) {   // misure non pronte: questo giro niente
+            Festive.skipped++;
+            return;
+        }
         // mai sopra una telecamera: con la telecamera degli indicatori nel riquadro auto, niente lucine e niente neve lì
         boolean camL = carContentView != null && carContentView.getAlpha() < 0.99f;
         android.graphics.Rect camRect = null;
@@ -515,7 +566,8 @@ public final class HomeView extends LinearLayout {
         if (festive) setWillNotDraw(false);
 
         applyCarLook();
-        selectTab(TAB_MEDIA, false);
+        // 1.0.3 (correzione 1): la scheda «Consumi» scelta per ultima resta anche quando la home si ricostruisce
+        selectTab(keptTab == TAB_CHART && chartPanel != null ? TAB_CHART : TAB_MEDIA, false);
     }
 
     private int dp(float v) {
@@ -689,6 +741,15 @@ public final class HomeView extends LinearLayout {
             simLabel.setPadding(dp(16), dp(6), dp(16), dp(6));
             simLabel.setVisibility(GONE);
             carFrame.addView(simLabel, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+            // 1.0.3 (punto 5B): «Grafico dei consumi: Nel riquadro dell'auto» = il grafico prende il posto della figura
+            // dell'auto; batteria, autonomia e il resto del riquadro restano
+            chartPos = prefs.chartPos();
+            if (Prefs.CHART_CAR.equals(chartPos)) {
+                chart = new ConsumptionChart(c, t, CHART_LOG, false);
+                car.setVisibility(INVISIBLE);
+                chargeAnim.setVisibility(GONE);
+                carFrame.addView(chart, new FrameLayout.LayoutParams(-1, -1));
+            }
             p.addView(carFrame, Ui.margins(Ui.lpWeight(-1, 0, 1), 0, dp(4), 0, dp(4)));
         } else {
             // 1.0.5 (issue SWI132 #4): riquadro auto nascosto, al suo posto il widget scelto (niente animazione di ricarica)
@@ -1220,6 +1281,7 @@ public final class HomeView extends LinearLayout {
     private int camKind = Cam360.HIDDEN;
 
     public void onVehicle(VehicleClient.State s) {
+        if (miniView != null && !barMusicShown) post(this::applyBarMusic);   // 1.0.3: i gruppi della barra possono comparire ora
         if (cameraBtn != null) {
             int vis = camKind == Cam360.HIDDEN ? GONE
                     : camKind == Cam360.ORIGINAL && Boolean.FALSE.equals(VehicleClient.cameraPresent(s.cameraConfig)) ? GONE : VISIBLE;
@@ -1505,12 +1567,22 @@ public final class HomeView extends LinearLayout {
         f.addView(mapPanel, new FrameLayout.LayoutParams(-1, -1));
         f.addView(mediaPanel, new FrameLayout.LayoutParams(-1, -1));
         f.addView(phonePanel, new FrameLayout.LayoutParams(-1, -1));
+        // 1.0.3 (correzione 1): «Grafico dei consumi: Scheda Consumi» = terza scheda accanto a Mappa e Media
+        chartPanel = null;
+        tabChart = null;
+        if (Prefs.CHART_TAB.equals(prefs.chartPos())) {
+            chartPos = Prefs.CHART_TAB;
+            chartPanel = buildChartPanel(c);
+            chartPanel.setVisibility(GONE);
+            f.addView(chartPanel, new FrameLayout.LayoutParams(-1, -1));
+        }
 
         LinearLayout tabs = Ui.row(c);
         tabs.setBackground(Ui.round(t.overlay, dp(16)));
         tabs.setPadding(dp(6), dp(6), dp(6), dp(6));
         tabMap = addTab(c, tabs, L.s(R.string.tab_map), TAB_MAP);
         tabMedia = addTab(c, tabs, L.s(R.string.tab_media), TAB_MEDIA);
+        if (chartPanel != null) tabChart = addTab(c, tabs, L.s(R.string.tab_chart), TAB_CHART);
         tabPhone = addTab(c, tabs, "CarPlay", TAB_PHONE);
         // 0.9.6: un solo tocco apre CarPlay / Android Auto (prima il primo tocco mostrava solo la scheda)
         // 1.0.4 (punto E5): CarPlay / Android Auto non sono più una scheda: compaiono nella barra in basso a destra
@@ -1645,18 +1717,73 @@ public final class HomeView extends LinearLayout {
         return tv;
     }
 
+    // ---- 1.0.3 (punto 7, SWI69 #25): musica nella barra in basso «Sempre / Solo se non è già nella home» -------------
+    private final java.util.List<View> climaSpacers = new java.util.ArrayList<>();
+    private View miniView, miniDivider;
+    private boolean barMusicShown = true;
+
+    private void climaSpacer(Context c, LinearLayout bar) {
+        View v = new View(c);
+        bar.addView(v, Ui.lpWeight(0, 1, 0));
+        climaSpacers.add(v);
+    }
+
+    /**
+     * Con «Solo se non è già nella home», quando il pannello di destra mostra la scheda Media la barra non mostra la
+     * musica: niente spazio vuoto, i tasti del clima già presenti si distribuiscono su tutta la larghezza (scelta di
+     * Ernesto del 28/12, nessun comando nuovo).
+     */
+    private void applyBarMusic() {
+        if (miniView == null) return;
+        boolean mediaShows = tab == TAB_MEDIA && mediaPanel != null && right != null && right.getVisibility() == VISIBLE;
+        boolean show = com.mg4.launcher.svc.BarMusicRule.showMusic(prefs.barMusic(), true, mediaShows);
+        boolean spread = com.mg4.launcher.svc.BarMusicRule.spreadClimate(prefs.barMusic(), true, mediaShows);
+        barMusicShown = show;
+        if ((miniView.getVisibility() == VISIBLE) != show) {
+            miniView.setVisibility(show ? VISIBLE : GONE);
+            if (miniDivider != null) miniDivider.setVisibility(show ? VISIBLE : GONE);
+        }
+        // spazi uguali tra i tasti del clima a schermo: lo spazio dopo un gruppo nascosto (es. sedili assenti) non conta
+        for (View v : climaSpacers) {
+            ViewGroup par = (ViewGroup) v.getParent();
+            int i = par == null ? -1 : par.indexOfChild(v);
+            View prev = i > 0 ? par.getChildAt(i - 1) : null;
+            float w = spread && prev != null && prev.getVisibility() != GONE ? 1 : 0;
+            LayoutParams lp = (LayoutParams) v.getLayoutParams();
+            if (lp.weight != w) {
+                lp.weight = w;
+                v.setLayoutParams(lp);
+            }
+        }
+    }
+
+    /** verifica.barraMusica: scelta, cosa mostra la barra e la scheda della home. */
+    public String barMusicReport() {
+        String opt = com.mg4.launcher.svc.BarMusicRule.NOT_IN_HOME.equals(prefs.barMusic()) ? "solo se non è già nella home" : "sempre (di serie)";
+        if (miniView == null) return "✓ " + opt + " · la barra non ha il player (barra grande, comandi molto grandi o altro riquadro scelto)";
+        boolean mediaShows = tab == TAB_MEDIA && right != null && right.getVisibility() == VISIBLE;
+        boolean shown = miniView.getVisibility() == VISIBLE;
+        boolean want = com.mg4.launcher.svc.BarMusicRule.showMusic(prefs.barMusic(), true, mediaShows);
+        return (shown == want ? "✓ " : "✗ ") + opt + " · scheda della home: " + (mediaShows ? "Media" : "altro") + " · musica nella barra: "
+                + (shown ? "sì" : "no, tasti del clima distribuiti su tutta la larghezza");
+    }
+
     private void selectTab(int which, boolean byUser) {
         tab = which;
         if (byUser) userPickedTab = true;
         mapPanel.setVisibility(which == TAB_MAP ? VISIBLE : GONE);
         mediaPanel.setVisibility(which == TAB_MEDIA ? VISIBLE : GONE);
         phonePanel.setVisibility(which == TAB_PHONE ? VISIBLE : GONE);
+        if (chartPanel != null) chartPanel.setVisibility(which == TAB_CHART ? VISIBLE : GONE);
+        if (tabChart != null) styleTab(tabChart, which == TAB_CHART);
+        if (byUser) keptTab = which;   // 1.0.3: la scheda scelta per ultima
         styleTab(tabMap, which == TAB_MAP);
         styleTab(tabMedia, which == TAB_MEDIA);
         styleTab(tabPhone, which == TAB_PHONE);
         updateAaSource(media.last());
         updateAaWindow(media.last());   // 1.1.0: AA nel riquadro solo con il pannello mappe visibile
         updateTabsAutoHide();   // SWI68 1.3.4
+        applyBarMusic();   // 1.0.3 (punto 7)
     }
 
     private void styleTab(TextView tv, boolean on) {
@@ -2076,6 +2203,15 @@ public final class HomeView extends LinearLayout {
         LinearLayout main = Ui.row(c);
         main.setGravity(Gravity.CENTER_VERTICAL);
         left.addView(main, Ui.margins(Ui.lpWeight(-1, 0, 1), dp(8), dp(Ui.K > 1.2f ? 0 : 4), 0, 0));
+        // 1.0.3 (punto 5B): «Grafico dei consumi: Nel pannello Media» = sotto le informazioni della musica (copertina,
+        // titolo e comandi più piccoli solo in questo caso), sopra i preferiti, senza togliere niente
+        if (Prefs.CHART_MEDIA.equals(prefs.chartPos())) {
+            chartPos = Prefs.CHART_MEDIA;
+            chart = new ConsumptionChart(c, t, CHART_LOG, true);
+            // le informazioni della musica tengono la loro altezza intera (niente comandi tagliati), il grafico il resto
+            main.setLayoutParams(Ui.margins(new LayoutParams(-1, -2), dp(8), dp(Ui.K > 1.2f ? 0 : 4), 0, 0));
+            left.addView(chart, Ui.margins(Ui.lpWeight(-1, 0, 1), dp(8), dp(6), dp(8), 0));
+        }
 
         FrameLayout art = new FrameLayout(c);
         art.setBackground(Ui.pressable(c, t.chip, 26, t));
@@ -2109,6 +2245,12 @@ public final class HomeView extends LinearLayout {
         art.addView(artRadio, new FrameLayout.LayoutParams(-1, -1));
         // con i comandi più grandi la copertina si restringe un po' per lasciare spazio ai pulsanti
         int artSize = dp(Ui.K > 1.2f ? 160 : Math.round(208 - 110 * (Ui.K - 1)));   // 1.0.4: in "Molto grande" 160, entra senza tagli
+        // 1.0.3 (correzione 1): con il grafico nel pannello Media copertina e titolo più piccoli (solo in questo caso)
+        boolean chartInMedia = Prefs.CHART_MEDIA.equals(prefs.chartPos());
+        if (chartInMedia) {
+            artSize = Math.round(artSize * 0.62f);
+            titleSp = 32;
+        }
         main.addView(art, new LayoutParams(artSize, artSize));
 
         LinearLayout info = Ui.column(c);
@@ -2123,7 +2265,7 @@ public final class HomeView extends LinearLayout {
         mMeta.setLetterSpacing(0.06f);
         info.addView(mMeta, new LayoutParams(-1, -2));
         // 1.0.6 (issue SWI69 #2): +20% (40 → 48), sempre × dimensione (fino a "Grande"); al massimo 2 righe
-        mTitle = Ui.text(c, "", 48 * Math.min(Ui.K, 1.15f), t.text, Ui.MEDIUM);
+        mTitle = Ui.text(c, "", titleSp * Math.min(Ui.K, 1.15f), t.text, Ui.MEDIUM);
         mTitle.setMaxLines(2);
         mTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         mTitle.setLineSpacing(0, 0.92f);
@@ -2152,6 +2294,10 @@ public final class HomeView extends LinearLayout {
         // (prima il tasto play usciva tagliato sopra e sotto)
         float cf = Math.min(Ui.K, 1.15f) / Ui.K;
         int prevSz = Math.round(64 * cf), playSz = Math.round(84 * cf);
+        if (chartInMedia) {   // 1.0.3: comandi un po' più piccoli per lasciare spazio al grafico
+            prevSz = Math.round(52 * cf);
+            playSz = Math.round(64 * cf);
+        }
         ctr.addView(holdSeek(Ui.iconButton(c, t, R.drawable.ic_prev, t.text, t.chip, prevSz, Math.round(28 * cf), 32 * cf, L.s(R.string.previous), v -> media.skip(false)), false));
         FrameLayout play = Ui.iconButton(c, t, R.drawable.ic_pause, t.panel, t.text, playSz, Math.round(36 * cf), 42 * cf, L.s(R.string.play_pause), v -> media.playPause());
         playIcon = (ImageView) play.getChildAt(0);
@@ -2184,6 +2330,7 @@ public final class HomeView extends LinearLayout {
         }
         bandBox.addView(bandRow, Ui.lp(-2, tp(BAND_H)));
         info.addView(ctr, Ui.margins(new LayoutParams(-1, -2), 0, dp(20), 0, 0));
+
         // 1.0.6: titolo più grande, ma i comandi non si tagliano mai: se la riga dei comandi non ci sta, prima il titolo
         // passa a una riga sola, poi rimpicciolisce a passi di 2 sp
         final int playPx = tp(playSz);
@@ -2569,7 +2716,78 @@ public final class HomeView extends LinearLayout {
         stationScroll.setLayoutParams(lp);
     }
 
+    // ---- 1.0.3 (punto 6): elenco dei brani della chiavetta USB (suggerimento di un utente SWI132) -------------------
+    private String usbSignature;
+    private long usbActiveShown = Long.MIN_VALUE;
+
+    private void showUsbTracks(MediaClient.State m) {
+        stationSignature = null;   // tornando alla radio l'elenco delle stazioni si ricostruisce
+        stationBand = -1;
+        stationTitle.setText(L.s(R.string.usb_tracks_title).toUpperCase(L.locale()));
+        stationCount.setText(String.valueOf(m.usbTracks.size()));
+        stationSearch.setVisibility(GONE);
+        stationScroll.setVisibility(VISIBLE);
+        stationEmpty.setVisibility(GONE);
+        StringBuilder sig = new StringBuilder().append(m.source);
+        for (MediaClient.Track tr : m.usbTracks) sig.append('|').append(tr.id).append(':').append(tr.title);
+        Context c = getContext();
+        if (!sig.toString().equals(usbSignature)) {
+            usbSignature = sig.toString();
+            usbActiveShown = Long.MIN_VALUE;
+            stationList.removeAllViews();
+            for (MediaClient.Track tr : m.usbTracks)
+                stationList.addView(trackRow(c, tr), Ui.margins(new LayoutParams(-1, tp(STATION_ROW)), 0, 0, 0, dp(2)));
+            stationScroll.scrollTo(0, 0);
+        }
+        if (m.usbActiveId == usbActiveShown) return;
+        usbActiveShown = m.usbActiveId;
+        int cur = -1;
+        for (int i = 0; i < m.usbTracks.size() && i < stationList.getChildCount(); i++) {
+            boolean on = m.usbTracks.get(i).id == m.usbActiveId;
+            if (on) cur = i;
+            View row = stationList.getChildAt(i);
+            row.setBackground(on ? Ui.round(t.chip, dp(14)) : Ui.pressable(c, 0, 14, t));
+            View wave = row.findViewWithTag("onda");
+            if (wave != null) wave.setVisibility(on ? VISIBLE : INVISIBLE);
+        }
+        if (cur >= 0) {   // porta in vista il brano in onda
+            final int idx = cur;
+            stationScroll.post(() -> {
+                View v = stationList.getChildAt(idx);
+                if (v == null) return;
+                if (v.getTop() < stationScroll.getScrollY() || v.getBottom() > stationScroll.getScrollY() + stationScroll.getHeight())
+                    stationScroll.smoothScrollTo(0, Math.max(0, v.getTop() - (stationScroll.getHeight() - v.getHeight()) / 2));
+            });
+        }
+    }
+
+    private View trackRow(Context c, MediaClient.Track tr) {
+        LinearLayout row = Ui.row(c);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(10), 0, dp(12), 0);
+        row.setBackground(Ui.pressable(c, 0, 14, t));
+        row.setClickable(true);
+        String title = tr.title.isEmpty() ? L.s(R.string.no_track) : tr.title;
+        row.setContentDescription(title);
+        row.setOnClickListener(v -> media.playUsbTrack(tr.id));
+        FrameLayout box = new FrameLayout(c);
+        box.setBackground(Ui.round(t.chip, dp(10)));
+        box.addView(Ui.icon(c, R.drawable.ic_music, t.sub, 22), new FrameLayout.LayoutParams(tp(24), tp(24), Gravity.CENTER));
+        row.addView(box, new LayoutParams(tp(48), tp(48)));
+        LinearLayout tx = Ui.column(c);
+        tx.addView(Ui.oneLine(Ui.text(c, title, ts(20), t.text, Ui.REGULAR)));
+        if (!tr.artist.isEmpty()) tx.addView(Ui.oneLine(Ui.text(c, tr.artist, ts(15.5f), t.sub, Ui.REGULAR)));
+        row.addView(tx, Ui.margins(Ui.lpWeight(0, -2, 1), dp(12), 0, 0, 0));
+        ImageView wave = Ui.icon(c, R.drawable.ic_wave, t.text, 20);
+        wave.setTag("onda");
+        wave.setVisibility(INVISIBLE);
+        row.addView(wave, new LayoutParams(tp(22), tp(22)));
+        return row;
+    }
+
     private void showStations(MediaClient.State m) {
+        usbSignature = null;   // 1.0.3: tornando alla USB l'elenco dei brani si ricostruisce
+        stationSearch.setVisibility(VISIBLE);
         boolean dab = m.radioBand == MediaClient.BAND_DAB;
         stationTitle.setText(L.f(R.string.stations_title, dab ? "DAB" : "FM").toUpperCase(L.locale()));
         stationCount.setText(m.stations.isEmpty() ? "" : String.valueOf(m.stations.size()));
@@ -2692,6 +2910,8 @@ public final class HomeView extends LinearLayout {
      * sospende per quel tipo fino al prossimo avvio del launcher (sono statici: durano quanto il processo).
      */
     private static final int[] aaFails = new int[2];
+    /** 1.0.3 (punto 8): ultimo tocco su volante/sedili del menu Clima. */
+    private static final com.mg4.launcher.svc.TouchGuard CLIMA_TOUCH = new com.mg4.launcher.svc.TouchGuard();
     private static final boolean[] aaSuspended = new boolean[2];
     /** 1.1.0: dopo un errore si riprova non prima di 30 s (niente riquadro che lampeggia a ogni aggiornamento media). */
     private static final long[] aaRetryAt = new long[2];
@@ -2825,6 +3045,84 @@ public final class HomeView extends LinearLayout {
     public String aaMapReport() {
         if (com.mg4.launcher.Features.PROJECTION_TILE || !AaTile.available(getContext())) return "— opzione non presente: MG4 Link non installato";
         return "✓ opzione " + (prefs.aaConnectMap() ? "accesa" : "spenta (di serie)") + " · ultimo: " + aaMapLast;
+    }
+
+    /**
+     * 1.0.3 (punto 5B): un campione al secondo (potenza e velocità), ridisegno al più 2 volte al secondo. Il grafico
+     * riparte da zero a ogni accensione (auto spenta almeno 10 s e poi READY); ad auto spenta la lettura continua si ferma.
+     */
+    private final Runnable chartTick = new Runnable() {
+        @Override
+        public void run() {
+            if (chart == null) return;
+            postDelayed(this, 1000);
+            VehicleClient.State s = vehicle.last();
+            long now = SystemClock.uptimeMillis();
+            if (s.ready == 0 && chartReadyLast != 0) {
+                chartOffAt = now;
+                vehicle.setKeepPower(false);
+            } else if (s.ready == 1 && chartReadyLast != 1) {
+                vehicle.setKeepPower(true);
+                if (chartReadyLast == -1 || chartOffAt > 0 && now - chartOffAt >= com.mg4.launcher.svc.IgnitionCycle.OFF_MS) {
+                    if (chartReadyLast != -1 || CHART_LOG.count() == 0) CHART_LOG.reset();
+                    if (chartReadyLast != -1) com.mg4.launcher.svc.Diag.put("consumi.grafico", "nuova accensione: grafico ripartito da zero");
+                }
+            }
+            if (s.ready == 0 || s.ready == 1) chartReadyLast = s.ready;
+            if (s.ready != 0) CHART_LOG.sample(vehicle.powerNow(), VehicleClient.speedKmh(), 1.0);
+            chart.refresh();
+            updateChartHead();
+        }
+    };
+
+    /** 1.0.3 (correzione 1): scheda «Consumi»: sopra il consumo di adesso e la media dall'accensione, sotto il grafico grande. */
+    private View buildChartPanel(Context c) {
+        LinearLayout col = Ui.column(c);
+        // sopra la riga di stato (in alto a destra), sotto la fila Mappa · Media · Consumi (in basso a sinistra)
+        col.setPadding(dp(28), dp(24), dp(28), tabsBottom() + tp(TABS_H) + dp(12));
+        LinearLayout head = Ui.row(c);
+        head.setGravity(Gravity.BOTTOM);
+        chartNow = Ui.oneLine(Ui.text(c, "—", ts(40), t.text, Ui.MEDIUM));
+        head.addView(chartNow);
+        chartAvg = Ui.oneLine(Ui.text(c, "", ts(20), t.sub, Ui.REGULAR));
+        head.addView(chartAvg, Ui.margins(Ui.lpWeight(0, -2, 1), dp(24), 0, 0, dp(6)));
+        col.addView(head, new LayoutParams(-1, -2));
+        chart = new ConsumptionChart(c, t, CHART_LOG, false);
+        chart.showFoot = false;   // la media dall'accensione è già sopra
+        col.addView(chart, Ui.margins(Ui.lpWeight(-1, 0, 1), 0, dp(10), 0, 0));
+        return col;
+    }
+
+    /** Testi sopra il grafico della scheda: consumo di adesso (o potenza da fermi) e media dall'accensione. */
+    private void updateChartHead() {
+        if (chartNow == null) return;
+        float kw = vehicle.powerNow(), v = VehicleClient.speedKmh();
+        String now;
+        if (Float.isNaN(kw)) now = "—";
+        else if (Float.isNaN(v) || v < 3f) now = String.format(L.locale(), "%.1f kW", Math.abs(kw) < 0.05f ? 0f : kw);
+        else now = String.format(L.locale(), "%.1f kWh/100 km", kw / v * 100f);
+        chartNow.setText(now);
+        float avg = CHART_LOG.average();
+        chartAvg.setText(Float.isNaN(avg) ? L.s(R.string.chart_foot_wait)
+                : L.f(R.string.chart_foot, String.format(L.locale(), "%.1f", avg)));
+    }
+
+    private static String chartPosName(String p) {
+        return Prefs.CHART_TAB.equals(p) ? "scheda Consumi" : Prefs.CHART_CAR.equals(p) ? "nel riquadro dell'auto"
+                : Prefs.CHART_MEDIA.equals(p) ? "nel pannello media" : "spento";
+    }
+
+    /** verifica.grafico: posizione, dati che arrivano e punti disegnati. */
+    public String chartReport() {
+        if (chart == null) return "✓ grafico spento" + (Prefs.CHART_CAR.equals(prefs.chartPos()) && !prefs.carPanel() ? " (riquadro dell'auto nascosto)" : "");
+        float kw = vehicle.powerNow(), v = VehicleClient.speedKmh();
+        boolean shown = chart.isShown() && chart.getWidth() > 0;
+        boolean bad = shown && Float.isNaN(kw) && vehicle.last().ready == 1;
+        return (bad ? "✗ " : "✓ ") + chartPosName(chartPos) + " · a schermo " + (shown ? "sì" : "no")
+                + " · potenza " + (Float.isNaN(kw) ? "non letta" : String.format(java.util.Locale.US, "%.1f kW", kw))
+                + " · velocità " + (Float.isNaN(v) ? "non letta" : String.format(java.util.Locale.US, "%.0f km/h", v))
+                + " · punti " + CHART_LOG.count() + " · media " + (Float.isNaN(CHART_LOG.average()) ? "—" : String.format(java.util.Locale.US, "%.1f kWh/100 km", CHART_LOG.average()))
+                + " · scala fissa −10…30";
     }
 
     /** 1.0.2 (aggiunta B): verifica.playerUnico, stato dell'opzione e cosa si vede. */
@@ -3028,14 +3326,16 @@ public final class HomeView extends LinearLayout {
             String line = "✓ riquadro grande: «" + rn[0] + "» · fonte " + rn[1] + " · banda " + (dabNow ? "DAB" : m.radioBand == MediaClient.BAND_AM ? "AM" : "FM")
                     + " · riquadro in basso: «" + m.title + "»";
             if (!line.equals(lastRadioNome)) {
-                lastRadioNome = line;
-                com.mg4.launcher.svc.Diag.put("verifica.radioNome", line);
+                // 1.0.3 (punto 2): solo con la radio in onda e l'orologio giusto (appena accesa l'auto dava un falso ✗)
+                boolean ready = m.playing && !m.title.isEmpty() && com.mg4.launcher.svc.CheckLater.clockOk();
+                if (ready) lastRadioNome = line;
+                com.mg4.launcher.svc.CheckLater.put("verifica.radioNome", ready, line, "radio non in onda");
             }
         }
         if (!bigTitle.contentEquals(mTitle.getText())) {
             // titolo nuovo: si riparte dalla misura grande (2 righe), poi si stringe solo se i comandi non ci stanno
             mTitle.setMaxLines(2);
-            mTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 48 * Math.min(Ui.K, 1.15f));
+            mTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, titleSp * Math.min(Ui.K, 1.15f));
             mTitle.setText(bigTitle);
         }
         mTitle.setVisibility(bigTitle.isEmpty() ? GONE : VISIBLE);
@@ -3089,9 +3389,13 @@ public final class HomeView extends LinearLayout {
             alignBand();
         }
         // con poco spazio in verticale (comandi grandi o barra grande) la riga "FM · 101,5 MHz" lascia posto alla banda
-        mMeta.setVisibility(!radio || big || Ui.K > 1.05f ? GONE : VISIBLE);
-        stationPanel.setVisibility(radio ? VISIBLE : GONE);
+        // 1.0.3: con il grafico nel pannello Media la riga lascia spazio al grafico (la banda è già nella copertina)
+        mMeta.setVisibility(!radio || big || Ui.K > 1.05f || Prefs.CHART_MEDIA.equals(chartPos) ? GONE : VISIBLE);
+        // 1.0.3 (punto 6): con la USB, dove in radio c'è l'elenco delle stazioni, l'elenco dei brani della chiavetta
+        boolean usbList = (m.source == MediaClient.SRC_USB || m.source == MediaClient.SRC_USB2) && !m.usbTracks.isEmpty();
+        stationPanel.setVisibility(radio || usbList ? VISIBLE : GONE);
         if (radio) showStations(m);
+        else if (usbList) showUsbTracks(m);
         favScroll.setVisibility(radio && !m.favorites.isEmpty() ? VISIBLE : GONE);
         boolean hasProgress = !radio && m.durationMs > 0;
         progressRow.setVisibility(hasProgress ? VISIBLE : GONE);
@@ -3352,7 +3656,8 @@ public final class HomeView extends LinearLayout {
         final String used = animUsed;
         boolean wanted = wheel.equals(used);
         // 0.3.4: l'animazione parte solo con il riquadro auto visibile (con il widget al suo posto non c'è l'auto)
-        String why = !prefs.chargeAnim() ? "spenta nelle impostazioni" : !prefs.carPanel() ? "riquadro auto nascosto" : ready ? "in READY: ferma" : moving ? "in movimento: ferma"
+        String why = !prefs.chargeAnim() ? "spenta nelle impostazioni" : !prefs.carPanel() ? "riquadro auto nascosto"
+                : Prefs.CHART_CAR.equals(chartPos) && chart != null ? "grafico dei consumi al posto della figura" : ready ? "in READY: ferma" : moving ? "in movimento: ferma"
                 : notPark ? "marcia " + VehicleClient.gearName(s.gear) + " (non P): ferma" : !have ? "pacchetto non disponibile" : "";
         // al massimo una volta al minuto (ensure controlla poi il limite di 12 ore tra due download)
         long nowMs = SystemClock.uptimeMillis();
@@ -3574,6 +3879,8 @@ public final class HomeView extends LinearLayout {
         tempUpIv = barIcon(c, R.drawable.ic_chev_right, t.warm, 0, arrow, arrowIcon, rad, L.s(R.string.temp_up), v -> changeTemp(1));
         tempBox.addView(tempUpIv);
         bar.addView(tempBox, new LayoutParams(-2, btn));
+        climaSpacers.clear();
+        climaSpacer(c, bar);   // 1.0.3 (punto 7): spazi elastici tra i tasti del clima, accesi solo senza la musica in barra
 
         // ventola: ‹ livello ›, tocca l'icona = app Clima, tieni premuto = accendi/spegni il clima
         LinearLayout fanGroup = Ui.row(c);
@@ -3599,6 +3906,7 @@ public final class HomeView extends LinearLayout {
         fanGroup.addView(fanBox, new LayoutParams(-2, arrow));
         fanGroup.addView(barIcon(c, R.drawable.ic_chev_right, t.text, 0, arrow, arrowIcon, rad, L.s(R.string.fan_up), v -> changeFan(1)));
         bar.addView(fanGroup, Ui.margins(new LayoutParams(-2, btn), dp(10), 0, 0, 0));
+        climaSpacer(c, bar);
 
         // A/C, AUTO e ricircolo (lo sbrinamento ha il tasto fisico); riscaldamento: sedile sinistro, volante, sedile destro
         acBtn = climaBtn(c, R.drawable.clima_ac, L.s(R.string.ac_desc), v -> vehicle.toggleAc());
@@ -3613,19 +3921,25 @@ public final class HomeView extends LinearLayout {
             // un pulsante per gruppo: il tocco apre il riquadro sopra la barra, la pressione lunga fa il comando principale
             climaGroup = groupButton(c, true);
             bar.addView(climaGroup, Ui.margins(new LayoutParams(groupWidth(), btn), dp(10), 0, 0, 0));
+            climaSpacer(c, bar);
             comfortGroup = groupButton(c, false);
             comfortGroup.setVisibility(GONE);   // compare quando l'auto dice di avere almeno un comando
             bar.addView(comfortGroup, Ui.margins(new LayoutParams(groupWidth(), btn), dp(8), 0, 0, 0));
+            climaSpacer(c, bar);
         } else {
             bar.addView(acBtn, Ui.margins(new LayoutParams(btn, btn), dp(10), 0, 0, 0));
+            climaSpacer(c, bar);
             bar.addView(autoBtn, Ui.margins(new LayoutParams(btn, btn), dp(8), 0, 0, 0));
+            climaSpacer(c, bar);
             bar.addView(recircBtn, Ui.margins(new LayoutParams(btn, btn), dp(8), 0, 0, 0));
+            climaSpacer(c, bar);
             // in un gruppo unico, così con la guida a destra il sedile sinistro resta a sinistra
             LinearLayout heat = Ui.row(c);
             heat.addView(seatLeftBtn, new LayoutParams(btn, btn));
             heat.addView(wheelBtn, Ui.margins(new LayoutParams(btn, btn), dp(8), 0, 0, 0));
             heat.addView(seatRightBtn, Ui.margins(new LayoutParams(btn, btn), dp(8), 0, 0, 0));
             bar.addView(heat, Ui.margins(new LayoutParams(-2, -2), dp(8), 0, 0, 0));
+            climaSpacer(c, bar);
         }
         // guida (0.9.5): LKA, OPD, assistente e pedale in un gruppo; nascosto se l'auto non ha nessuno dei comandi
         guidaGroup = guidaButton(c);
@@ -3638,7 +3952,8 @@ public final class HomeView extends LinearLayout {
         // con i gruppi c'è spazio anche con la barra grande
         boolean showMini = grouped ? Ui.K < 1.5f : !big && Ui.K < 1.25f;
         miniShown = showMini;
-        if (showMini) bar.addView(Ui.divider(c, t.track, big ? 72 : 48));
+        miniDivider = Ui.divider(c, t.track, big ? 72 : 48);
+        if (showMini) bar.addView(miniDivider);
         LinearLayout mini = Ui.row(c);
         mini.setGravity(Gravity.CENTER_VERTICAL);
         mini.setPadding(dp(6), 0, dp(4), 0);
@@ -3675,8 +3990,10 @@ public final class HomeView extends LinearLayout {
             hs.addView(tileBox, new FrameLayout.LayoutParams(-2, -1));
             bar.addView(hs, Ui.lpWeight(0, -1, 1));
             if (tileIsPhone) com.mg4.launcher.svc.PhoneClient.get(c).start(phoneListener);
-        } else if (showMini) bar.addView(mini, Ui.lpWeight(0, -1, 1));
-        else bar.addView(Ui.spacer(c));
+        } else if (showMini) {
+            bar.addView(mini, Ui.lpWeight(0, -1, 1));
+            miniView = mini;   // 1.0.3 (punto 7): può nascondersi se la musica è già nella home
+        } else bar.addView(Ui.spacer(c));
 
         bar.addView(Ui.divider(c, t.track, big ? 72 : 48));
 
@@ -4286,6 +4603,14 @@ public final class HomeView extends LinearLayout {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        if (chart != null) {   // 1.0.3 (punto 5B): lettura continua della potenza solo con il grafico acceso
+            vehicle.setKeepPower(true);
+            com.mg4.launcher.svc.Diag.put("consumi.grafico", chartPosName(chartPos)
+                    + " · fonte potenza CarService BMS_PACK_CRNT × BMS_PACK_VOL · velocità CarService PERF_VEHICLE_SPEED · punti "
+                    + CHART_LOG.count() + " (dall'accensione)");
+            removeCallbacks(chartTick);
+            post(chartTick);
+        } else vehicle.setKeepPower(false);
         com.mg4.launcher.svc.Weather.setListener(this::updateWeather);
         // 0.6.0 (SWI68 1.3.9, punto 1.6): al collegamento del telefono AaConnect chiede alla home di rifare il conto del riquadro
         com.mg4.launcher.svc.AaConnect.homeRetry = aaRetry;
@@ -4319,6 +4644,7 @@ public final class HomeView extends LinearLayout {
         if (com.mg4.launcher.svc.AaConnect.homeRetry == aaRetry) com.mg4.launcher.svc.AaConnect.homeRetry = null;
         removeCallbacks(simTick);
         removeCallbacks(progressTick);
+        removeCallbacks(chartTick);   // 1.0.3: la home nuova (se c'è) riparte con il suo giro
         vehicle.clearPowerListener(powerListener);   // 1.0.7: solo se è ancora la nostra (la home nuova ha la sua)
         super.onDetachedFromWindow();
         // 1.0.6: la chiusura del riquadro (Clima/Comfort/Guida) si rimanda: togliere un'altra vista dalla radice mentre
@@ -4813,12 +5139,27 @@ public final class HomeView extends LinearLayout {
                 // 0.9.6: caselle nell'ordine fisico dei sedili (sinistro, volante, destro). Con la guida a destra il guidatore
                 // è sul sedile destro: cambiano le etichette, non i comandi (ogni casella comanda il sedile che ha davanti).
                 // Stesso comando dei pulsanti singoli: 3 → 2 → 1 → spento (prima l'"off" del riquadro non restava).
+                // 1.0.3 (punto 8): un tocco su volante o sedili entro 400 ms da un tocco su un ALTRO di questi tasti si
+                // ignora (tocchi veloci sul sedile finivano sul volante e lo spegnevano); sullo stesso tasto valgono tutti
                 if (s.seatLeft >= 0) addTile(c, "seatL", null, R.drawable.clima_sedile_riscaldato,
-                        L.s(rhd ? R.string.tile_seat_passenger : R.string.tile_seat_driver), v -> vehicle.pressSeatLeft());
-                if (s.wheelHeat >= 0) addTile(c, "wheel", null, R.drawable.clima_volante_riscaldato, L.s(R.string.tile_wheel), v -> vehicle.toggleWheelHeat());
+                        L.s(rhd ? R.string.tile_seat_passenger : R.string.tile_seat_driver), guarded("seatL", v -> vehicle.pressSeatLeft()));
+                if (s.wheelHeat >= 0) addTile(c, "wheel", null, R.drawable.clima_volante_riscaldato, L.s(R.string.tile_wheel),
+                        guarded("wheel", v -> vehicle.toggleWheelHeat()));
                 if (s.seatRight >= 0) addTile(c, "seatR", null, R.drawable.clima_sedile_riscaldato,
-                        L.s(rhd ? R.string.tile_seat_driver : R.string.tile_seat_passenger), v -> vehicle.pressSeatRight());
+                        L.s(rhd ? R.string.tile_seat_driver : R.string.tile_seat_passenger), guarded("seatR", v -> vehicle.pressSeatRight()));
             }
+        }
+
+        /** 1.0.3 (punto 8): tasto del menu Clima con la protezione dai tocchi vicini (log clima.toccoIgnorato). */
+        private View.OnClickListener guarded(String key, View.OnClickListener l) {
+            return v -> {
+                String prev = CLIMA_TOUCH.lastKey();
+                if (!CLIMA_TOUCH.accept(key, SystemClock.uptimeMillis())) {
+                    com.mg4.launcher.svc.Diag.put("clima.toccoIgnorato", "tocco su " + key + " ignorato: entro 400 ms da un tocco su " + prev);
+                    return;
+                }
+                l.onClick(v);
+            };
         }
 
         /** 1.0.1 (verifica.guida): tasti scelti e tasti che il menu Guida mostra davvero, una riga quando cambia. */

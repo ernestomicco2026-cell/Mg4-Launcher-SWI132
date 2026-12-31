@@ -87,8 +87,8 @@
     <string name="home_default_sub" formatted="false">O MG4 Launcher abre ao ligar e com o botão Início</string>
     <string name="home_default_off_sub" formatted="false">Desligado: usa-se o início original MG</string>
     <string name="officina_until_sub">Modo oficina até %1$s</string>
-    <string name="officina_title" formatted="false">Modo oficina</string>
-    <string name="officina_sub" formatted="false">Durante alguns dias o carro usa o início original MG; depois o launcher volta sozinho</string>
+    <string name="officina_title" formatted="false">Modo oficina (todas as apps MG4)</string>
+    <string name="officina_sub" formatted="false">Repõe as apps originais MG e pára atualizações e avisos de todas as apps MG4.</string>
     <string name="days_1" formatted="false">1 dia</string>
     <string name="days_3" formatted="false">3 dias</string>
     <string name="days_7" formatted="false">7 dias</string>
@@ -105,9 +105,9 @@
     <string name="confirm_home_off_title" formatted="false">Usar o início original MG?</string>
     <string name="confirm_home_off_msg" formatted="false">O início MG passa a ser o predefinido, também ao ligar. O início MG não mostra o MG4 Launcher nas suas apps: para voltar será preciso um computador (adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity). Se for só por alguns dias, usa o Modo oficina: o launcher volta sozinho.</string>
     <string name="confirm_officina_title" formatted="false">Ativar o modo oficina?</string>
-    <string name="confirm_officina_msg">Até %1$s o carro usará o início original MG e as atualizações ficam em pausa. No fim, o MG4 Launcher volta sozinho, como antes.</string>
+    <string name="confirm_officina_msg">Até %1$s, para todas as apps MG4:\n• voltam as apps originais MG (início, clima, energia, rádio)\n• sem atualizações, novidades nem avisos\n• o launcher não volta à frente sozinho\nNo fim tudo volta ao que era.</string>
     <string name="officina_active_title" formatted="false">Modo oficina ativo</string>
-    <string name="officina_active_msg">Modo oficina ativo até %1$s. Queres desativá-lo?</string>
+    <string name="officina_active_msg">O modo oficina está ativo para todas as apps MG4 até %1$s. Queres terminá-lo?</string>
     <string name="set_ui_size" formatted="false">TAMANHO DOS COMANDOS</string>
     <string name="ui_size_normal" formatted="false">Normal</string>
     <string name="ui_size_large" formatted="false">Grande</string>
@@ -1216,4 +1216,27 @@
     <string name="news_v139_2" formatted="false">O ícone de carregamento sem fios aparece sozinho, ao lado do Bluetooth e do Wi-Fi, quando o telefone carrega ou há um aviso</string>
     <string name="news_v139_3" formatted="false">Navegador predefinido: em «Outra app…» também estão as apps CarPlay / Android Auto (como a MG4CPlay) e «Mostrar todas as apps»</string>
     <string name="news_v139_4" formatted="false">Nova opção «Depuração ADB» em Definições → Sistema (com a app MG4 ADB). Em marcha-atrás a câmara de reserva chega ao fim de 1,5 segundos</string>
+    <string name="officina_until_time">Ativo até %1$s às %2$s</string>
+    <string name="btn_terminate" formatted="false">Terminar</string>
+    <string name="officina_open_store" formatted="false">Abrir MG4 Store</string>
+    <string name="chart_title" formatted="false">Gráfico de consumo</string>
+    <string name="chart_sub" formatted="false">Consumo em kWh/100 km desde a ligação, com a regeneração abaixo de zero.</string>
+    <string name="chart_in_car" formatted="false">No painel do carro</string>
+    <string name="chart_in_media" formatted="false">No painel multimédia</string>
+    <string name="chart_foot">desde a ligação · média %1$s kWh/100 km</string>
+    <string name="chart_foot_wait" formatted="false">desde a ligação · a média aparece após os primeiros metros</string>
+    <string name="usb_tracks_title" formatted="false">Faixas da pen USB</string>
+    <string name="bar_music_title" formatted="false">Música na barra inferior</string>
+    <string name="bar_music_sub" formatted="false">Com «Só se não estiver já no início» os botões do clima usam toda a barra quando o painel multimédia está aberto.</string>
+    <string name="bar_music_always" formatted="false">Sempre</string>
+    <string name="bar_music_not_home" formatted="false">Só se não estiver já no início</string>
+    <string name="news_v203_1" formatted="false">A alavanca direita do volante volta a funcionar: seguinte, anterior e reproduzir/pausa no rádio, USB e Bluetooth.</string>
+    <string name="news_v203_2" formatted="false">Logótipos de rádio mais precisos: sem logótipos genéricos e logótipos DAB guardados só quando fiáveis.</string>
+    <string name="news_v203_3" formatted="false">Ligação com MG4 Radio: o início e a app mostram a mesma estação, favoritas e logótipos.</string>
+    <string name="news_v203_4" formatted="false">Gráfico de consumo (contributo de rocchellid): separador Consumo, no painel do carro ou no painel multimédia, à escolha.</string>
+    <string name="news_v203_5" formatted="false">Lista de faixas USB no painel direito: toque para ouvir.</string>
+    <string name="news_v203_6" formatted="false">Nova opção da barra inferior: a música pode dar lugar aos botões do clima quando já está no início.</string>
+    <string name="news_v203_7" formatted="false">Modo oficina comum a todas as apps MG4: um só interruptor para todas.</string>
+    <string name="chart_in_tab" formatted="false">Separador «Consumo»</string>
+    <string name="tab_chart" formatted="false">Consumo</string>
 </resources>

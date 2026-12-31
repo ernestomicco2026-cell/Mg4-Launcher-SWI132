@@ -87,8 +87,8 @@
     <string name="home_default_sub" formatted="false">MG4 Launcher otwiera się po włączeniu i przyciskiem Home</string>
     <string name="home_default_off_sub" formatted="false">Wył.: używany jest oryginalny ekran MG</string>
     <string name="officina_until_sub">Tryb serwisowy do %1$s</string>
-    <string name="officina_title" formatted="false">Tryb serwisowy</string>
-    <string name="officina_sub" formatted="false">Przez kilka dni samochód używa oryginalnego ekranu MG, potem launcher wraca sam</string>
+    <string name="officina_title" formatted="false">Tryb serwisowy (wszystkie aplikacje MG4)</string>
+    <string name="officina_sub" formatted="false">Przywraca oryginalne aplikacje MG i wstrzymuje aktualizacje oraz komunikaty wszystkich aplikacji MG4.</string>
     <string name="days_1" formatted="false">1 dzień</string>
     <string name="days_3" formatted="false">3 dni</string>
     <string name="days_7" formatted="false">7 dni</string>
@@ -105,9 +105,9 @@
     <string name="confirm_home_off_title" formatted="false">Użyć oryginalnego ekranu MG?</string>
     <string name="confirm_home_off_msg" formatted="false">Ekran MG stanie się domyślny, także po włączeniu. Ekran MG nie pokazuje MG4 Launchera wśród aplikacji: aby wrócić, potrzebny będzie komputer (adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity). Jeśli to tylko na kilka dni, użyj trybu serwisowego: launcher wróci sam.</string>
     <string name="confirm_officina_title" formatted="false">Włączyć tryb serwisowy?</string>
-    <string name="confirm_officina_msg">Do %1$s samochód będzie używał oryginalnego ekranu MG, a aktualizacje zostaną wstrzymane. Po tym czasie MG4 Launcher wróci sam, jak wcześniej.</string>
+    <string name="confirm_officina_msg">Do %1$s, dla wszystkich aplikacji MG4:\n• wracają oryginalne aplikacje MG (ekran główny, klimatyzacja, energia, radio)\n• bez aktualizacji, nowości i komunikatów\n• launcher sam nie wraca na wierzch\nNa koniec wszystko wraca do poprzedniego stanu.</string>
     <string name="officina_active_title" formatted="false">Tryb serwisowy jest włączony</string>
-    <string name="officina_active_msg">Tryb serwisowy jest włączony do %1$s. Wyłączyć go?</string>
+    <string name="officina_active_msg">Tryb serwisowy jest włączony dla wszystkich aplikacji MG4 do %1$s. Chcesz go zakończyć?</string>
     <string name="set_ui_size" formatted="false">ROZMIAR PRZYCISKÓW</string>
     <string name="ui_size_normal" formatted="false">Normalny</string>
     <string name="ui_size_large" formatted="false">Duży</string>
@@ -1216,4 +1216,27 @@
     <string name="news_v139_2" formatted="false">Ikona ładowania bezprzewodowego pojawia się sama obok Bluetooth i Wi-Fi, gdy telefon się ładuje lub jest ostrzeżenie</string>
     <string name="news_v139_3" formatted="false">Domyślna nawigacja: w «Inna aplikacja…» są też aplikacje CarPlay / Android Auto (jak MG4CPlay) i «Pokaż wszystkie aplikacje»</string>
     <string name="news_v139_4" formatted="false">Nowa pozycja «Debugowanie ADB» w Ustawienia → System (z aplikacją MG4 ADB). Na biegu wstecznym kamera zapasowa pojawia się po 1,5 sekundy</string>
+    <string name="officina_until_time">Włączony do %1$s, godz. %2$s</string>
+    <string name="btn_terminate" formatted="false">Zakończ</string>
+    <string name="officina_open_store" formatted="false">Otwórz MG4 Store</string>
+    <string name="chart_title" formatted="false">Wykres zużycia</string>
+    <string name="chart_sub" formatted="false">Zużycie w kWh/100 km od włączenia, z odzyskiem energii poniżej zera.</string>
+    <string name="chart_in_car" formatted="false">W panelu auta</string>
+    <string name="chart_in_media" formatted="false">W panelu multimediów</string>
+    <string name="chart_foot">od włączenia · średnio %1$s kWh/100 km</string>
+    <string name="chart_foot_wait" formatted="false">od włączenia · średnia pojawi się po pierwszych metrach</string>
+    <string name="usb_tracks_title" formatted="false">Utwory z pendrive\'a</string>
+    <string name="bar_music_title" formatted="false">Muzyka na dolnym pasku</string>
+    <string name="bar_music_sub" formatted="false">Przy „Tylko gdy nie ma jej na ekranie głównym” przyciski klimatyzacji zajmują cały pasek, gdy panel multimediów jest otwarty.</string>
+    <string name="bar_music_always" formatted="false">Zawsze</string>
+    <string name="bar_music_not_home" formatted="false">Tylko gdy nie ma jej na ekranie głównym</string>
+    <string name="news_v203_1" formatted="false">Prawa dźwignia przy kierownicy znowu działa: dalej, wstecz i odtwarzanie/pauza w radiu, USB i Bluetooth.</string>
+    <string name="news_v203_2" formatted="false">Dokładniejsze logo stacji: bez ogólnych logo, logo DAB zapisywane tylko, gdy są pewne.</string>
+    <string name="news_v203_3" formatted="false">Połączenie z MG4 Radio: ekran główny i aplikacja pokazują tę samą stację, ulubione i logo.</string>
+    <string name="news_v203_4" formatted="false">Wykres zużycia (wkład rocchellid): karta Zużycie, w panelu auta lub w panelu multimediów, do wyboru.</string>
+    <string name="news_v203_5" formatted="false">Lista utworów z USB w prawym panelu: dotknij, aby odtworzyć.</string>
+    <string name="news_v203_6" formatted="false">Nowa opcja dolnego paska: muzyka ustępuje miejsca przyciskom klimatyzacji, gdy jest już na ekranie głównym.</string>
+    <string name="news_v203_7" formatted="false">Wspólny tryb serwisowy dla wszystkich aplikacji MG4: jeden przełącznik dla wszystkich.</string>
+    <string name="chart_in_tab" formatted="false">Karta „Zużycie”</string>
+    <string name="tab_chart" formatted="false">Zużycie</string>
 </resources>

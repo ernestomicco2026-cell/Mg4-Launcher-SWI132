@@ -113,7 +113,7 @@ public final class StationLogos {
     }
 
     private static String clean(String s) {
-        return s == null ? "" : s.replaceAll("\\s+", " ").trim();
+        return LogoMatch.cleanName(s);   // 1.0.3 (punto 2): anche senza il «#» davanti ai nomi DAB
     }
 
     // ---- cartella dell'utente --------------------------------------------------------------
@@ -205,7 +205,7 @@ public final class StationLogos {
 
     /**
      * 1.0.2 (aggiunta J): «Aggiorna» dei loghi svuota anche la cache: abbinamenti già fatti in memoria, loghi presi online
-     * e loghi DAB salvati (tornano alla prossima trasmissione). La cartella comune di MG4 Radio non si tocca.
+     * e loghi DAB salvati (tornano alla prossima trasmissione). 1.0.3: anche la cartella comune MG4/loghi/_stazioni.
      */
     public synchronized int clearCache(String why) {
         mem.clear();
@@ -217,7 +217,26 @@ public final class StationLogos {
             String nm = f.getName();
             if ((nm.endsWith(".png") || nm.endsWith(".none")) && f.delete()) n++;
         }
-        Diag.put("loghi.cache", "svuotata (" + why + "): " + n + " file tolti, abbinamenti in memoria azzerati");
+        // 1.0.3 (punto 2, SWI68 #81): anche la cartella comune MG4/loghi/_stazioni (loghi trasmessi in DAB). Se c'è MG4
+        // Radio la cartella è condivisa: si svuota comunque, MG4 Radio li riscarica
+        int shared = 0;
+        try {
+            File sd = SharedMg4.stationLogos();
+            File[] ss = sd == null ? null : sd.listFiles();
+            if (ss != null) {
+                Integer done = SharedMg4.locked(() -> {
+                    int k = 0;
+                    for (File f : ss) if (f.isFile() && f.getName().endsWith(".png") && f.delete()) k++;
+                    return k;
+                });
+                shared = done == null ? 0 : done;
+            }
+        } catch (Throwable e) {
+            Diag.put("loghi.cache.comune", "non svuotata: " + e.getClass().getSimpleName());
+        }
+        savedThisSession.clear();
+        Diag.put("loghi.cache", "svuotata (" + why + "): " + n + " file tolti, " + shared
+                + " loghi DAB tolti dalla cartella comune MG4/loghi/_stazioni, abbinamenti in memoria azzerati");
         Runnable r = onUpdate;
         if (r != null) r.run();
         return n;

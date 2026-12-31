@@ -347,7 +347,7 @@ public final class TopPanel {
         h.addView(gear);
         gear.postDelayed(() -> {   // 1.0.1: verifica.tasti anche per l'ingranaggio della tendina
             String k = Ui.checkKeys(c);
-            if (k != null) Diag.put("verifica.tasti", k);
+            if (k != null) com.mg4.launcher.svc.CheckLater.put("verifica.tasti", com.mg4.launcher.svc.CheckLater.clockOk(), k, "orologio non ancora giusto");
         }, 1500);
         pn.addView(h, new LinearLayout.LayoutParams(-1, Ui.dp(c, 76)));
     }

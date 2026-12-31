@@ -1,0 +1,126 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
+package com.mg4.launcher.svc;
+
+/**
+ * 1.0.3 (punto 1, regola comune dei 4 launcher): levetta destra del volante, senza Android (per le prove).
+ * <p>
+ * Problema della 1.0.2 (SWI132 R25, log): i tasti 297/298/301 arrivano al launcher con l'avviso SAIC ma l'auto non
+ * cambia stazione né brano da sola, e il launcher non li inoltrava («instradamento —»). Regola nuova: il launcher
+ * ricorda sorgente e stato, aspetta fino a 500 ms; se l'auto ha già fatto da sola non fa niente, altrimenti esegue lui
+ * il comando sulla sorgente in onda. Mai in retromarcia, mai in chiamata, mai con Android Auto / CarPlay.
+ */
+public final class LeverRoute {
+    private LeverRoute() {}
+
+    /** Tasti normalizzati della levetta. */
+    public static final int NONE = 0, NEXT = 1, PREV = 2, PRESS = 3;
+    /** Attesa massima prima di intervenire (l'auto può fare da sola). */
+    public static final long WAIT_MS = 500;
+    /** Due avvisi dello stesso tasto entro questo tempo sono una sola pressione (avviso SAIC + tasto multimediale). */
+    public static final long DUP_MS = 400;
+    /** Dopo il comando del launcher, entro questo tempo deve cambiare qualcosa, altrimenti verifica.levetta = ✗. */
+    public static final long ANSWER_MS = 1500;
+
+    /** Codici grezzi dell'avviso SAIC visti nei log della SWI132 R25 (com.saic.keyevent.hardkey.report). */
+    public static final int SAIC_NEXT = 297, SAIC_PREV = 298, SAIC_PRESS = 301;
+
+    /**
+     * Tasto della levetta dal codice grezzo.
+     *
+     * @param saic true se è arrivato con l'avviso SAIC, false se come tasto multimediale di Android
+     * @param learnedNext codice imparato dal passo guidato per AVANTI sulla stessa via (Integer.MIN_VALUE = nessuno)
+     */
+    public static int key(boolean saic, int raw, int learnedNext, int learnedPrev) {
+        if (raw != Integer.MIN_VALUE && raw == learnedNext) return NEXT;
+        if (raw != Integer.MIN_VALUE && raw == learnedPrev) return PREV;
+        if (saic) {
+            if (raw == SAIC_NEXT) return NEXT;
+            if (raw == SAIC_PREV) return PREV;
+            if (raw == SAIC_PRESS) return PRESS;
+            return NONE;
+        }
+        switch (raw) {
+            case 87: return NEXT;     // KEYCODE_MEDIA_NEXT
+            case 88: return PREV;     // KEYCODE_MEDIA_PREVIOUS
+            case 85:                  // KEYCODE_MEDIA_PLAY_PAUSE
+            case 79:                  // KEYCODE_HEADSETHOOK
+            case 126:                 // KEYCODE_MEDIA_PLAY
+            case 127: return PRESS;   // KEYCODE_MEDIA_PAUSE
+            default: return NONE;
+        }
+    }
+
+    public static String keyName(int k) {
+        return k == NEXT ? "avanti" : k == PREV ? "indietro" : k == PRESS ? "pressione" : "nessuno";
+    }
+
+    /** Doppio avviso dello stesso tasto (stessa pressione arrivata da due strade). */
+    public static boolean duplicate(int lastKey, long lastAt, int key, long now) {
+        return key == lastKey && lastAt > 0 && now - lastAt >= 0 && now - lastAt < DUP_MS;
+    }
+
+    /** Tipo di sorgente in onda, per la regola. */
+    public static final int S_RADIO = 1, S_SESSION = 2, S_PROJECTION = 3, S_NONE = 0;
+
+    /** Motivo per non fare niente (null = si può procedere). Ordine: chiamata, retromarcia, AA/CarPlay. */
+    public static String ignored(boolean call, boolean reverse, int sourceKind) {
+        if (call) return "chiamata";
+        if (reverse) return "R";
+        if (sourceKind == S_PROJECTION) return "AA-CarPlay";
+        if (sourceKind == S_NONE) return "nessuna sorgente";
+        return null;
+    }
+
+    /**
+     * L'auto ha già fatto da sola? Per avanti/indietro conta il cambio di stazione o di brano; per la pressione il
+     * cambio di riproduzione (suona ↔ pausa).
+     */
+    public static boolean carDid(int key, String tokenBefore, boolean playingBefore, String tokenAfter, boolean playingAfter) {
+        if (key == PRESS) return playingBefore != playingAfter;
+        String a = tokenBefore == null ? "" : tokenBefore, b = tokenAfter == null ? "" : tokenAfter;
+        return !a.equals(b);
+    }
+
+    /** Azioni del launcher. */
+    public static final int A_NOTHING = 0, A_LINK = 1, A_FAV = 2, A_RADIO_SKIP = 3, A_RADIO_PLAY = 4, A_SESSION_SKIP = 5, A_SESSION_PLAY = 6;
+
+    /**
+     * Cosa fa il launcher quando l'auto non ha fatto niente.
+     * RADIO: con MG4 Radio collegata il comando va a lei; altrimenti avanti/indietro = preferite se ci sono, altrimenti
+     * elenco delle stazioni (salto della sessione radio, come i tasti della home); pressione = tasto play della home.
+     * USB, Bluetooth, app in riproduzione: sessione media in onda.
+     */
+    public static int action(int key, int sourceKind, boolean radioLink, int favorites) {
+        if (key == NONE) return A_NOTHING;
+        if (sourceKind == S_RADIO) {
+            if (radioLink) return A_LINK;
+            if (key == PRESS) return A_RADIO_PLAY;
+            return favorites > 0 ? A_FAV : A_RADIO_SKIP;
+        }
+        if (sourceKind == S_SESSION) return key == PRESS ? A_SESSION_PLAY : A_SESSION_SKIP;
+        return A_NOTHING;
+    }
+
+    /** Comando del contratto MG4 Radio per il tasto (play/pausa secondo lo stato attuale). */
+    public static String linkCommand(int key, boolean playing) {
+        if (key == NEXT) return "avanti";
+        if (key == PREV) return "indietro";
+        if (key == PRESS) return playing ? "pausa" : "play";
+        return "";
+    }
+
+    /** Testo dell'instradamento per il log (mai «—»). */
+    public static String route(int action, String detail) {
+        String d = detail == null || detail.isEmpty() ? "" : " " + detail;
+        switch (action) {
+            case A_LINK: return "launcher → MG4 Radio" + d;
+            case A_FAV: return "launcher → radio (preferite)" + d;
+            case A_RADIO_SKIP: return "launcher → radio (elenco stazioni)" + d;
+            case A_RADIO_PLAY: return "launcher → radio (play/pausa)" + d;
+            case A_SESSION_SKIP:
+            case A_SESSION_PLAY: return "launcher → sessione" + d;
+            default: return "ignorato" + d;
+        }
+    }
+}

@@ -209,9 +209,21 @@ public final class Diag {
      * 1.2.3: per tempo, da 10 minuti prima dell'avvio di Android, al massimo 150 kB (inizio e fine), non più le ultime
      * 300 righe: dopo un riavvio con tanti crash il primo, quello che conta, restava fuori.
      */
-    private static String crashes() {
+    private static String crashes(Context c) {
         String t = CrashLog.text(CrashLog.bootWall() - 10 * 60_000L, 150_000);
-        return t.isEmpty() ? "nessuno\n" : t;
+        // 1.0.3 (come la SWI68 2.0.3): arresti di prima dell'ultimo aggiornamento raggruppati in fondo, con il conteggio
+        long updated = 0;
+        String ver = "?";
+        try {
+            PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            updated = pi.lastUpdateTime;
+            ver = pi.versionName;
+        } catch (Exception ignored) {
+        }
+        long now = System.currentTimeMillis();
+        CrashAge.Result res = CrashAge.split(t, CrashLog::parse, updated, now, CheckGate.clockOk(now), ver, c.getPackageName());
+        put("verifica.crashRecenti", res.line);
+        return res.text;
     }
 
     /**
@@ -273,9 +285,10 @@ public final class Diag {
         sb.append(new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US).format(new Date())).append('\n');
         sb.append("Android ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(") · ")
                 .append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" · ").append(Build.DISPLAY).append("\n\n");
+        String crashTxt = crashes(c);   // 1.0.3: prima dei valori, così verifica.crashRecenti è già nel log
         sb.append("===== VALORI ATTUALI =====\n").append(dump()).append('\n');
         sb.append("===== EVENTI RECENTI =====\n").append(events()).append('\n');
-        sb.append("===== CRASH RECENTI (tutte le app) =====\n").append(crashes()).append('\n');
+        sb.append("===== CRASH RECENTI (tutte le app) =====\n").append(crashTxt).append('\n');
         sb.append("===== AVVIO PRECEDENTE (scatola nera) =====\n").append(BlackBox.previousSection()).append('\n');
         sb.append("===== RadioFix =====\n").append(radioFix(c)).append('\n');
         sb.append("===== LOGCAT DEL LAUNCHER =====\n").append(logcat());

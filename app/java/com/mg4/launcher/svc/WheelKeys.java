@@ -134,39 +134,33 @@ public final class WheelKeys {
                     if (rl != null) rl.onRaw(via, raw, down, lp);
                     // 0.3.9 (punto 14): tasti ★ del volante (solo se associati e con un'azione scelta nel launcher)
                     if (ACTION.equals(i.getAction()) && StarKeys.onKey(ctx, raw, down, lp)) return;
-                    // 1.0.2 (aggiunta E): pressione della levetta destra = play/pausa (codice 301 dall'avviso SAIC)
-                    if (ACTION.equals(i.getAction()) && raw == PRESS_RAW) {
-                        if (down && !lp && media != null) media.onWheelPress("avviso SAIC " + raw);
-                        return;
-                    }
-                    // avanti/indietro dall'avviso: se il listener dei tasti multimediali non c'è, si prova come nella 0.3.2
+                    // 1.0.3 (punto 1, SWI132 R25): avanti 297 / indietro 298 / pressione 301 dall'avviso SAIC. L'auto NON
+                    // cambia stazione né brano da sola: il launcher aspetta fino a 500 ms e, se non è cambiato niente, esegue
+                    // lui il comando (MediaClient.onLever, regola in LeverRoute). Pressione lunga: un solo salto
                     MediaClient mc = media;
-                    boolean learnedKey = raw != KeyEvent.KEYCODE_MEDIA_NEXT && raw != KeyEvent.KEYCODE_MEDIA_PREVIOUS;
-                    // 1.0.2 (aggiunta F, decisione della regia): qui il tasto lo gestisce già l'auto, che cambia stazione da
-                    // sola: niente «correzioni» dopo il suo salto, l'opzione «solo preferite» vale solo per i tasti
-                    // multimediali che arrivano al launcher (onMediaKey)
-                    if (down && !lp && mc != null && (code == NEXT || code == PREV)) {
-                        // 0.3.5: codici associati dal passo guidato (es. 297/298): li gestisce già il sistema, il launcher
-                        // interviene solo con la USB 2 che suona (sul sistema finirebbero alla USB 1). Così niente doppio salto.
-                        if (learnedKey) {
-                            if (mc.usb2Playing()) mc.skipUsb2(code == NEXT);
-                        } else if (!keyListenerOn) mc.onWheelSkip(code == NEXT);
-                    }
+                    int lever = ACTION.equals(i.getAction()) ? leverKey(true, raw, "avviso SAIC") : LeverRoute.NONE;
                     Listener l = probe;
                     if (l != null) l.onKey(code, down, lp);
+                    if (lever != LeverRoute.NONE) {
+                        if (down && !lp && mc != null) mc.onLever(lever, "avviso SAIC " + raw);
+                        return;
+                    }
                 }
             }, f);
         } catch (Throwable e) {
             Diag.error("media.tastiVolante", e.toString());
         }
         startMediaKeyListener(app);
+        Diag.put("verifica.levetta", "✓ nessun tasto della levetta in questo avvio");   // 1.0.3 (punto 1)
         Diag.put("media.tastiVolante", "in ascolto (avviso " + ACTION + (keyListenerOn ? " e tasti multimediali" : "") + ") · nessun tasto visto finora");
     }
 
     private static int normalize(int keyCode) {
         switch (keyCode) {
-            case KeyEvent.KEYCODE_MEDIA_NEXT: return NEXT;
-            case KeyEvent.KEYCODE_MEDIA_PREVIOUS: return PREV;
+            case KeyEvent.KEYCODE_MEDIA_NEXT:
+            case LeverRoute.SAIC_NEXT: return NEXT;       // 1.0.3: 297 avanti dall'avviso SAIC (log SWI132 R25)
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
+            case LeverRoute.SAIC_PREV: return PREV;       // 1.0.3: 298 indietro
             case KeyEvent.KEYCODE_VOLUME_UP: return 1;
             case KeyEvent.KEYCODE_VOLUME_DOWN: return 2;
             case KeyEvent.KEYCODE_VOLUME_MUTE: return 3;
@@ -213,7 +207,8 @@ public final class WheelKeys {
             Listener l = probe;
             if (l != null) l.onKey(code, down, lp);
             MediaClient mc = media;
-            // 1.0.2 (aggiunta E): play/pausa dei tasti multimediali; li gestisce il sistema, tranne con la USB 2 del launcher
+            int lever = leverKey(false, raw, "tasto multimediale");
+            // 1.0.2 (aggiunta E): play/pausa dei tasti multimediali; con la USB 2 del launcher li tiene il launcher
             if (isPlayKey(raw) && mc != null && mc.usb2Active()) {
                 if (down && ev.getRepeatCount() == 0) mc.onWheelPress("tasto multimediale " + raw);
                 return true;
@@ -229,10 +224,22 @@ public final class WheelKeys {
                 if (down && ev.getRepeatCount() == 0) mc.skipUsb2(code == NEXT);
                 return true;
             }
+            // 1.0.3 (punto 1): il tasto resta al sistema (il launcher non «mangia» i tasti che non usa); se entro 500 ms
+            // non cambia niente, il launcher esegue il comando sulla sorgente in onda
+            if (lever != LeverRoute.NONE && mc != null && down && ev.getRepeatCount() == 0 && !ev.isLongPress())
+                mc.onLever(lever, "tasto multimediale " + raw);
         } catch (Throwable e) {
             Diag.error("media.tastiVolante", e.toString());
         }
         return false;
+    }
+
+    /** 1.0.3 (punto 1): tasto della levetta (LeverRoute) con i codici imparati sulla stessa via. */
+    private static int leverKey(boolean saic, int raw, String via) {
+        if (excluded(raw) != null && !isPlayKey(raw)) return LeverRoute.NONE;   // Home, Indietro, Menu… mai levetta
+        int n = via.equals(learnedNextVia) ? learnedNext : Integer.MIN_VALUE;
+        int p = via.equals(learnedPrevVia) ? learnedPrev : Integer.MIN_VALUE;
+        return LeverRoute.key(saic, raw, n, p);
     }
 
     /** Codice normalizzato tenendo conto dei codici associati dal passo guidato (solo sulla stessa via). */
@@ -359,15 +366,16 @@ public final class WheelKeys {
     public static String favAvailability() {
         if (favAvailable()) return "✓ opzione disponibile: avanti/indietro arrivano al launcher come tasti multimediali · "
                 + (sp.getBoolean("levettaPreferite", false) ? "accesa" : "spenta");
-        return "✓ non disponibile: la stazione la cambia l'auto (voce nascosta; " + (!keyListenerOn ? "il launcher non riceve i tasti multimediali"
-                : "avanti/indietro arrivano solo con l'avviso SAIC, li gestiscono i servizi dell'auto") + ") · " + keysOwner();
+        // 1.0.3 (punto 1): non si dice più «la stazione la cambia l'auto»: sulla SWI132 l'auto non lo fa
+        return "✓ voce nascosta: avanti/indietro arrivano con l'avviso SAIC, non come tasti multimediali; con la radio il launcher"
+                + " passa già tra le preferite quando ci sono (regola della levetta 1.0.3) · " + keysOwner();
     }
 
     /** 1.0.2 (regia, punto E): chi gestisce i tasti del volante su questa auto, dai tasti visti. */
     public static String keysOwner() {
         boolean media = sp != null && sp.getBoolean(K_LAUNCHER_KEYS, false);
-        return media ? "tasti al launcher (tasti multimediali); con l'avviso SAIC anche ai servizi dell'auto"
-                : "tasti ai servizi dell'auto (avviso SAIC: il launcher ascolta e interviene solo per la sua USB 2)";
+        return media ? "tasti multimediali al launcher (se l'auto non risponde entro 500 ms interviene il launcher)"
+                : "tasti con l'avviso SAIC (se l'auto non risponde entro 500 ms interviene il launcher)";
     }
 
     /** 1.0.2 (aggiunta E): codice grezzo della pressione della levetta destra (log SWI132: 301 accanto a 299/300 avanti/indietro). */
@@ -380,7 +388,8 @@ public final class WheelKeys {
 
     /** Per verifica.tasti. */
     public static String pressText() {
-        return "levetta: pressione = play/pausa (avviso SAIC " + PRESS_RAW + ", tasti multimediali 85/79/126/127; dal launcher solo per la sua USB 2) · " + keysOwner();
+        return "levetta: avanti " + LeverRoute.SAIC_NEXT + " / indietro " + LeverRoute.SAIC_PREV + " / pressione " + PRESS_RAW
+                + " (avviso SAIC) e tasti multimediali 87/88/85/79/126/127 · " + keysOwner();
     }
 
     private static final java.util.Map<String, String> unhandledDay = new java.util.HashMap<>();

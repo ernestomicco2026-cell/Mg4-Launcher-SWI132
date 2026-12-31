@@ -96,6 +96,26 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         });
         media = new MediaClient(this);
         media.setVehicle(vehicle);   // 0.3.9: la ripresa dell'audio parte solo con l'auto accesa
+        // 1.0.3 (punto 1): la levetta non fa mai niente in retromarcia (telecamera davanti) o durante una chiamata
+        final android.content.Context appCtx = getApplicationContext();
+        MediaClient.setLeverGuard(new MediaClient.LeverGuard() {
+            @Override
+            public boolean reverse() {
+                return vehicle.last().gear == com.mg4.launcher.svc.VehicleClient.GEAR_R;
+            }
+
+            @Override
+            public boolean call() {
+                try {
+                    android.media.AudioManager am = (android.media.AudioManager) appCtx.getSystemService(android.content.Context.AUDIO_SERVICE);
+                    int mo = am == null ? 0 : am.getMode();
+                    return mo == android.media.AudioManager.MODE_IN_CALL || mo == android.media.AudioManager.MODE_IN_COMMUNICATION
+                            || mo == android.media.AudioManager.MODE_RINGTONE;
+                } catch (Throwable e) {
+                    return false;
+                }
+            }
+        });
         com.mg4.launcher.svc.DriveProfiles.start(this, vehicle);   // 0.3.9 (SWI68 1.2.0): profili di guida
         com.mg4.launcher.svc.BottomSwipe.start(this);   // 0.3.9 (SWI68 1.2.0): striscia del bordo basso, finestra del launcher
         // 0.4.0: modulo nel quadro come la SWI69 (riga quadro.modulo): qui l'app del quadro non c'è
@@ -198,6 +218,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         }, "mg4-home").start();
         com.mg4.launcher.svc.BootAccessibility.watchList(this);
         com.mg4.launcher.svc.StudioGuida.start();   // 1.0.1 (punto 4b): solo letture (anche senza accessibilità)
+        com.mg4.launcher.svc.StudioAuto.start(this);   // 1.0.3 (aggiunta finale, punti 4 e 5): solo letture
         com.mg4.launcher.svc.ProjectionStudy.start(this);   // 1.0.1 (punto 6): solo letture degli schermi
         com.mg4.launcher.svc.Diag.put("verifica.licenza", com.mg4.launcher.ui.LicenseText.check(this));   // 1.0.1
         // 1.0.9: telecamera 360 originale davvero attiva (riaccesa se un'altra app l'aveva spenta e MG4 360 non c'è)
@@ -242,8 +263,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     private void askOfficina() {
         android.content.Context app = getApplicationContext();
-        // 1.0.2 (aggiunta G): si chiede solo per l'officina del launcher; quella comune la gestisce MG4 Store
-        if (!com.mg4.launcher.svc.HomeMode.localOfficina(app)) {
+        // 1.0.3 (ALLEGATO 1): officina comune; aprendo il launcher a mano durante l'officina si chiede se terminarla
+        if (!com.mg4.launcher.svc.HomeMode.officina(app)) {
             officinaAsked = false;
             return;
         }
@@ -518,6 +539,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     private void showNewsIfUpdated() {
         String ver = updater.currentVersion();
         if (ver.equals(prefs.newsShownFor())) return;
+        // 1.0.3 (ALLEGATO 1): durante l'officina niente finestra Novità; si mostra alla fine
+        if (com.mg4.launcher.svc.HomeMode.officina(getApplicationContext())) return;
         boolean updated = false;
         try {
             android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
@@ -567,6 +590,9 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         com.mg4.launcher.svc.Diag.put("verifica.playerUnico", home.singlePlayerReport());   // 1.0.2 (aggiunta B)
         com.mg4.launcher.svc.Diag.put("verifica.aaMappa", home.aaMapReport());   // 1.0.2 (aggiunta Q)
         com.mg4.launcher.svc.Diag.put("verifica.consumoBarra", home.powerBarReport());   // 1.0.2 (aggiunta D)
+        com.mg4.launcher.svc.Diag.put("verifica.grafico", home.chartReport());   // 1.0.3 (punto 5B)
+        com.mg4.launcher.svc.Diag.put("verifica.temaFeste", home.festiveReport());   // 1.0.3 (aggiunta finale, punto 1)
+        com.mg4.launcher.svc.Diag.put("verifica.barraMusica", home.barMusicReport());   // 1.0.3 (punto 7)
         logGesti();   // 1.0.2 (aggiunta N)
         com.mg4.launcher.svc.Diag.put("verifica.levettaPreferite", com.mg4.launcher.svc.WheelKeys.favAvailability());   // 1.0.2 (aggiunta F)
         String mv = com.mg4.launcher.svc.MediaClient.mediaVerifica();   // 1.0.2 (aggiunta K)
@@ -592,12 +618,16 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** 1.0.1 (regola «X e ingranaggio»): riga verifica.tasti con i tasti della regola visibili adesso. */
     private void logKeys() {
         String k = com.mg4.launcher.ui.Ui.checkKeys(this);
-        if (k != null) com.mg4.launcher.svc.Diag.put("verifica.tasti", k);
+        // 1.0.3 (punto 2): solo con l'orologio giusto (appena accesa l'auto l'orologio è al 01/01 e la home non è ancora pronta)
+        if (k != null) com.mg4.launcher.svc.CheckLater.put("verifica.tasti", com.mg4.launcher.svc.CheckLater.clockOk(), k, "orologio non ancora giusto");
     }
 
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.3":
+                return new int[]{R.string.news_v203_1, R.string.news_v203_2, R.string.news_v203_3, R.string.news_v203_4, R.string.news_v203_5,
+                        R.string.news_v203_6, R.string.news_v203_7};
             case "1.0.2":
                 return new int[]{R.string.news_v202_1, R.string.news_v202_2, R.string.news_v202_3, R.string.news_v202_4, R.string.news_v202_5};
             case "1.0.1":
