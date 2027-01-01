@@ -1059,6 +1059,10 @@ public final class VehicleClient {
     private long figureTempAt;
     /** 1.0.2 (aggiunta I): ultimo valore valido delle temperature delle gomme (fino a 10 minuti). */
     private final TyreTempHold tempHold = new TyreTempHold();
+    /** 1.0.4 (punto 5): quando leggere le temperature (anche in marcia, ogni 10 s). */
+    private final TyreTempPoll tempPoll = new TyreTempPoll();
+    private boolean tempFresh;
+    private long tempGoodAt = Long.MIN_VALUE / 2;
     private String lastTempState = "", tempVerState = "";
     private long tempVerAt = -100_000;
     private int figureHigh = -1, figureHighFails;
@@ -1108,44 +1112,65 @@ public final class VehicleClient {
             int dir = props.getIntQuiet(DIRCN_IND_LAMP);   // MIN_VALUE se l'auto non la elenca: nessuna chiamata
             s.lever = avm != TurnSignal.OFF ? avm : dir == 1 || dir == 2 ? dir : 0;
             leverFrom = "AVM " + avm + " / DIRCN_IND_LAMP " + (dir == Integer.MIN_VALUE ? "—" : String.valueOf(dir));
-            long now = android.os.SystemClock.uptimeMillis();
-            if (now - figureTempAt > 5000) {
-                figureTempAt = now;
-                StringBuilder raw = new StringBuilder();
-                boolean allZero = true;
-                int[] v = new int[4];
-                for (int i = 0; i < 4; i++) {
-                    v[i] = props.getIntQuiet(TIRE_TEMP[i]);
-                    if (v[i] != 0 && v[i] != Integer.MIN_VALUE) allZero = false;
-                    raw.append(i == 0 ? "" : " / ").append(v[i] == Integer.MIN_VALUE ? "?" : String.valueOf(v[i]));
-                }
-                // °C come le altre temperature del CarService; fuori da -30..110 o tutti 0 (sensore che non risponde) = non mostrata
-                for (int i = 0; i < 4; i++) figureTemp[i] = allZero || v[i] == Integer.MIN_VALUE || v[i] < -30 || v[i] > 110 ? Float.NaN : v[i];
-                figureTempRaw = raw.toString();
-            }
         } else {
             figureHigh = -1;
-            java.util.Arrays.fill(figureTemp, Float.NaN);
             s.lever = screen ? com.mg4.launcher.ui.IndicatorCam.lastLever() : -1;
             leverFrom = screen ? "telecamera frecce" : "schermo spento";
         }
+        // 1.0.4 (punto 5): temperature delle gomme anche in marcia (ogni 10 s; in P ogni 5 s come prima), solo con
+        // l'interruttore acceso e la home davanti; mai in R o con una telecamera davanti. Solo lettura, su questo filo
+        // (lo stesso delle pressioni), mai su quello della schermata. Abbaglianti e leva restano letti solo in P.
+        boolean tempOn = ctx.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean("temperaturaGommeHome", false);
+        boolean parkedNow = SafetyPause.parked() == 1;
+        long now = android.os.SystemClock.uptimeMillis();
+        tempFresh = false;
+        String noRead = props == null || !props.ready() ? "servizio auto non pronto"
+                : tempPoll.skip(now, tempOn, screen, com.mg4.launcher.MainActivity.launcherInFront(), Front.reverse(), parkedNow);
+        if (noRead == null) {
+            figureTempAt = now;
+            StringBuilder raw = new StringBuilder();
+            boolean allZero = true;
+            int[] v = new int[4];
+            for (int i = 0; i < 4; i++) {
+                v[i] = props.getIntQuiet(TIRE_TEMP[i]);
+                if (v[i] != 0 && v[i] != Integer.MIN_VALUE) allZero = false;
+                raw.append(i == 0 ? "" : " / ").append(v[i] == Integer.MIN_VALUE ? "?" : String.valueOf(v[i]));
+            }
+            long ms = android.os.SystemClock.uptimeMillis() - now;
+            // °C come le altre temperature del CarService; fuori da -30..110 o tutti 0 (sensore che non risponde) = non mostrata
+            float[] read = new float[4];
+            boolean any = false;
+            for (int i = 0; i < 4; i++) {
+                read[i] = allZero || v[i] == Integer.MIN_VALUE || v[i] < -30 || v[i] > 110 ? Float.NaN : v[i];
+                if (!Float.isNaN(read[i])) any = true;
+            }
+            figureTempRaw = raw.toString();
+            // giro fallito o lento: si salta (non cancella l'ultimo valido); dopo 5 di fila pausa di 1 minuto
+            tempFresh = tempPoll.done(now, parkedNow, any, ms);
+            if (tempFresh) tempGoodAt = now;
+            System.arraycopy(tempFresh ? read : new float[]{Float.NaN, Float.NaN, Float.NaN, Float.NaN}, 0, figureTemp, 0, 4);
+        } else if (!tempOn) {
+            java.util.Arrays.fill(figureTemp, Float.NaN);
+        }
         s.highBeam = figureHigh;
         // 1.0.2 (aggiunta I): in marcia (nessuna lettura) o con una lettura non valida, l'ultimo valido fino a 10 minuti
+        // (1.0.4: lettura nuova solo quando il giro è riuscito; il limite di 10 minuti resta come riserva)
         long nowT = android.os.SystemClock.uptimeMillis();
-        String tst = tempHold.update(stopped ? figureTemp : null, nowT, s.tireTemp);
-        if (!tst.equals(lastTempState)) {
-            lastTempState = tst;
-            long age = tempHold.ageMs(nowT);
-            Diag.put("gomme.temp", tst + (TyreTempHold.LAST.equals(tst) ? " (da " + age / 1000 + " s, " + (stopped ? "lettura non valida" : "in marcia: niente letture") + ")" : ""));
+        // la lettura riuscita vale fino al giro dopo (10 s in marcia + margine); poi, senza letture, l'ultimo valido
+        String tst = tempHold.update(nowT - tempGoodAt <= TyreTempPoll.DRIVE_MS + 5_000 ? figureTemp : null, nowT, s.tireTemp);
+        String tkey = TyreTempPoll.stateKey(parkedNow, tst);
+        if (!tkey.equals(lastTempState)) {
+            lastTempState = tkey;
+            Diag.put("gomme.temp", TyreTempPoll.stateText(parkedNow, tst, tempHold.ageMs(nowT)) + (noRead != null && !"attesa".equals(noRead) ? " · niente letture: " + noRead : ""));
         }
-        if (nowT - tempVerAt > 60_000 || !tst.equals(tempVerState)) {   // verifica.gomme: al cambio e al massimo una volta al minuto
+        if (nowT - tempVerAt > 60_000 || !tkey.equals(tempVerState)) {   // verifica.gomme: al cambio e al massimo una volta al minuto
             tempVerAt = nowT;
-            tempVerState = tst;
-            boolean on = ctx.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean("temperaturaGommeHome", false);
-            Diag.put("verifica.gomme", (on ? "✓ interruttore acceso · " : "✓ interruttore spento (di serie): temperature non mostrate · ")
-                    + "stato " + tst + " · " + (stopped ? "in P: letture ogni 5 s" : "in marcia: ultimo valido fino a 10 minuti"));
+            tempVerState = tkey;
+            Diag.put("verifica.gomme", (tempPoll.alarm() ? "✗ " : "✓ ") + (tempOn ? "interruttore acceso · " : "interruttore spento (di serie): nessuna lettura · ")
+                    + "stato " + tst + " · in P ogni 5 s, in marcia ogni 10 s · letture in marcia riuscite " + tempPoll.driveOk()
+                    + ", fallite " + tempPoll.driveFail() + (tempPoll.alarm() ? " (nessuna riuscita su almeno 10 giri)" : ""));
         }
-        String desc = (!screen ? "schermo spento: niente letture" : stopped ? "in P" : "in marcia: niente letture nuove")
+        String desc = (!screen ? "schermo spento: niente letture" : stopped ? "in P" : "in marcia: solo temperature gomme")
                 + " · anabbaglianti " + DayNight.lowBeam() + " · posizione " + DayNight.positionLights()
                 + " · abbaglianti " + s.highBeam + (stopped && !figureHighFrom.isEmpty() ? " (" + figureHighFrom + ")" : "")
                 + " · leva " + s.lever + " (" + leverFrom + ")"

@@ -112,7 +112,7 @@ public final class V102Check {
         eq("opzione spenta: fari nascosti anche con i fari accesi", LuciFigura.beam(false, 1, 1, 1, 1), LuciFigura.HIDDEN);
         eq("opzione accesa: anabbaglianti", LuciFigura.beam(true, 1, 1, 0, 1), 2);
         eq("opzione accesa: abbaglianti", LuciFigura.beam(true, 1, 1, 1, 1), 3);
-        eq("opzione accesa, fonti distinte non lette ma fari accesi: posizione", LuciFigura.beam(true, -1, -1, -1, 1), 1);
+        eq("opzione accesa, fonti distinte non lette ma leva su acceso: fari (livello 2 dalla 1.0.4)", LuciFigura.beam(true, -1, -1, -1, 1), 2);
         eq("opzione accesa, tutto spento", LuciFigura.beam(true, 0, 0, 0, 0), 0);
         eq("frecce nascoste con l'opzione spenta", LuciFigura.lever(false, 3), 0);
         eq("frecce con l'opzione accesa", LuciFigura.lever(true, 1), 1);

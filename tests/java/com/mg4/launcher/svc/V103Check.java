@@ -30,14 +30,14 @@ public final class V103Check {
     public static void main(String[] a) {
         // ---- punto 1: levetta ----
         int N = Integer.MIN_VALUE;
-        eq("levetta: 297 avviso SAIC = avanti", LeverRoute.key(true, 297, N, N), LeverRoute.NEXT);
-        eq("levetta: 298 avviso SAIC = indietro", LeverRoute.key(true, 298, N, N), LeverRoute.PREV);
+        eq("levetta: 300 avviso SAIC = avanti (tabella 1.0.4)", LeverRoute.key(true, 300, N, N), LeverRoute.NEXT);
+        eq("levetta: 299 avviso SAIC = indietro (tabella 1.0.4)", LeverRoute.key(true, 299, N, N), LeverRoute.PREV);
         eq("levetta: 301 avviso SAIC = pressione", LeverRoute.key(true, 301, N, N), LeverRoute.PRESS);
         eq("levetta: 3 (Home) dall'avviso non è levetta", LeverRoute.key(true, 3, N, N), LeverRoute.NONE);
         eq("levetta: tasto multimediale 87 = avanti", LeverRoute.key(false, 87, N, N), LeverRoute.NEXT);
         eq("levetta: tasto multimediale 88 = indietro", LeverRoute.key(false, 88, N, N), LeverRoute.PREV);
         for (int k : new int[]{85, 79, 126, 127}) eq("levetta: tasto multimediale " + k + " = pressione", LeverRoute.key(false, k, N, N), LeverRoute.PRESS);
-        eq("levetta: codice imparato 299 = avanti", LeverRoute.key(true, 299, 299, 300), LeverRoute.NEXT);
+        eq("levetta: codice imparato 310 = avanti", LeverRoute.key(true, 310, 310, 311), LeverRoute.NEXT);
         eq("levetta: doppio avviso entro 400 ms = una pressione", LeverRoute.duplicate(LeverRoute.NEXT, 1000, LeverRoute.NEXT, 1300), true);
         eq("levetta: stesso tasto dopo 400 ms = nuova pressione", LeverRoute.duplicate(LeverRoute.NEXT, 1000, LeverRoute.NEXT, 1450), false);
         eq("levetta: tasto diverso = nuova pressione", LeverRoute.duplicate(LeverRoute.NEXT, 1000, LeverRoute.PREV, 1100), false);

@@ -1226,14 +1226,18 @@ public final class HomeView extends LinearLayout {
 
     private boolean lastStop;
     private int lastBeam = Integer.MIN_VALUE, lastLever;
-    private String lastLuci = "";
+    private String lastLuci = "", luciRaw = "";
+    private boolean luciOn;
 
     /** 1.0.2 (punto 3c): stato dell'interruttore e cosa si disegna sulla figura; scritta solo quando cambia. */
     private void logLuci(int beam, int lev) {
         lastBeam = beam;
         lastLever = lev;
-        String line = "✓ «Luci e gomme» " + (figure ? "accesa" : "spenta") + " · fari "
-                + (beam == LuciFigura.HIDDEN ? "nascosti" : beam == 3 ? "abbaglianti" : beam == 2 ? "anabbaglianti" : beam == 1 ? "posizione" : "spenti")
+        // 1.0.4 (punto 6): valori letti e livello disegnato; ✗ se la voce è attiva, le luci sono accese e i fari no
+        boolean bad = figure && luciOn && beam < 2;
+        String line = (bad ? "✗ " : "✓ ") + "«Luci e gomme» " + (figure ? "accesa" : "spenta") + " · letti: " + (luciRaw.isEmpty() ? "—" : luciRaw)
+                + " · livello " + beam + " · fari "
+                + (beam == LuciFigura.HIDDEN ? "nascosti" : beam == 3 ? "abbaglianti" : beam == 2 ? "accesi" : beam == 1 ? "posizione" : "spenti")
                 + " · frecce " + (lev == 0 ? "no" : lev == 3 ? "quattro" : lev == 1 ? "sinistra" : "destra")
                 + " · temperatura gomme " + (figure && prefs.tyreTemp() ? "sì" : "no")
                 + " · stop " + (lastStop ? "accesa (recupero)" : "spenta");
@@ -1357,6 +1361,8 @@ public final class HomeView extends LinearLayout {
         int lev = LuciFigura.lever(figure, s.lever);
         car.setFigure(beam, lev);
         if (figure) showTyreTemp(s.tireTemp);
+        luciRaw = "posizione " + pl + " · anabbaglianti " + lb + " · leva fari " + s.headlights + " · abbaglianti " + s.highBeam;
+        luciOn = LuciFigura.lightsOn(lb, pl, s.headlights);
         logLuci(beam, lev);
         // 0.4.4 (dalla SWI68 1.0.4): animazione di ricarica sull'auto disegnata
         updateChargeAnim(s);
@@ -3117,11 +3123,12 @@ public final class HomeView extends LinearLayout {
         if (chart == null) return "✓ grafico spento" + (Prefs.CHART_CAR.equals(prefs.chartPos()) && !prefs.carPanel() ? " (riquadro dell'auto nascosto)" : "");
         float kw = vehicle.powerNow(), v = VehicleClient.speedKmh();
         boolean shown = chart.isShown() && chart.getWidth() > 0;
-        boolean bad = shown && Float.isNaN(kw) && vehicle.last().ready == 1;
+        boolean bad = shown && Float.isNaN(kw) && vehicle.last().ready == 1 || CHART_LOG.emptyAlarm() > 0;
         return (bad ? "✗ " : "✓ ") + chartPosName(chartPos) + " · a schermo " + (shown ? "sì" : "no")
                 + " · potenza " + (Float.isNaN(kw) ? "non letta" : String.format(java.util.Locale.US, "%.1f kW", kw))
                 + " · velocità " + (Float.isNaN(v) ? "non letta" : String.format(java.util.Locale.US, "%.0f km/h", v))
                 + " · punti " + CHART_LOG.count() + " · media " + (Float.isNaN(CHART_LOG.average()) ? "—" : String.format(java.util.Locale.US, "%.1f kWh/100 km", CHART_LOG.average()))
+                + " · punti vuoti in marcia " + CHART_LOG.emptyMoving() + " (sopra 3 km/h " + CHART_LOG.emptyAlarm() + ")"
                 + " · scala fissa −10…30";
     }
 

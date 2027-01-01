@@ -164,6 +164,9 @@ public final class MediaClient {
             tr.id = it.getQueueId();
             tr.title = d == null || d.getTitle() == null ? "" : d.getTitle().toString().trim();
             tr.artist = d == null || d.getSubtitle() == null ? "" : d.getSubtitle().toString().trim();
+            // 1.0.4 (punto 3): titoli turchi, solo per quello che si mostra (il brano si avvia con tr.id, mai col titolo)
+            tr.title = turkish(tr.title);
+            tr.artist = turkish(tr.artist);
             if (tr.title.isEmpty() && d != null && d.getMediaUri() != null) tr.title = nz(d.getMediaUri().getLastPathSegment());
             if (tr.title.isEmpty() && d != null && d.getMediaId() != null) {
                 String mid = d.getMediaId();
@@ -180,6 +183,27 @@ public final class MediaClient {
             usbListNote = note;
             Diag.put("media.usbElenco", note);
         }
+    }
+
+    /** 1.0.4 (punto 3): titoli turchi corretti in questo avvio (solo il numero; mai i titoli nel log). */
+    private static final java.util.Set<Integer> TR_FIXED = java.util.Collections.synchronizedSet(new java.util.HashSet<Integer>());
+
+    /** Testo USB da mostrare: con la lingua turca le sei lettere Latin-1 tornano turche (TurkishFix). */
+    private static String turkish(String s) {
+        String lang = com.mg4.launcher.L.locale() == null ? "" : com.mg4.launcher.L.locale().getLanguage();
+        if (!TurkishFix.active(lang)) return s;
+        String f = TurkishFix.fix(s);
+        if (f != s && TR_FIXED.size() < 10000) TR_FIXED.add(s.hashCode());
+        return f;
+    }
+
+    /** verifica.titoliUsb: correzione attiva sì/no, motivo, titoli corretti in questo avvio. */
+    public static String turkishReport(boolean autoLanguage, int source) {
+        String lang = com.mg4.launcher.L.locale() == null ? "?" : com.mg4.launcher.L.locale().getLanguage();
+        boolean on = TurkishFix.active(lang);
+        boolean usb = source == SRC_USB || source == SRC_USB2;
+        return "✓ correzione " + (on ? "attiva" : "non attiva") + " · lingua " + lang + (autoLanguage ? " (di Android, launcher su automatico)" : " (del launcher)")
+                + " · sorgente " + (usb ? "USB" : "non USB (non si tocca)") + " · titoli corretti in questo avvio " + TR_FIXED.size();
     }
 
     /** 1.0.3 (punto 6): tocco su un brano dell'elenco USB = suona quel brano. */
@@ -765,6 +789,10 @@ public final class MediaClient {
             if (m != null) {
                 s.title = nz(m.getString(MediaMetadata.METADATA_KEY_TITLE));
                 s.subtitle = join(m.getString(MediaMetadata.METADATA_KEY_ARTIST), m.getString(MediaMetadata.METADATA_KEY_ALBUM));
+                if (src == SRC_USB || src == SRC_USB2) {   // 1.0.4 (punto 3): titoli turchi della USB (titolo, artista, album)
+                    s.title = turkish(s.title);
+                    s.subtitle = turkish(s.subtitle);
+                }
                 s.durationMs = m.getLong(MediaMetadata.METADATA_KEY_DURATION);
                 if (src == SRC_BT) {
                     Bitmap art = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
@@ -783,6 +811,7 @@ public final class MediaClient {
                             + ", copertina " + (artFrom.isEmpty() ? "assente" : artFrom) + ")";
                 }
             }
+            if (src == SRC_USB || src == SRC_USB2) usbCover(s, src, c, m, ps);   // 1.0.4 (punto 7)
             if (src == SRC_BT) {
                 if (m == null) btMetaSource = "nessun metadato dal telefono";
                 Diag.put("media.bt.info", "titolo " + (s.title.isEmpty() ? "no" : "sì") + " · artista "
@@ -1184,6 +1213,141 @@ public final class MediaClient {
             Diag.put("media.copertina", cov);
         }
     }
+
+    // ---- 1.0.4 (punto 7, issue SWI132 #7): copertine della musica USB ------------------------------------------------
+
+    private String usbCoverKey = "", usbCoverFrom = "", usbCoverLog = "";
+    private Bitmap usbCoverBmp;
+    private final java.util.Set<String> usbWith = new java.util.HashSet<>(), usbWithout = new java.util.HashSet<>();
+    private final java.util.Map<String, Integer> usbFromCount = new java.util.TreeMap<>();
+
+    /**
+     * Copertina del brano USB in onda, dalla sola sessione media della USB (regole in UsbCover). Gira sul filo di
+     * poll(), mai su quello della schermata. Si cerca di nuovo solo al cambio di brano; al cambio la copertina vecchia
+     * si toglie subito. Log media.copertina (chiavi, misure, tipo di indirizzo, esito; mai titoli, nomi o percorsi).
+     */
+    private void usbCover(State s, int src, MediaController c, MediaMetadata m, PlaybackState ps) {
+        long qid = ps == null ? -1 : ps.getActiveQueueItemId();
+        String key = UsbCover.trackKey(src, qid, m == null ? "" : nz(m.getString(MediaMetadata.METADATA_KEY_TITLE)),
+                m == null ? "" : nz(m.getString(MediaMetadata.METADATA_KEY_ALBUM)), m == null ? -1 : m.getLong(MediaMetadata.METADATA_KEY_DURATION))
+                + "|" + artSignature(m);   // la copertina può arrivare dopo il titolo: se arriva, si cerca di nuovo
+        if (!key.equals(usbCoverKey)) {
+            usbCoverKey = key;
+            usbCoverBmp = null;   // mai la copertina del brano di prima
+            usbCoverFrom = "";
+            StringBuilder keys = new StringBuilder();
+            Bitmap found = null;
+            try {
+                String[] bk = {MediaMetadata.METADATA_KEY_ALBUM_ART, MediaMetadata.METADATA_KEY_ART, MediaMetadata.METADATA_KEY_DISPLAY_ICON};
+                String[] bn = {"ALBUM_ART", "ART", "DISPLAY_ICON"};
+                for (int i = 0; i < bk.length && m != null; i++) {
+                    Bitmap bm = null;
+                    try {
+                        bm = m.getBitmap(bk[i]);
+                    } catch (Throwable ignored) {
+                    }
+                    if (bm == null) continue;
+                    keys.append(' ').append(bn[i]).append(' ').append(bm.getWidth()).append('×').append(bm.getHeight());
+                    if (found == null && (found = fitCover(bm)) != null) usbCoverFrom = bn[i];
+                }
+                android.media.MediaDescription md = m == null ? null : m.getDescription();
+                Bitmap dib = md == null ? null : md.getIconBitmap();
+                if (dib != null) {
+                    keys.append(" descrizione ").append(dib.getWidth()).append('×').append(dib.getHeight());
+                    if (found == null && (found = fitCover(dib)) != null) usbCoverFrom = "descrizione";
+                }
+                String[] uk = {MediaMetadata.METADATA_KEY_ALBUM_ART_URI, MediaMetadata.METADATA_KEY_ART_URI, MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI};
+                String[] un = {"ALBUM_ART_URI", "ART_URI", "DISPLAY_ICON_URI"};
+                java.util.List<String[]> uris = new java.util.ArrayList<>();
+                for (int i = 0; i < uk.length && m != null; i++) uris.add(new String[]{un[i], m.getString(uk[i])});
+                if (md != null && md.getIconUri() != null) uris.add(new String[]{"descrizione_URI", md.getIconUri().toString()});
+                for (String[] u : uris) {
+                    if (u[1] == null || u[1].isEmpty()) continue;
+                    String kind = UsbCover.uriKind(u[1]);
+                    Bitmap bm = UsbCover.readable(u[1]) ? fitCover(loadUri(u[1])) : null;
+                    keys.append(' ').append(u[0]).append(" (").append(kind).append(UsbCover.readable(u[1]) ? bm == null ? ", non leggibile)" : ", leggibile)" : ")");
+                    if (found == null && bm != null) {
+                        found = bm;
+                        usbCoverFrom = u[0];
+                    }
+                }
+                // immagine della voce in onda nella coda della stessa sessione (già letta per l'elenco dei brani)
+                if (found == null) {
+                    java.util.List<android.media.session.MediaSession.QueueItem> q = null;
+                    try {
+                        q = c.getQueue();
+                    } catch (Throwable ignored) {
+                    }
+                    android.media.MediaDescription d = null;
+                    if (q != null) for (android.media.session.MediaSession.QueueItem it : q) if (it.getQueueId() == qid) d = it.getDescription();
+                    Bitmap ib = d == null ? null : d.getIconBitmap();
+                    String via = "coda";
+                    if (ib == null && d != null && d.getIconUri() != null) {
+                        String u = d.getIconUri().toString();
+                        keys.append(" coda_URI (").append(UsbCover.uriKind(u)).append(')');
+                        ib = UsbCover.readable(u) ? loadUri(u) : null;
+                        via = "coda_URI";
+                    } else if (ib != null) {
+                        keys.append(" coda ").append(ib.getWidth()).append('×').append(ib.getHeight());
+                    }
+                    if ((found = fitCover(ib)) != null) usbCoverFrom = via;
+                }
+            } catch (Throwable e) {
+                found = null;
+                keys.append(" errore ").append(e.getClass().getSimpleName());
+            }
+            usbCoverBmp = found;
+            String n = usbCoverFrom.isEmpty() ? "nessuna" : usbCoverFrom;
+            String base = key.substring(0, key.lastIndexOf('|'));   // stesso brano, senza la firma delle chiavi
+            if (found != null) {
+                usbWithout.remove(base);
+                if (usbWith.add(base)) usbFromCount.put(n, usbFromCount.containsKey(n) ? usbFromCount.get(n) + 1 : 1);
+            } else if (!usbWith.contains(base)) usbWithout.add(base);
+            usbCoverSummary = "✓ brani USB con copertina " + usbWith.size() + " · senza " + usbWithout.size()
+                    + (usbFromCount.isEmpty() ? "" : " · fonti " + usbFromCount) + " · ora " + (found != null ? "copertina da " + usbCoverFrom : "icona generica");
+            String line = (src == SRC_USB2 ? "USB 2" : "USB") + " · chiavi" + (keys.length() == 0 ? " nessuna" : keys)
+                    + " · esito " + (found == null ? "nessuna copertina (resta l'icona; i file della chiavetta non si aprono)"
+                    : "mostrata da " + usbCoverFrom + " " + found.getWidth() + "×" + found.getHeight());
+            String cmp = line.replaceAll("[0-9]+×[0-9]+", "");   // solo quando cambia l'esito, non le misure
+            if (!cmp.equals(usbCoverLog)) {
+                usbCoverLog = cmp;
+                Diag.put("media.copertina", line);
+            }
+        }
+        s.logo = usbCoverBmp;
+    }
+
+    /** Quali chiavi della copertina ci sono nei metadati (solo sì/no), per accorgersi se arrivano dopo il titolo. */
+    private static String artSignature(MediaMetadata m) {
+        if (m == null) return "";
+        StringBuilder b = new StringBuilder();
+        try {
+            for (String k : new String[]{MediaMetadata.METADATA_KEY_ALBUM_ART, MediaMetadata.METADATA_KEY_ART, MediaMetadata.METADATA_KEY_DISPLAY_ICON})
+                b.append(m.getBitmap(k) != null ? '1' : '0');
+            for (String k : new String[]{MediaMetadata.METADATA_KEY_ALBUM_ART_URI, MediaMetadata.METADATA_KEY_ART_URI, MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI})
+                b.append(nz(m.getString(k)).isEmpty() ? '0' : '1');
+        } catch (Throwable ignored) {
+        }
+        return b.toString();
+    }
+
+    /** Immagine ridotta alla misura in cui si mostra; rotta o enorme = null (resta l'icona), mai un arresto. */
+    private static Bitmap fitCover(Bitmap bm) {
+        try {
+            if (bm == null || bm.isRecycled() || !UsbCover.usable(bm.getWidth(), bm.getHeight())) return null;
+            int[] wh = UsbCover.scaled(bm.getWidth(), bm.getHeight());
+            return wh[0] == bm.getWidth() && wh[1] == bm.getHeight() ? bm : Bitmap.createScaledBitmap(bm, wh[0], wh[1], true);
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /** verifica.copertinaUsb: brani con e senza copertina in questo avvio, con la fonte usata. */
+    public String usbCoverReport() {
+        return usbCoverSummary;   // scritta dal filo di poll() (niente letture di insiemi da un altro filo)
+    }
+
+    private volatile String usbCoverSummary = "✓ brani USB con copertina 0 · senza 0 · ora nessun brano USB";
 
     /** Immagine da un indirizzo content://, file:// o android.resource:// (la stessa si tiene in memoria). */
     private String lastCover = "";
@@ -2865,7 +3029,7 @@ public final class MediaClient {
     }
 
     /**
-     * Un tasto della levetta (avviso SAIC 297/298/301 o tasti multimediali 87/88/85/79/126/127). Si ricorda sorgente e stato,
+     * Un tasto della levetta (avviso SAIC 300/299/301 dalla 1.0.4 o tasti multimediali 87/88/85/79/126/127; 297/298 sono il volume). Si ricorda sorgente e stato,
      * si aspetta fino a 500 ms: se l'auto ha già cambiato stazione/brano o stato da sola il launcher non fa niente,
      * altrimenti esegue il comando sulla sorgente in onda. Pressione lunga: un solo salto (si chiama solo alla prima
      * pressione, mai sulle ripetizioni).
@@ -2966,7 +3130,11 @@ public final class MediaClient {
 
     private void leverRoute(String key, String via, String route, boolean ok) {
         Diag.put("media.tastiVolante.instradamento", key + " (" + via + ") · " + route);
-        String line = (ok ? "✓ " : "✗ ") + "ultimo tasto " + key + " (" + via + ") · sorgente " + sourceName(ctx, last.source) + " · " + route;
+        // 1.0.4 (punto 1): ✗ anche se un comando della levetta parte da un codice del volume (297/298): non deve succedere
+        int leaks = WheelKeys.volumeLeaks();
+        String line = (ok && leaks == 0 ? "✓ " : "✗ ") + "ultimo tasto " + key + " (" + via + ") · sorgente " + sourceName(ctx, last.source) + " · " + route
+                + " · volume ignorati " + WheelKeys.volumeIgnored() + (leaks > 0 ? " · comandi partiti dal volume " + leaks : "")
+                + " · codici " + LeverRoute.codes();
         // un ✗ resta finché non arriva un altro ✗ o finché un tasto nuovo va a buon fine
         leverVerifica = line;
         Diag.put("verifica.levetta", line);

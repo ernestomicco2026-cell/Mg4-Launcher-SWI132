@@ -1239,4 +1239,9 @@
     <string name="news_v203_7" formatted="false">Gemeinsamer Werkstattmodus für alle MG4-Apps: ein Schalter für alle.</string>
     <string name="chart_in_tab" formatted="false">Reiter „Verbrauch“</string>
     <string name="tab_chart" formatted="false">Verbrauch</string>
+    <string name="news_v204_1" formatted="false">Das Lautstärkerad wechselt keinen Titel mehr, und die Pfeiltasten am Lenkrad funktionieren wieder.</string>
+    <string name="news_v204_2" formatted="false">Eingeschaltete Scheinwerfer sind wieder am Autobild zu sehen, wenn «Licht und Reifen» aktiv ist.</string>
+    <string name="news_v204_3" formatted="false">Die Reifentemperatur wird, wenn aktiviert, jetzt auch während der Fahrt aktualisiert.</string>
+    <string name="news_v204_4" formatted="false">Das Verbrauchsdiagramm bricht bei niedriger Geschwindigkeit nicht mehr ab.</string>
+    <string name="news_v204_5" formatted="false">USB-Musik: Cover der Titel, wenn das Auto sie liefert, und korrekte türkische Titel.</string>
 </resources>

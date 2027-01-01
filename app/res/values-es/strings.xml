@@ -1239,4 +1239,9 @@
     <string name="news_v203_7" formatted="false">Modo taller común a todas las apps MG4: un solo interruptor para todas.</string>
     <string name="chart_in_tab" formatted="false">Pestaña «Consumo»</string>
     <string name="tab_chart" formatted="false">Consumo</string>
+    <string name="news_v204_1" formatted="false">La rueda del volumen ya no cambia de pista y las flechas del volante vuelven a funcionar.</string>
+    <string name="news_v204_2" formatted="false">Los faros encendidos vuelven a verse en la figura del coche con la opción «Luces y neumáticos» activa.</string>
+    <string name="news_v204_3" formatted="false">La temperatura de los neumáticos, si está activada, también se actualiza en marcha.</string>
+    <string name="news_v204_4" formatted="false">El gráfico de consumo ya no se interrumpe a baja velocidad.</string>
+    <string name="news_v204_5" formatted="false">Música USB: carátulas de las pistas, cuando el coche las facilita, y títulos en turco correctos.</string>
 </resources>

@@ -1239,4 +1239,9 @@
     <string name="news_v203_7" formatted="false">Wspólny tryb serwisowy dla wszystkich aplikacji MG4: jeden przełącznik dla wszystkich.</string>
     <string name="chart_in_tab" formatted="false">Karta „Zużycie”</string>
     <string name="tab_chart" formatted="false">Zużycie</string>
+    <string name="news_v204_1" formatted="false">Pokrętło głośności nie zmienia już utworu, a strzałki na kierownicy znów działają.</string>
+    <string name="news_v204_2" formatted="false">Włączone reflektory znów widać na rysunku auta, gdy opcja «Światła i opony» jest włączona.</string>
+    <string name="news_v204_3" formatted="false">Temperatura opon, jeśli jest włączona, aktualizuje się także podczas jazdy.</string>
+    <string name="news_v204_4" formatted="false">Wykres zużycia nie przerywa się już przy niskiej prędkości.</string>
+    <string name="news_v204_5" formatted="false">Muzyka z USB: okładki utworów, gdy auto je udostępnia, i poprawne tytuły po turecku.</string>
 </resources>

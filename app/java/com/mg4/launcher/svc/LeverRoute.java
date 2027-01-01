@@ -5,10 +5,15 @@ package com.mg4.launcher.svc;
 /**
  * 1.0.3 (punto 1, regola comune dei 4 launcher): levetta destra del volante, senza Android (per le prove).
  * <p>
- * Problema della 1.0.2 (SWI132 R25, log): i tasti 297/298/301 arrivano al launcher con l'avviso SAIC ma l'auto non
+ * Problema della 1.0.2 (SWI132 R25, log): i tasti della levetta (1.0.4: 300/299/301) arrivano al launcher con l'avviso SAIC ma l'auto non
  * cambia stazione né brano da sola, e il launcher non li inoltrava («instradamento —»). Regola nuova: il launcher
  * ricorda sorgente e stato, aspetta fino a 500 ms; se l'auto ha già fatto da sola non fa niente, altrimenti esegue lui
  * il comando sulla sorgente in onda. Mai in retromarcia, mai in chiamata, mai con Android Auto / CarPlay.
+ * <p>
+ * 1.0.4 (punto 1, issue SWI132 #6): nella 1.0.3 i codici 297 e 298 erano letti come avanti/indietro, ma sono la rotella
+ * del VOLUME (+ e −): il volume non cambia brano, quindi dopo 500 ms il launcher mandava lui un salto. Tabella giusta,
+ * uguale nei 4 launcher (avviso SAIC com.saic.keyevent.hardkey.report / KEY_CODE di SystemUI):
+ * 297 / 1 volume + · 298 / 2 volume − (mai della levetta) · 299 / 4 indietro · 300 / 5 avanti · 301 / 3 pressione.
  */
 public final class LeverRoute {
     private LeverRoute() {}
@@ -22,8 +27,20 @@ public final class LeverRoute {
     /** Dopo il comando del launcher, entro questo tempo deve cambiare qualcosa, altrimenti verifica.levetta = ✗. */
     public static final long ANSWER_MS = 1500;
 
-    /** Codici grezzi dell'avviso SAIC visti nei log della SWI132 R25 (com.saic.keyevent.hardkey.report). */
-    public static final int SAIC_NEXT = 297, SAIC_PREV = 298, SAIC_PRESS = 301;
+    /** Codici grezzi della levetta nell'avviso SAIC (com.saic.keyevent.hardkey.report), tabella della 1.0.4. */
+    public static final int SAIC_NEXT = 300, SAIC_PREV = 299, SAIC_PRESS = 301;
+    /** 1.0.4: rotella del volume nell'avviso SAIC. Non sono mai tasti della levetta. */
+    public static final int SAIC_VOL_UP = 297, SAIC_VOL_DOWN = 298;
+
+    /** 1.0.4: codice della rotella del volume (avviso SAIC): nessuna azione del launcher. */
+    public static boolean volume(int raw) {
+        return raw == SAIC_VOL_UP || raw == SAIC_VOL_DOWN;
+    }
+
+    /** 1.0.4: codici in uso, per verifica.levetta. */
+    public static String codes() {
+        return "avanti " + SAIC_NEXT + ", indietro " + SAIC_PREV + ", pressione " + SAIC_PRESS + " (volume " + SAIC_VOL_UP + "/" + SAIC_VOL_DOWN + " ignorati)";
+    }
 
     /**
      * Tasto della levetta dal codice grezzo.
@@ -32,6 +49,7 @@ public final class LeverRoute {
      * @param learnedNext codice imparato dal passo guidato per AVANTI sulla stessa via (Integer.MIN_VALUE = nessuno)
      */
     public static int key(boolean saic, int raw, int learnedNext, int learnedPrev) {
+        if (saic && volume(raw)) return NONE;   // 1.0.4: la rotella del volume non è mai avanti/indietro, anche se imparata
         if (raw != Integer.MIN_VALUE && raw == learnedNext) return NEXT;
         if (raw != Integer.MIN_VALUE && raw == learnedPrev) return PREV;
         if (saic) {

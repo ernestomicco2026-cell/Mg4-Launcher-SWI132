@@ -1239,4 +1239,9 @@
     <string name="news_v203_7" formatted="false">Service mode shared by all MG4 apps: one switch for all of them.</string>
     <string name="chart_in_tab" formatted="false">\"Consumption\" tab</string>
     <string name="tab_chart" formatted="false">Consumption</string>
+    <string name="news_v204_1" formatted="false">The volume wheel no longer changes track, and the steering-wheel arrows work again.</string>
+    <string name="news_v204_2" formatted="false">Headlights are shown again on the car picture when «Lights and tyres» is on.</string>
+    <string name="news_v204_3" formatted="false">Tyre temperature, when enabled, now also updates while driving.</string>
+    <string name="news_v204_4" formatted="false">The consumption chart no longer breaks off at low speed.</string>
+    <string name="news_v204_5" formatted="false">USB music: track covers, when the car provides them, and correct Turkish titles.</string>
 </resources>

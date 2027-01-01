@@ -1239,4 +1239,9 @@
     <string name="news_v203_7" formatted="false">Modo oficina comum a todas as apps MG4: um só interruptor para todas.</string>
     <string name="chart_in_tab" formatted="false">Separador «Consumo»</string>
     <string name="tab_chart" formatted="false">Consumo</string>
+    <string name="news_v204_1" formatted="false">A roda do volume já não muda de faixa e as setas do volante voltam a funcionar.</string>
+    <string name="news_v204_2" formatted="false">Os faróis acesos voltam a aparecer na figura do carro com a opção «Luzes e pneus» ativa.</string>
+    <string name="news_v204_3" formatted="false">A temperatura dos pneus, se ativada, também se atualiza em andamento.</string>
+    <string name="news_v204_4" formatted="false">O gráfico de consumo já não se interrompe a baixa velocidade.</string>
+    <string name="news_v204_5" formatted="false">Música USB: capas das faixas, quando o carro as fornece, e títulos em turco corretos.</string>
 </resources>

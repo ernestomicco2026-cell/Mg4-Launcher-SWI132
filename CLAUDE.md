@@ -13,6 +13,13 @@
 - Riga SPDX (dalla 1.0.1) in cima a ogni file di codice del progetto (.java, .py, .sh, build.sh, script e prove):
   `SPDX-License-Identifier: GPL-3.0-or-later` e `Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi`
   (mai nome e cognome). La controlla `tests/test_licenza.py`; i file di terzi vanno nell'elenco TERZI della prova.
+- Levetta destra e volume (dalla 1.0.4, uguale nei 4 launcher; avviso SAIC `com.saic.keyevent.hardkey.report` /
+  KEY_CODE di SystemUI): 297 / 1 volume +, 298 / 2 volume − (mai della levetta, non si imparano: sono in
+  `WheelKeys.EXCLUDED`), 299 / 4 indietro, 300 / 5 avanti, 301 / 3 pressione. Nella 1.0.3 297/298 erano letti per errore
+  come avanti/indietro: non tornare indietro.
+- Prove dalla 1.0.4: anche `tests/test_v104.py` (V104Check: levetta e volume, punti del grafico da 0,001 km con la
+  media separata a 0,01 km, titoli turchi USB `TurkishFix`, gomme in marcia `TyreTempPoll`, fari sulla figura livello 2
+  `LuciFigura`, regole delle copertine USB `UsbCover`).
 - Prove dalla 1.0.2: anche `tests/test_v102.py` (paese della «Festa del Paese» = paese dei loghi, abbinamento dei loghi
   e alias del PT, interruttore delle luci sulla figura, indice dei pacchetti loghi coerente con gli zip; aggiunta: nome della stazione
   nel riquadro radio grande con `RadioNome`, opzione «Un solo player» senza striscia sotto la mappa; seconda aggiunta:

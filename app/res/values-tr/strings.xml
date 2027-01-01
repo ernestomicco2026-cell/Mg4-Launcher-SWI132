@@ -1239,4 +1239,9 @@
     <string name="news_v203_7" formatted="false">Tüm MG4 uygulamaları için ortak servis modu: hepsi için tek anahtar.</string>
     <string name="chart_in_tab" formatted="false">\"Tüketim\" sekmesi</string>
     <string name="tab_chart" formatted="false">Tüketim</string>
+    <string name="news_v204_1" formatted="false">Ses tekerleği artık parça değiştirmiyor ve direksiyondaki ok tuşları yeniden çalışıyor.</string>
+    <string name="news_v204_2" formatted="false">«Işıklar ve lastikler» açıkken yanan farlar araç resminde yeniden görünüyor.</string>
+    <string name="news_v204_3" formatted="false">Lastik sıcaklığı, açıksa, artık sürüş sırasında da güncelleniyor.</string>
+    <string name="news_v204_4" formatted="false">Tüketim grafiği artık düşük hızda kesilmiyor.</string>
+    <string name="news_v204_5" formatted="false">USB müzik: araç sağladığında parça kapakları ve doğru Türkçe başlıklar.</string>
 </resources>

@@ -1239,4 +1239,9 @@
     <string name="news_v203_7" formatted="false">Modalità officina comune a tutte le app MG4: un solo interruttore per tutte.</string>
     <string name="chart_in_tab" formatted="false">Scheda «Consumi»</string>
     <string name="tab_chart" formatted="false">Consumi</string>
+    <string name="news_v204_1" formatted="false">La rotella del volume non cambia più brano e le frecce del volante funzionano di nuovo.</string>
+    <string name="news_v204_2" formatted="false">I fari accesi si vedono di nuovo sulla figura dell\'auto, con la voce «Luci e gomme» attiva.</string>
+    <string name="news_v204_3" formatted="false">La temperatura delle gomme, se attivata, si aggiorna anche in marcia.</string>
+    <string name="news_v204_4" formatted="false">Il grafico dei consumi non si interrompe più a bassa velocità.</string>
+    <string name="news_v204_5" formatted="false">Musica USB: copertine dei brani, quando l\'auto le fornisce, e titoli in turco corretti.</string>
 </resources>

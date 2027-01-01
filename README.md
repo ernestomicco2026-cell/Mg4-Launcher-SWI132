@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI132-1.0.3.apk"><img alt="Scarica / Download 1.0.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI132-1.0.4.apk"><img alt="Scarica / Download 1.0.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -67,6 +67,12 @@
 <sub><b>Grafico dei consumi</b> · <i>Consumption chart</i></sub></td>
 <td width="50%" valign="top"><img src="docs/home-1.0.3-usb-notte.png" alt="Brani della chiavetta USB · USB stick tracks" width="100%"><br>
 <sub><b>Brani della chiavetta USB</b> · <i>USB stick tracks</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/home-1.0.4-fari-notte.png" alt="Fari sulla figura dell'auto · Headlights on the car picture" width="100%"><br>
+<sub><b>Fari sulla figura dell'auto</b> · <i>Headlights on the car picture</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-1.0.4-copertina-usb-giorno.png" alt="Copertina della musica USB · USB music cover" width="100%"><br>
+<sub><b>Copertina della musica USB</b> · <i>USB music cover</i></sub></td>
 </tr>
 </table>
 
@@ -136,7 +142,7 @@ Le impostazioni si aprono tenendo premuta l'auto.
 **Da computer, con [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-SWI132-1.0.3.apk
+adb install -r -f MG4Launcher-SWI132-1.0.4.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -180,22 +186,13 @@ MG4 Launcher è e resterà **gratuito**. Se ti è utile puoi lasciare un'offerta
 
 ### Versioni
 
-#### 1.0.3
-Novità
-- Grafico dei consumi (contributo di rocchellid), in Impostazioni › Home, spento di serie: scheda «Consumi» accanto a Mappa e Media, nel riquadro dell'auto al posto della figura, oppure nel pannello Media sotto la musica. Scala fissa da −10 a 30 kWh/100 km, recupero in frenata sotto lo zero in verde, media dall'accensione; riparte da zero a ogni accensione e legge la potenza solo quando è acceso
-- Collegamento con MG4 Radio (dalla 0.1.9): se è installata, home e app mostrano la stessa stazione, lo stesso testo, le stesse preferite e gli stessi loghi, e i tasti del launcher comandano MG4 Radio. Senza MG4 Radio il launcher fa da solo come prima
-- Elenco dei brani della chiavetta USB nel pannello di destra, con il brano in onda evidenziato: un tocco per ascoltarne un altro (fino a 500 brani)
-- Opzione «Musica nella barra in basso: Sempre / Solo se non è già nella home» in Barra in basso, di serie «Sempre»: con la seconda scelta, quando il pannello Media è aperto, i tasti del clima usano tutta la barra
-- Modalità officina comune a tutte le app MG4, in Impostazioni › Sistema: un solo interruttore per 1, 3 o 7 giorni, che qualunque app MG4 o lo Store possono accendere e terminare. Se era attiva la vecchia officina del launcher, passa a quella comune
-- Il tema giorno/notte deciso dal launcher è disponibile anche per le altre app MG4
-
+#### 1.0.4
 Correzioni
-- Levetta destra del volante: avanti, indietro e pressione (play/pausa) tornano a funzionare con radio, USB, USB 2, Bluetooth e app in riproduzione. Se l'auto non risponde entro mezzo secondo, il comando lo dà il launcher; mai in retromarcia, durante le chiamate o con Android Auto/CarPlay. Con le preferite la radio passa tra le preferite
-- Loghi radio: le parole generiche («radio», «FM», «the», «die»…) non bastano più per abbinare un logo; il «#» davanti ai nomi DAB non blocca più il logo («#RTL 102.5»); un logo trasmesso in DAB si salva solo se arriva due volte uguale per la stessa stazione
-- «Aggiorna» dei loghi svuota anche i loghi DAB salvati nella cartella comune (MG4 Radio li riscarica)
-- Menu Clima: un tocco su volante o sedili che arriva subito dopo un tocco su un altro di questi tasti viene ignorato (prima un tocco veloce sul sedile poteva spegnere il volante)
-- Controllo funzioni: niente falsi errori del nome della stazione e dei tasti appena accesa l'auto; se non si può controllare entro 2 minuti, la riga dice «non controllato»
-- Corretto un arresto del launcher con la prova del tema di Halloween.
+- Levetta destra del volante: la rotella del volume non cambia più stazione o brano, e le frecce avanti e indietro funzionano di nuovo (nella 1.0.3 i codici del volume erano letti come avanti e indietro). I codici del volume imparati per sbaglio nel Controllo funzioni si cancellano da soli
+- I fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme» attiva (l'auto segnala solo «luci accese», senza distinguere posizione e anabbaglianti)
+- La temperatura delle gomme, se attivata, si aggiorna anche in marcia: ogni 10 secondi, solo con la home davanti, mai in retromarcia
+- Il grafico dei consumi non si interrompe più a bassa velocità (ora si disegna da circa 2 km/h). Corretto da rocchellid
+- Musica USB: copertine dei brani quando l'auto le fornisce (dalla sessione media della USB, mai dai file della chiavetta), e titoli in turco scritti con la codifica turca mostrati correttamente quando la lingua è il turco
 
 Le versioni precedenti sono in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -241,7 +238,7 @@ Press and hold the car to open the settings.
 **From a computer, with [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-SWI132-1.0.3.apk
+adb install -r -f MG4Launcher-SWI132-1.0.4.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -285,22 +282,13 @@ even **€2** is a precious help. So are a star on the repository or a bug repor
 
 ### Changelog
 
-#### 1.0.3
-New
-- Consumption chart (contributed by rocchellid), in Settings › Home, off by default: a "Consumption" tab next to Map and Media, in the car panel instead of the car picture, or in the Media panel below the music. Fixed scale from −10 to 30 kWh/100 km, regenerative braking below zero in green, average since switch-on; it restarts from zero at every switch-on and reads the power only while it is on
-- Link with MG4 Radio (from 0.1.9): when it is installed, the home screen and the app show the same station, text, favourites and logos, and the launcher buttons control MG4 Radio. Without MG4 Radio the launcher works on its own as before
-- List of the USB stick tracks in the right panel, with the playing track highlighted: tap one to play it (up to 500 tracks)
-- "Music in the bottom bar: Always / Only if not already on the home screen" option in Bottom bar, "Always" by default: with the second choice, while the Media panel is open the climate buttons use the whole bar
-- Service mode shared by all MG4 apps, in Settings › System: one switch for 1, 3 or 7 days that any MG4 app or the Store can turn on and end. If the launcher's old service mode was on, it moves to the shared one
-- The day/night theme chosen by the launcher is also available to the other MG4 apps
-
+#### 1.0.4
 Fixes
-- Right steering-wheel stalk: next, previous and press (play/pause) work again with radio, USB, USB 2, Bluetooth and apps playing. If the car does not react within half a second, the launcher sends the command; never in reverse, during calls or with Android Auto/CarPlay. With favourites, the radio moves between favourites
-- Radio logos: generic words ("radio", "FM", "the", "die"…) are no longer enough to match a logo; the "#" in front of DAB names no longer blocks the logo ("#RTL 102.5"); a logo broadcast over DAB is saved only when it arrives twice, identical, for the same station
-- Logo "Update" also clears the DAB logos saved in the shared folder (MG4 Radio downloads them again)
-- Climate menu: a tap on the steering wheel or seats that comes right after a tap on another of these buttons is ignored (before, a quick tap on the seat could switch off the steering wheel)
-- Function check: no more false errors for the station name and the buttons right after switch-on; if the check cannot run within 2 minutes, the line says "not checked"
-- Fixed a launcher crash when previewing the Halloween theme.
+- Right steering-wheel stalk: the volume wheel no longer changes station or track, and the next and previous arrows work again (in 1.0.3 the volume codes were read as next and previous). Volume codes learned by mistake in the Function check are cleared automatically
+- Headlights are shown again on the car picture when «Lights and tyres» is on (the car only reports "lights on", without telling side lights from low beams)
+- Tyre temperature, when enabled, now also updates while driving: every 10 seconds, only with the home screen in front, never in reverse
+- The consumption chart no longer breaks off at low speed (it is now drawn from about 2 km/h). Fixed by rocchellid
+- USB music: track covers when the car provides them (from the USB media session, never from the files on the stick), and Turkish titles written with the Turkish encoding shown correctly when the language is Turkish
 
 Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 

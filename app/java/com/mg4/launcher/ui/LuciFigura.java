@@ -18,15 +18,23 @@ public final class LuciFigura {
     public static final float STOP_ON_KW = -2f, STOP_OFF_KW = -1f;
 
     /**
-     * Fari da disegnare: HIDDEN con l'opzione spenta; con l'opzione accesa 3 abbaglianti, 2 anabbaglianti, 1 posizione,
-     * 0 spenti. Se le fonti distinte non si leggono ma i fari risultano accesi, almeno le luci di posizione.
+     * Fari da disegnare: HIDDEN con l'opzione spenta; con l'opzione accesa 3 abbaglianti, 2 fari accesi, 0 spenti.
+     * <p>
+     * 1.0.4 (punto 6, issue SWI68 #92): l'auto NON distingue luci di posizione e anabbaglianti. In tutti i log delle 4
+     * varianti «anabbaglianti» e leva valgono sempre 0, anche di notte in marcia; cambia solo la posizione, che vale 3
+     * con le luci accese. Fino alla 1.0.3 quel 3 diventava il livello 1 («posizione») e i fari non si vedevano mai.
+     * Ora luci accese (posizione 3, oppure anabbaglianti, oppure leva su acceso) = livello 2, fari disegnati.
+     * Il livello 1 NON si usa più per questo dato: non tornare indietro.
      */
     public static int beam(boolean option, int lowBeam, int position, int highBeam, int headlights) {
         if (!option) return HIDDEN;
         if (highBeam == 1) return 3;
-        if (lowBeam == 1) return 2;
-        if (position == 1) return 1;
-        return headlights == 1 ? 1 : 0;
+        return lightsOn(lowBeam, position, headlights) ? 2 : 0;
+    }
+
+    /** 1.0.4: il launcher considera le luci accese (posizione 3 = 1 qui, anabbaglianti o leva su acceso). */
+    public static boolean lightsOn(int lowBeam, int position, int headlights) {
+        return position == 1 || lowBeam == 1 || headlights == 1;
     }
 
     /** Frecce sulla figura: solo con l'opzione accesa. */

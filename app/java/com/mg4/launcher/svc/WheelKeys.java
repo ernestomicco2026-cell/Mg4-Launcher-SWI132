@@ -23,7 +23,7 @@ import android.view.KeyEvent;
  * della USB 2 (sul sistema finirebbe alla USB 1). Restano il broadcast (log dei codici grezzi) e l'avviso della SWI68.
  * Log media.tastiVolante con i codici grezzi visti (mai dati personali).
  * <p>
- * 0.3.5 (punto 15): sulla SWI69 dall'avviso SAIC arrivano i codici 297 e 298 (probabilmente avanti/indietro). Il Controllo
+ * 0.3.5 (punto 15): sulla SWI69 dall'avviso SAIC arrivano altri codici grezzi (1.0.4: 297/298 sono il volume). Il Controllo
  * funzioni ha un passo guidato ("premi AVANTI", poi "premi INDIETRO") che registra i codici grezzi visti e li associa:
  * da lì quei codici valgono avanti/indietro (anche per la USB 2). Log tasti.volante con i codici di ogni auto.
  */
@@ -88,6 +88,10 @@ public final class WheelKeys {
         EXCLUDED.put(223, "Spegni schermo");     // KEYCODE_SLEEP
         EXCLUDED.put(224, "Accendi schermo");    // KEYCODE_WAKEUP
         EXCLUDED.put(231, "Assistente vocale");  // KEYCODE_VOICE_ASSIST
+        // 1.0.4 (punto 1b): rotella del volume dell'avviso SAIC. Non si può imparare come avanti/indietro; se era già
+        // salvata, repair() la cancella all'avvio (dopo lo sblocco: start() parte dalla home) e si torna ai codici di serie
+        EXCLUDED.put(LeverRoute.SAIC_VOL_UP, "Volume + (avviso SAIC)");
+        EXCLUDED.put(LeverRoute.SAIC_VOL_DOWN, "Volume − (avviso SAIC)");
     }
 
     /** 0.5.6: nome del tasto escluso (Home, Indietro, …) oppure null se il codice grezzo può essere avanti/indietro. */
@@ -134,7 +138,9 @@ public final class WheelKeys {
                     if (rl != null) rl.onRaw(via, raw, down, lp);
                     // 0.3.9 (punto 14): tasti ★ del volante (solo se associati e con un'azione scelta nel launcher)
                     if (ACTION.equals(i.getAction()) && StarKeys.onKey(ctx, raw, down, lp)) return;
-                    // 1.0.3 (punto 1, SWI132 R25): avanti 297 / indietro 298 / pressione 301 dall'avviso SAIC. L'auto NON
+                    // 1.0.4 (punto 1): rotella del volume (297/298): solo contata, nessuna azione
+                    if (ACTION.equals(i.getAction()) && LeverRoute.volume(raw) && down) volumeIgnored++;
+                    // 1.0.3 (punto 1), tabella 1.0.4: avanti 300 / indietro 299 / pressione 301 dall'avviso SAIC. L'auto NON
                     // cambia stazione né brano da sola: il launcher aspetta fino a 500 ms e, se non è cambiato niente, esegue
                     // lui il comando (MediaClient.onLever, regola in LeverRoute). Pressione lunga: un solo salto
                     MediaClient mc = media;
@@ -142,6 +148,7 @@ public final class WheelKeys {
                     Listener l = probe;
                     if (l != null) l.onKey(code, down, lp);
                     if (lever != LeverRoute.NONE) {
+                        if (LeverRoute.volume(raw)) volumeLeaks++;   // non deve succedere mai (verifica.levetta ✗)
                         if (down && !lp && mc != null) mc.onLever(lever, "avviso SAIC " + raw);
                         return;
                     }
@@ -151,18 +158,20 @@ public final class WheelKeys {
             Diag.error("media.tastiVolante", e.toString());
         }
         startMediaKeyListener(app);
-        Diag.put("verifica.levetta", "✓ nessun tasto della levetta in questo avvio");   // 1.0.3 (punto 1)
+        Diag.put("verifica.levetta", "✓ nessun tasto della levetta in questo avvio · codici " + LeverRoute.codes());   // 1.0.3/1.0.4 (punto 1)
         Diag.put("media.tastiVolante", "in ascolto (avviso " + ACTION + (keyListenerOn ? " e tasti multimediali" : "") + ") · nessun tasto visto finora");
     }
 
     private static int normalize(int keyCode) {
         switch (keyCode) {
             case KeyEvent.KEYCODE_MEDIA_NEXT:
-            case LeverRoute.SAIC_NEXT: return NEXT;       // 1.0.3: 297 avanti dall'avviso SAIC (log SWI132 R25)
+            case LeverRoute.SAIC_NEXT: return NEXT;       // 1.0.4: 300 avanti dall'avviso SAIC
             case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
-            case LeverRoute.SAIC_PREV: return PREV;       // 1.0.3: 298 indietro
-            case KeyEvent.KEYCODE_VOLUME_UP: return 1;
-            case KeyEvent.KEYCODE_VOLUME_DOWN: return 2;
+            case LeverRoute.SAIC_PREV: return PREV;       // 1.0.4: 299 indietro
+            case KeyEvent.KEYCODE_VOLUME_UP:
+            case LeverRoute.SAIC_VOL_UP: return 1;        // 1.0.4: 297 = volume + (nella 1.0.3 letto per errore come avanti)
+            case KeyEvent.KEYCODE_VOLUME_DOWN:
+            case LeverRoute.SAIC_VOL_DOWN: return 2;      // 1.0.4: 298 = volume −
             case KeyEvent.KEYCODE_VOLUME_MUTE: return 3;
             default: return 1000 + keyCode;
         }
@@ -384,6 +393,17 @@ public final class WheelKeys {
     /** Tasti multimediali di play/pausa: MEDIA_PLAY_PAUSE 85, HEADSETHOOK 79, MEDIA_PLAY 126, MEDIA_PAUSE 127. */
     static boolean isPlayKey(int raw) {
         return raw == 85 || raw == 79 || raw == 126 || raw == 127;
+    }
+
+    /** 1.0.4: pressioni della rotella del volume ignorate e comandi della levetta partiti da un volume (deve restare 0). */
+    private static volatile int volumeIgnored, volumeLeaks;
+
+    public static int volumeIgnored() {
+        return volumeIgnored;
+    }
+
+    public static int volumeLeaks() {
+        return volumeLeaks;
     }
 
     /** Per verifica.tasti. */

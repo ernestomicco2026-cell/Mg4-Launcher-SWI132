@@ -923,7 +923,7 @@ public final class SelfCheck {
                     break;
                 }
                 // 0.3.5 (punto 15): passo guidato. "Premi AVANTI" (10 s), poi "premi INDIETRO" (10 s): si registrano i codici
-                // grezzi visti (anche 297/298 dall'avviso SAIC) e si associano. Log tasti.volante.
+                // grezzi visti (anche 300/299 dall'avviso SAIC; 297/298 sono il volume e si rifiutano, 1.0.4) e si associano.
                 int[] got = new int[2];
                 String[] via = new String[2];
                 String[] seenAll = {"", ""};

@@ -592,6 +592,9 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         com.mg4.launcher.svc.Diag.put("verifica.consumoBarra", home.powerBarReport());   // 1.0.2 (aggiunta D)
         com.mg4.launcher.svc.Diag.put("verifica.grafico", home.chartReport());   // 1.0.3 (punto 5B)
         com.mg4.launcher.svc.Diag.put("verifica.temaFeste", home.festiveReport());   // 1.0.3 (aggiunta finale, punto 1)
+        com.mg4.launcher.svc.Diag.put("verifica.titoliUsb", com.mg4.launcher.svc.MediaClient.turkishReport(
+                com.mg4.launcher.L.AUTO.equals(prefs.language()), media == null ? -1 : media.last().source));   // 1.0.4 (punto 3)
+        if (media != null) com.mg4.launcher.svc.Diag.put("verifica.copertinaUsb", media.usbCoverReport());   // 1.0.4 (punto 7)
         com.mg4.launcher.svc.Diag.put("verifica.barraMusica", home.barMusicReport());   // 1.0.3 (punto 7)
         logGesti();   // 1.0.2 (aggiunta N)
         com.mg4.launcher.svc.Diag.put("verifica.levettaPreferite", com.mg4.launcher.svc.WheelKeys.favAvailability());   // 1.0.2 (aggiunta F)
@@ -625,6 +628,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.4":   // versione correttiva
+                return new int[]{R.string.news_v204_1, R.string.news_v204_2, R.string.news_v204_3, R.string.news_v204_4, R.string.news_v204_5};
             case "1.0.3":
                 return new int[]{R.string.news_v203_1, R.string.news_v203_2, R.string.news_v203_3, R.string.news_v203_4, R.string.news_v203_5,
                         R.string.news_v203_6, R.string.news_v203_7};
