@@ -1244,8 +1244,4 @@
     <string name="news_v204_3" formatted="false">Temperatura opon, jeśli jest włączona, aktualizuje się także podczas jazdy.</string>
     <string name="news_v204_4" formatted="false">Wykres zużycia nie przerywa się już przy niskiej prędkości.</string>
     <string name="news_v204_5" formatted="false">Muzyka z USB: okładki utworów, gdy auto je udostępnia, i poprawne tytuły po turecku.</string>
-    <string name="news_v205_1" formatted="false">Przy włączonym radiu strzałki na kierownicy przełączają na następną lub poprzednią ulubioną stację.</string>
-    <string name="news_v205_2" formatted="false">Kierunkowskazy widać na rysunku auta także podczas jazdy, gdy opcja «Światła i opony» jest włączona.</string>
-    <string name="news_v205_3" formatted="false">Nowy kafelek «Wyłącz samochód» w panelu u góry, do wybrania w ustawieniach.</string>
-    <string name="news_v205_4" formatted="false">Przycisk ogrzewania w grupie Jazda nie wyłącza się już sam.</string>
 </resources>

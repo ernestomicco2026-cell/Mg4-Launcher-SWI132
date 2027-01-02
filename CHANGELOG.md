@@ -4,14 +4,6 @@
 
 ## Italiano
 
-#### 1.0.4
-Correzioni
-- Levetta destra del volante: la rotella del volume non cambia più stazione o brano, e le frecce avanti e indietro funzionano di nuovo (nella 1.0.3 i codici del volume erano letti come avanti e indietro). I codici del volume imparati per sbaglio nel Controllo funzioni si cancellano da soli
-- I fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme» attiva (l'auto segnala solo «luci accese», senza distinguere posizione e anabbaglianti)
-- La temperatura delle gomme, se attivata, si aggiorna anche in marcia: ogni 10 secondi, solo con la home davanti, mai in retromarcia
-- Il grafico dei consumi non si interrompe più a bassa velocità (ora si disegna da circa 2 km/h). Corretto da rocchellid
-- Musica USB: copertine dei brani quando l'auto le fornisce (dalla sessione media della USB, mai dai file della chiavetta), e titoli in turco scritti con la codifica turca mostrati correttamente quando la lingua è il turco
-
 #### 1.0.3
 Novità
 - Grafico dei consumi (contributo di rocchellid), in Impostazioni › Home, spento di serie: scheda «Consumi» accanto a Mappa e Media, nel riquadro dell'auto al posto della figura, oppure nel pannello Media sotto la musica. Scala fissa da −10 a 30 kWh/100 km, recupero in frenata sotto lo zero in verde, media dall'accensione; riparte da zero a ogni accensione e legge la potenza solo quando è acceso
@@ -588,14 +580,6 @@ il pannello Mappa mostra le indicazioni del telefono e apre CarPlay / Android Au
 </details>
 
 ## English
-
-#### 1.0.4
-Fixes
-- Right steering-wheel stalk: the volume wheel no longer changes station or track, and the next and previous arrows work again (in 1.0.3 the volume codes were read as next and previous). Volume codes learned by mistake in the Function check are cleared automatically
-- Headlights are shown again on the car picture when «Lights and tyres» is on (the car only reports "lights on", without telling side lights from low beams)
-- Tyre temperature, when enabled, now also updates while driving: every 10 seconds, only with the home screen in front, never in reverse
-- The consumption chart no longer breaks off at low speed (it is now drawn from about 2 km/h). Fixed by rocchellid
-- USB music: track covers when the car provides them (from the USB media session, never from the files on the stick), and Turkish titles written with the Turkish encoding shown correctly when the language is Turkish
 
 #### 1.0.3
 New

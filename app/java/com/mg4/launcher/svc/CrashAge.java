@@ -20,25 +20,6 @@ public final class CrashAge {
                 || line.contains("ANR in ");
     }
 
-    private static final java.util.regex.Pattern[] WHO = {
-            java.util.regex.Pattern.compile("Process: ([A-Za-z0-9_.]+)"),          // arresto Java
-            java.util.regex.Pattern.compile(">>> ([^ ]+) <<<"),                    // arresto nativo (tombstone)
-            java.util.regex.Pattern.compile("ANR in ([A-Za-z0-9_.]+)"),
-            java.util.regex.Pattern.compile("pid \\d+ \\(([^)]+)\\)")};             // «Fatal signal … pid 123 (nome)»
-
-    /** 1.0.5: pacchetto (senza il nome del processo dopo «:») dell'arresto, "non riconosciuta" se le righe non lo dicono. */
-    static String pkg(String block) {
-        for (java.util.regex.Pattern p : WHO) {
-            java.util.regex.Matcher m = p.matcher(block);
-            if (!m.find()) continue;
-            String s = m.group(1);
-            int i = s.indexOf(':');
-            if (i > 0) s = s.substring(0, i);
-            return s.substring(s.lastIndexOf('/') + 1);
-        }
-        return "non riconosciuta";
-    }
-
     /** Ora delle righe: interfaccia per non dipendere da CrashLog nelle prove. */
     public interface Clock {
         /** Istante della riga; -1 se l'orologio non era impostato (data 01-01), 0 se la riga non ha ora. */
@@ -48,8 +29,6 @@ public final class CrashAge {
     public static final class Result {
         public String text = "";
         public int recent, old, unknown, ours;
-        /** 1.0.5: arresti della versione attuale per pacchetto (con quelli senza ora), dal più frequente. */
-        public java.util.Map<String, Integer> byPkg = new java.util.LinkedHashMap<>();
         public String line = "";
     }
 
@@ -71,12 +50,9 @@ public final class CrashAge {
         List<Long> times = new ArrayList<>();
         StringBuilder head = new StringBuilder();
         StringBuilder cur = null;
-        boolean signal = false;   // «Fatal signal» e il tombstone che lo segue sono lo stesso arresto
         for (String l : lines) {
             if (l.isEmpty() && cur == null) continue;
-            boolean tomb = l.contains("*** *** *** *** *** ***");
-            if (starts(l) && !(tomb && signal)) {
-                signal = l.contains("Fatal signal");
+            if (starts(l)) {
                 cur = new StringBuilder();
                 blocks.add(cur);
                 times.add(clock.at(l));
@@ -89,9 +65,7 @@ public final class CrashAge {
         for (int i = 0; i < blocks.size(); i++) {
             String b = blocks.get(i).toString();
             long t = times.get(i);
-            String who = pkg(b);
-            boolean ours = who.equals(ownPkg);
-            if (!reliable || t <= 0 || t >= updatedAt) r.byPkg.put(who, (r.byPkg.containsKey(who) ? r.byPkg.get(who) : 0) + 1);
+            boolean ours = ownPkg != null && b.contains(ownPkg);
             if (!reliable || t <= 0) {
                 if (t <= 0) r.unknown++;
                 else r.recent++;
@@ -117,16 +91,8 @@ public final class CrashAge {
                     .append(" -----\n").append(oldTxt);
         }
         r.text = out.toString();
-        // 1.0.5: di chi sono. ✗ solo se tra quelli della versione attuale c'è il launcher
-        int others = r.recent + r.unknown - r.ours;
-        List<java.util.Map.Entry<String, Integer>> l = new ArrayList<>(r.byPkg.entrySet());
-        java.util.Collections.sort(l, (x, y) -> y.getValue() - x.getValue());
-        StringBuilder who = new StringBuilder();
-        for (java.util.Map.Entry<String, Integer> e : l)
-            if (!e.getKey().equals(ownPkg)) who.append(who.length() == 0 ? "" : ", ").append(e.getKey()).append(" ×").append(e.getValue());
-        r.line = (r.ours > 0 ? "✗ " : others > 0 ? "· " : "✓ ")
-                + (others == 0 ? "nessun arresto di altre app" : others + (others == 1 ? " arresto" : " arresti") + " di altre app: " + who)
-                + " · launcher " + r.ours + " · versione " + version + " · " + r.old + " prima dell'aggiornamento (in fondo)"
+        r.line = (r.ours > 0 ? "✗ " : "✓ ") + r.recent + " arresti dopo l'aggiornamento a " + version
+                + (r.ours > 0 ? " (" + r.ours + " del launcher)" : "") + " · " + r.old + " prima (raggruppati in fondo)"
                 + (r.unknown > 0 ? " · " + r.unknown + " senza ora (orologio non impostato)" : "")
                 + (reliable ? "" : " · ora non affidabile: non divisi");
         return r;

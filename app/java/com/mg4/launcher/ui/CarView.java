@@ -245,11 +245,6 @@ public final class CarView extends View {
         invalidate();
     }
 
-    /** 1.0.5: freccia che la figura sta disegnando (0 niente), per verifica.frecceFigura. */
-    public int figureLever() {
-        return lever;
-    }
-
     /** 0.5.5: fari e frecce per la figura con «Luci e gomme» accesa; beam -1 torna al disegno di prima. */
     public void setFigure(int beam, int leverNow) {
         int lv = leverNow < 0 ? 0 : leverNow;

@@ -1398,10 +1398,7 @@ public final class MediaClient {
         // solo con il launcher in uso (running) e lo schermo acceso; altrimenti si tiene l'ultima letta.
         IBinder b = radio.binder();
         long nowCur = SystemClock.uptimeMillis();
-        // 1.0.5: per la levetta si legge subito (leverRead), anche con un'altra app davanti: serve la stazione di adesso
-        boolean force = leverRead;
-        leverRead = false;
-        if (b != null && (force || running && nowCur - radioCurrentReadAt >= RADIO_CURRENT_MIN_MS && screenOn())) {
+        if (b != null && running && nowCur - radioCurrentReadAt >= RADIO_CURRENT_MIN_MS && screenOn()) {
             radioCurrentReadAt = nowCur;
             try {
                 Station cur = Rpc.call(b, RAD, RAD_CURRENT, Rpc.NONE, p -> Rpc.readNullable(p, MediaClient::readRadioStation));
@@ -2970,7 +2967,15 @@ public final class MediaClient {
         List<Station> fav = favorites;
         State s = last;
         if (!option || !WheelKeys.favAvailable() || s.source != SRC_RADIO || fav.isEmpty()) return false;
-        int cur = indexOnAir(fav, s);
+        int cur = -1;
+        for (int i = 0; i < fav.size(); i++) {
+            Station f = fav.get(i);
+            if (s.radioBand == BAND_DAB ? f.band == BAND_DAB && s.radioSid != 0 && f.sid == s.radioSid
+                    : f.band != BAND_DAB && f.khz == s.radioKhz) {
+                cur = i;
+                break;
+            }
+        }
         int idx = FavCycle.next(fav.size(), cur, forward);
         if (idx < 0) return false;
         Station st = fav.get(idx);
@@ -2985,69 +2990,14 @@ public final class MediaClient {
     }
 
 
-    /** Posizione nell'elenco della stazione in onda (FM dalla frequenza, DAB dal sid), -1 se non c'è. */
-    private static int indexOnAir(List<Station> list, State s) {
-        boolean dab = s.radioBand == BAND_DAB;
-        for (int i = 0; i < list.size(); i++) {
-            Station f = list.get(i);
-            if (FavCycle.same(dab, s.radioKhz, s.radioSid, f.band == BAND_DAB, f.khz, f.sid)) return i;
-        }
-        return -1;
-    }
-
-    /**
-     * 1.0.5: avanti/indietro della levetta con la radio, sul filo bg: preferita successiva/precedente (FavCycle), senza
-     * guardare l'opzione «Levetta: solo stazioni preferite» né WheelKeys.favAvailable(), che valgono solo per i tasti
-     * multimediali (nella 1.0.3 e 1.0.4 bloccavano sempre il comando). Se non c'è una preferita a cui passare, o la
-     * sintonia non parte, si scorre l'elenco delle stazioni: un solo comando, mai tutti e due.
-     *
-     * @return testo per verifica.levetta, oppure null se non è partito nessun comando
-     */
-    private String leverRadio(boolean forward, State s, boolean favorite) {
-        noteRadioCmd("levetta");
-        if (favorite) {
-            List<Station> fav = s.favorites;
-            int cur = indexOnAir(fav, s);
-            // pressione ravvicinata: la preferita chiesta un attimo fa non è ancora in onda, si riparte da quella
-            int pend = leverFav;
-            if (pend >= 0 && pend < fav.size() && LeverRoute.ownChange(leverToken(s), SystemClock.uptimeMillis(), leverCmdToken, leverCmdAt)) cur = pend;
-            int idx = FavCycle.target(fav.size(), cur, forward);
-            if (idx >= 0 && (fav.get(idx).band != BAND_DAB || withSid(fav.get(idx)).sid != 0)) {   // DAB senza sid: non si sintonizza
-                Station st = fav.get(idx);
-                tunePrepare(st);
-                if (tuneNow(st)) {
-                    leverFav = idx;
-                    return LeverRoute.route(LeverRoute.A_FAV, FavCycle.text(fav.size(), cur, idx));
-                }
-            }
-        }
-        leverFav = -1;
-        if (radioMbs.controls() != null) {
-            skip(forward);
-            return LeverRoute.route(LeverRoute.A_RADIO_SKIP, "");
-        }
-        // sessione dell'app Radio non collegata: la stazione accanto nell'elenco, dal servizio radio
-        radioMbs.retry(200);
-        int cur = indexOnAir(s.stations, s), idx = FavCycle.target(s.stations.size(), cur, forward);
-        if (idx < 0) return null;
-        tunePrepare(s.stations.get(idx));
-        return tuneNow(s.stations.get(idx)) ? LeverRoute.route(LeverRoute.A_RADIO_SKIP, "") : null;
-    }
-
     // ---- 1.0.3 (punto 1): levetta destra del volante --------------------------------------------------------------
-    /** 1.0.5: la prossima poll() legge subito la stazione in onda. */
-    private volatile boolean leverRead;
-    /** 1.0.5: ultimo avanti/indietro mandato alla radio: stazione di partenza, ora, preferita chiesta (-1 = elenco). */
-    private String leverCmdToken = "";
-    private long leverCmdAt;
-    private int leverFav = -1;
     private int leverLastKey;
     private long leverLastAt;
     private volatile String leverVerifica = "";
 
     /** Token della sorgente in onda: stazione o brano (per capire se l'auto ha già fatto da sola). */
     private String leverToken(State s) {
-        if (s.source == SRC_RADIO) return LeverRoute.radioToken(s.radioBand == BAND_DAB, s.radioBand, s.radioKhz, s.radioSid, s.title);
+        if (s.source == SRC_RADIO) return s.radioBand + ":" + s.radioKhz + ":" + s.radioSid + ":" + s.stationKey;
         return s.source + ":" + s.title + ":" + s.subtitle;
     }
 
@@ -3106,17 +3056,16 @@ public final class MediaClient {
             String tok0 = leverToken(s0);
             boolean play0 = s0.playing;
             int src0 = s0.source;
-            bg.postDelayed(() -> leverCheck(key, via, src0, tok0, play0, now, false), LeverRoute.WAIT_MS / 2);
+            long t0 = SystemClock.uptimeMillis();
+            bg.postDelayed(() -> leverCheck(key, via, src0, tok0, play0, t0, false), LeverRoute.WAIT_MS / 2);
         });
     }
 
     private void leverCheck(int key, String via, int src0, String tok0, boolean play0, long t0, boolean second) {
-        leverRead = src0 == SRC_RADIO;
         poll();
         State s = last;
         String name = LeverRoute.keyName(key);
-        boolean own = key != LeverRoute.PRESS && src0 == SRC_RADIO && LeverRoute.ownChange(tok0, t0, leverCmdToken, leverCmdAt);
-        if (s.source != src0 || !own && LeverRoute.carDid(key, tok0, play0, leverToken(s), s.playing)) {
+        if (s.source != src0 || LeverRoute.carDid(key, tok0, play0, leverToken(s), s.playing)) {
             leverRoute(name, via, "auto (da sola in " + (SystemClock.uptimeMillis() - t0) + " ms)", true);
             return;
         }
@@ -3128,7 +3077,6 @@ public final class MediaClient {
         int act = LeverRoute.action(key, kind, link.active(), s.favorites.size());
         String route;
         boolean sent = true;
-        String tok1 = leverToken(s);
         switch (act) {
             case LeverRoute.A_LINK: {
                 String cmd = LeverRoute.linkCommand(key, s.playing);
@@ -3137,16 +3085,13 @@ public final class MediaClient {
                 break;
             }
             case LeverRoute.A_FAV:
-            case LeverRoute.A_RADIO_SKIP: {
-                String done = leverRadio(key == LeverRoute.NEXT, s, act == LeverRoute.A_FAV);
-                sent = done != null;
-                route = sent ? done : LeverRoute.route(act, "");
-                if (sent) {
-                    leverCmdToken = tok1;
-                    leverCmdAt = SystemClock.uptimeMillis();
-                }
+                sent = onWheelFav(key == LeverRoute.NEXT, false);
+                route = LeverRoute.route(act, "");
                 break;
-            }
+            case LeverRoute.A_RADIO_SKIP:
+                skip(key == LeverRoute.NEXT);
+                route = LeverRoute.route(act, "");
+                break;
             case LeverRoute.A_RADIO_PLAY:
             case LeverRoute.A_SESSION_PLAY:
                 playPause();
@@ -3163,31 +3108,18 @@ public final class MediaClient {
         }
         leverRoute(name, via, sent ? route : route + " · NON mandato", sent || act == LeverRoute.A_NOTHING);
         if (!sent || act == LeverRoute.A_NOTHING) return;
-        if (act == LeverRoute.A_LINK) return;   // con MG4 Radio l'esito arriva da lei (verifica.collegamentoRadio)
-        // verifica.levetta: entro 1,5 s (4 s con la radio, 1.0.5) deve cambiare qualcosa, altrimenti il tasto è rimasto
-        // senza risposta
-        boolean radioSrc = kind == LeverRoute.S_RADIO;
-        leverAnswer(key, name, via, route, s.source, tok1, s.playing, radioSrc, SystemClock.uptimeMillis(), t0);
-    }
-
-    private synchronized long leverPressed() {
-        return leverLastAt;
-    }
-
-    /** Controllo della risposta: con la radio una volta al secondo fino a 4 s, per le altre sorgenti dopo 1,5 s. */
-    private void leverAnswer(int key, String name, String via, String route, int src1, String tok1, boolean play1, boolean radioSrc, long at, long press) {
+        // verifica.levetta: entro 1,5 s deve cambiare qualcosa, altrimenti il tasto è rimasto senza risposta
+        String tok1 = leverToken(s);
+        boolean play1 = s.playing;
+        int src1 = s.source;
+        final String routeF = route;
         bg.postDelayed(() -> {
-            if (leverPressed() != press) return;   // è arrivato un altro tasto: conta quello
-            leverRead = radioSrc;
             poll();
             State a = last;
-            if (a.source != src1 || LeverRoute.carDid(key, tok1, play1, leverToken(a), a.playing)) return;
-            if (radioSrc && SystemClock.uptimeMillis() - at < LeverRoute.RADIO_ANSWER_MS) {
-                leverAnswer(key, name, via, route, src1, tok1, play1, true, at, press);
-                return;
-            }
-            leverRoute(name, via, route + " · nessuna risposta entro " + (radioSrc ? "4 s" : "1,5 s"), false);
-        }, radioSrc ? LeverRoute.RADIO_STEP_MS : LeverRoute.ANSWER_MS);
+            boolean answered = a.source != src1 || LeverRoute.carDid(key, tok1, play1, leverToken(a), a.playing)
+                    || act == LeverRoute.A_LINK;   // con MG4 Radio l'esito arriva da lei (verifica.collegamentoRadio)
+            if (!answered) leverRoute(name, via, routeF + " · nessuna risposta entro 1,5 s", false);
+        }, LeverRoute.ANSWER_MS);
     }
 
     private String leverSessionName(int src) {
@@ -3376,15 +3308,6 @@ public final class MediaClient {
     public void tune(Station st) {
         noteRadioCmd("stazione scelta");   // 1.0.1 (punto 7b)
         if (st != null && toLink("sintonizza", st, "stazione scelta")) return;   // 1.0.3 (punto 3)
-        tunePrepare(st);
-        post(() -> {
-            tuneNow(st);
-            poll();
-        });
-    }
-
-    /** Prima della sintonia: ferma la ricerca FM e segna la radio come scelta dell'utente. */
-    private void tunePrepare(Station st) {
         tuneAt = SystemClock.uptimeMillis();
         if (scanning && scanBand != BAND_DAB) {   // 0.5.7: stazione toccata durante la ricerca FM: si ferma lì, senza tornare indietro
             walkSeq++;
@@ -3393,39 +3316,32 @@ public final class MediaClient {
         }
         chosen = SRC_RADIO;
         markRadioByUser();
-    }
-
-    /** Stazione DAB salvata senza sid: la stessa, per nome, dall'elenco DAB (se c'è). */
-    private Station withSid(Station st) {
-        if (st.sid == 0) for (Station x : dabList) if (x.name.equalsIgnoreCase(st.name)) return x;
-        return st;
-    }
-
-    /** Comando di sintonia al servizio radio, sul filo bg. false = non partito (servizio non collegato o errore). */
-    private boolean tuneNow(Station st) {
-        try {
-            IBinder b = radio.binder();
-            if (b == null) throw new RemoteException("servizio radio non collegato");
-            if (st.band == BAND_DAB) {
-                Station d = withSid(st);
-                Rpc.call(b, RAD, RAD_DAB_TUNE, p -> writeDabStation(p, d));
-                bandFromCallback = BAND_DAB;
-            } else {
-                Rpc.call(b, RAD, RAD_TUNE, p -> {
-                    p.writeInt(1);             // non null
-                    p.writeInt(st.khz);
-                    p.writeInt(0);
-                    p.writeInt(st.band);
-                    p.writeString(null);       // RadioRds assente
-                });
-                bandFromCallback = st.band;
+        post(() -> {
+            try {
+                IBinder b = radio.binder();
+                if (b == null) throw new RemoteException("servizio radio non collegato");
+                if (st.band == BAND_DAB) {
+                    Station d = st;
+                    if (d.sid == 0) for (Station x : dabList) if (x.name.equalsIgnoreCase(st.name)) { d = x; break; }
+                    Station dd = d;
+                    Rpc.call(b, RAD, RAD_DAB_TUNE, p -> writeDabStation(p, dd));
+                    bandFromCallback = BAND_DAB;
+                } else {
+                    Rpc.call(b, RAD, RAD_TUNE, p -> {
+                        p.writeInt(1);             // non null
+                        p.writeInt(st.khz);
+                        p.writeInt(0);
+                        p.writeInt(st.band);
+                        p.writeString(null);       // RadioRds assente
+                    });
+                    bandFromCallback = st.band;
+                }
+                Diag.put("radio.sintonia", st.label());
+            } catch (Exception e) {
+                Diag.error("radio.sintonia", e.toString());
             }
-            Diag.put("radio.sintonia", st.label());
-            return true;
-        } catch (Exception e) {
-            Diag.error("radio.sintonia", e.toString());
-            return false;
-        }
+            poll();
+        });
     }
 
     // ---- elenco stazioni ---------------------------------------------------------------------

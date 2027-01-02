@@ -193,9 +193,6 @@ public final class VehicleClient {
          * Letture nuove solo in P e ferma, a schermo acceso; in marcia restano i valori che il launcher legge già.
          */
         public int highBeam = -1, lever = -1;
-        /** 1.0.5: la leva è stata letta davvero (in P) e quando è cominciata la lettura (uptime). */
-        public boolean leverRead;
-        public long leverAt;
         public float[] tireTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
         /** 0.3.1: fonte della temperatura interna ("" = nessuna fonte valida). */
         public String insideSource = "";
@@ -1111,12 +1108,9 @@ public final class VehicleClient {
                 }
                 figureHighFrom = why[0] == null ? "" : why[0];
             }
-            s.leverAt = android.os.SystemClock.uptimeMillis();
             int avm = TurnSignal.read();
             int dir = props.getIntQuiet(DIRCN_IND_LAMP);   // MIN_VALUE se l'auto non la elenca: nessuna chiamata
-            // 1.0.5: anche 3 (quattro frecce); senza nessuna delle due fonti la leva non è «spenta», è non letta
-            s.lever = avm != TurnSignal.OFF ? avm : dir >= 1 && dir <= 3 ? dir : 0;
-            s.leverRead = avm != TurnSignal.OFF || dir != Integer.MIN_VALUE;
+            s.lever = avm != TurnSignal.OFF ? avm : dir == 1 || dir == 2 ? dir : 0;
             leverFrom = "AVM " + avm + " / DIRCN_IND_LAMP " + (dir == Integer.MIN_VALUE ? "—" : String.valueOf(dir));
         } else {
             figureHigh = -1;

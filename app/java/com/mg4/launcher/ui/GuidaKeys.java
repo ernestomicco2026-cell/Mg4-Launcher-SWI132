@@ -41,25 +41,6 @@ public final class GuidaKeys {
         return keep;
     }
 
-    /**
-     * 1.0.5 (issue SWI68 #92): come {@link #toSave}, ma la voce del riscaldamento, se adesso il suo stato non si legge,
-     * resta anche al suo posto.
-     */
-    public static List<String> toSave(List<String> chosen, List<String> saved, Collection<String> avail, String heatId) {
-        List<String> keep = new ArrayList<>(chosen);
-        int at = saved.indexOf(heatId);
-        if (at >= 0 && !avail.contains(heatId) && !keep.contains(heatId)) keep.add(Math.min(at, keep.size()), heatId);
-        return toSave(keep, saved, avail);
-    }
-
-    /**
-     * 1.0.5: pulsante del riscaldamento dopo un cambio nella lista. Si aggiorna solo se la voce era nella lista mostrata;
-     * con lo stato non leggibile resta la scelta di prima (fino alla 1.0.4 si spegneva da solo).
-     */
-    public static boolean heatAfter(List<String> chosen, Collection<String> avail, String heatId, boolean before) {
-        return avail.contains(heatId) ? chosen.contains(heatId) : before;
-    }
-
     /** Tasti che il menu mostra davvero: voci salvate, nell'ordine salvato, che l'auto ha. */
     public static List<String> shown(List<String> saved, Collection<String> avail) {
         List<String> out = new ArrayList<>();

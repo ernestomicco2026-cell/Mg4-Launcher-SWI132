@@ -628,8 +628,6 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
-            case "1.0.5":   // versione correttiva
-                return new int[]{R.string.news_v205_1, R.string.news_v205_2, R.string.news_v205_3, R.string.news_v205_4};
             case "1.0.4":   // versione correttiva
                 return new int[]{R.string.news_v204_1, R.string.news_v204_2, R.string.news_v204_3, R.string.news_v204_4, R.string.news_v204_5};
             case "1.0.3":
@@ -894,7 +892,6 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     protected void onPause() {
         inFront = false;
         if (front != null && front.get() == this) front = null;
-        if (home != null) home.syncFrecce();   // 1.0.5 (punto 2): home non davanti, niente ascolto delle frecce
         com.mg4.launcher.svc.RetroNet.launcherHidden();   // 1.4.2: durata del launcher davanti in R
         com.mg4.launcher.svc.SystemPanels.setLauncherFullscreen(null);
         com.mg4.launcher.svc.NetGate.setAsker(null);
@@ -910,7 +907,6 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         super.onResume();
         inFront = true;
         front = new java.lang.ref.WeakReference<>(this);
-        if (home != null) home.syncFrecce();   // 1.0.5 (punto 2)
         // 1.4.1 (punto 10a) / 1.4.2 (punto 1): con la leva in R il launcher non resta davanti (all'accensione Android lo
         // rimette davanti da solo, è la home): si toglie subito, e basta (la telecamera la apre l'auto)
         boolean homeJustAllowed = android.os.SystemClock.uptimeMillis() - homeOkAt < 2000;

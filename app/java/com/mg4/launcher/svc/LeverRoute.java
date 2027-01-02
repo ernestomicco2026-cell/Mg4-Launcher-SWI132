@@ -26,27 +26,6 @@ public final class LeverRoute {
     public static final long DUP_MS = 400;
     /** Dopo il comando del launcher, entro questo tempo deve cambiare qualcosa, altrimenti verifica.levetta = ✗. */
     public static final long ANSWER_MS = 1500;
-    /** 1.0.5: con la radio si aspetta di più (il cambio di stazione DAB può richiedere più di 1,5 s). */
-    public static final long RADIO_ANSWER_MS = 4000;
-    /** 1.0.5: ogni quanto si controlla la risposta della radio. */
-    public static final long RADIO_STEP_MS = 1000;
-
-    /** 1.0.5: stazione in onda senza il nome: in FM il testo RDS può scorrere, e non è un cambio di stazione. */
-    public static String radioToken(boolean dab, int band, int khz, long sid, String title) {
-        if (!dab) return "radio:" + band + ":" + khz;
-        return "radio:dab:" + (sid != 0 ? Long.toHexString(sid) : title == null ? "" : title);
-    }
-
-    /**
-     * 1.0.5: la stazione è cambiata per il comando del launcher della pressione di prima, non per l'auto? Con due
-     * pressioni ravvicinate il cambio chiesto dalla prima arrivava durante l'attesa della seconda, che si perdeva.
-     *
-     * @param tokenBefore stazione in onda quando è arrivato questo tasto
-     * @param cmdToken stazione in onda quando il launcher ha mandato l'ultimo comando, cmdAt quando (0 = mai)
-     */
-    public static boolean ownChange(String tokenBefore, long pressedAt, String cmdToken, long cmdAt) {
-        return cmdAt > 0 && tokenBefore.equals(cmdToken) && pressedAt - cmdAt < RADIO_ANSWER_MS;
-    }
 
     /** Codici grezzi della levetta nell'avviso SAIC (com.saic.keyevent.hardkey.report), tabella della 1.0.4. */
     public static final int SAIC_NEXT = 300, SAIC_PREV = 299, SAIC_PRESS = 301;

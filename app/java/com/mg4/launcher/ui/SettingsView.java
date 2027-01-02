@@ -840,18 +840,16 @@ public final class SettingsView extends FrameLayout {
         card.addView(orderList(c, order, names, on, Prefs.GD_ALL.length, out -> {
             // si salvano solo le voci accese, nell'ordine scelto; il riscaldamento ha anche la sua impostazione di
             // sempre (pulsante nel gruppo Guida)
-            // 1.0.5 (issue SWI68 #92): solo se la voce era nella lista; con lo stato non leggibile resta com'era
-            boolean heat = GuidaKeys.heatAfter(out, avail, Prefs.GD_HEAT, prefs.heatGuidaButton());
+            boolean heat = out.contains(Prefs.GD_HEAT);
             if (heat != prefs.heatGuidaButton()) {
                 prefs.setHeatGuidaButton(heat);
                 com.mg4.launcher.svc.Diag.put("ricarica.riscaldamento", "pulsante nel gruppo Guida: " + (heat ? "acceso" : "spento"));
             }
             // le voci che l'auto adesso non riporta (es. profili non ancora creati) restano come erano
-            java.util.List<String> keep = GuidaKeys.toSave(out, saved, avail, Prefs.GD_HEAT);
+            java.util.List<String> keep = GuidaKeys.toSave(out, saved, avail);
             prefs.setGuidaItems(keep);
             com.mg4.launcher.svc.Diag.put("guida.voci", "mostrate: " + (out.isEmpty() ? "nessuna" : android.text.TextUtils.join(", ", out)));
-            com.mg4.launcher.svc.Diag.put("verifica.guida", "✓ tasti scelti nelle impostazioni: " + (out.isEmpty() ? "nessuno" : android.text.TextUtils.join(", ", out))
-                    + (avail.contains(Prefs.GD_HEAT) ? "" : " · riscaldamento: scelta conservata (stato non leggibile)"));
+            com.mg4.launcher.svc.Diag.put("verifica.guida", "✓ tasti scelti nelle impostazioni: " + (out.isEmpty() ? "nessuno" : android.text.TextUtils.join(", ", out)));
             host.settingsChanged(false);
         }));
         return card;
