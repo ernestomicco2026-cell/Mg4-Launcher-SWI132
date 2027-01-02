@@ -1,7 +1,7 @@
 {
-  "version": "1.0.4",
-  "apk": "releases/MG4Launcher-SWI132-1.0.4.apk",
-  "size": 3695887,
-  "notes": "Versione correttiva. La rotella del volume non cambia più brano e le frecce del volante funzionano di nuovo. I fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme» attiva. La temperatura delle gomme, se attivata, si aggiorna anche in marcia. Il grafico dei consumi non si interrompe più a bassa velocità. Musica USB: copertine dei brani, quando l'auto le fornisce, e titoli in turco corretti.",
-  "sha256": "79d24c8a40dc910929ca9fb7ca9b9673e9d5fae05e2ba7b3e2da4867525a0ef5"
+  "version": "1.0.5",
+  "apk": "releases/MG4Launcher-SWI132-1.0.5.apk",
+  "size": 3708175,
+  "notes": "Versione correttiva. Con la radio, le frecce del volante passano alla stazione preferita successiva o precedente. Gli indicatori di direzione si vedono sulla figura dell'auto anche in marcia, con la voce «Luci e gomme» attiva. Nuovo riquadro «Spegni la vettura» per la tendina, da scegliere nelle impostazioni. Il tasto del riscaldamento nella Guida non si disattiva più da solo.",
+  "sha256": "af5fa0d3f420c33f13bb8e6b7655a7693c1b5bb28c379c3f4a96b5649e173a62"
 }

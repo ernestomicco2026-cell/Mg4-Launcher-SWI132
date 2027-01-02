@@ -770,6 +770,7 @@ public final class HomeView extends LinearLayout {
         // 0.5.5 (SWI69 0.6.5): luci e gomme sulla figura (spenta di serie); il servizio auto legge solo se accesa
         figure = prefs.carFigure();
         com.mg4.launcher.svc.VehicleClient.figureWanted = figure;
+        syncFrecce();   // 1.0.5 (punto 2)
         if (!figure) car.setFigure(LuciFigura.HIDDEN, 0);
         // 1.0.2 (punto 3b): con la figura accesa serve il consumo istantaneo anche per la luce di stop
         if (figure && Prefs.BESIDE_BATTERY.equals(besideMode)) vehicle.setPowerListener(powerListener);
@@ -1224,6 +1225,19 @@ public final class HomeView extends LinearLayout {
         com.mg4.launcher.svc.Diag.put("verifica.consumoBarra", powerBarReport());
     }
 
+    /** 1.0.5 (punto 2): ascolto delle frecce per la figura, solo con la voce accesa e la home davanti. */
+    public void syncFrecce() {
+        com.mg4.launcher.svc.FrecceFigura.sync(getContext(), figure, com.mg4.launcher.MainActivity.launcherInFront(), this::freccia);
+    }
+
+    /** Freccia arrivata adesso: si cambia solo la figura, senza aspettare il giro di lettura. {disegnata, visibile}. */
+    private int[] freccia(int leva) {
+        if (car == null || lastBeam == Integer.MIN_VALUE) return new int[]{0, 0};
+        int lev = LuciFigura.lever(figure, leva);
+        car.setFigure(lastBeam, lev);
+        return new int[]{car.figureLever(), car.isShown() ? 1 : 0};
+    }
+
     private boolean lastStop;
     private int lastBeam = Integer.MIN_VALUE, lastLever;
     private String lastLuci = "", luciRaw = "";
@@ -1241,8 +1255,10 @@ public final class HomeView extends LinearLayout {
                 + " · frecce " + (lev == 0 ? "no" : lev == 3 ? "quattro" : lev == 1 ? "sinistra" : "destra")
                 + " · temperatura gomme " + (figure && prefs.tyreTemp() ? "sì" : "no")
                 + " · stop " + (lastStop ? "accesa (recupero)" : "spenta");
-        if (!line.equals(lastLuci)) {
-            lastLuci = line;
+        // 1.0.5: in marcia le frecce cambiano spesso: non fanno una riga nuova (per loro c'è verifica.frecceFigura)
+        String key = com.mg4.launcher.svc.SafetyPause.parked() == 1 ? line : line.replaceFirst(" · frecce [a-z]+", "");
+        if (!key.equals(lastLuci)) {
+            lastLuci = key;
             com.mg4.launcher.svc.Diag.put("verifica.luci", line);
         }
     }
@@ -1358,7 +1374,10 @@ public final class HomeView extends LinearLayout {
         car.setLights(false);
         int lb = com.mg4.launcher.svc.DayNight.lowBeam(), pl = com.mg4.launcher.svc.DayNight.positionLights();
         int beam = LuciFigura.beam(figure, lb, pl, s.highBeam, s.headlights);
-        int lev = LuciFigura.lever(figure, s.lever);
+        // 1.0.5 (punto 2): in P la lettura di sempre, in marcia l'avviso della leva (FrecceFigura)
+        if (figure && !com.mg4.launcher.svc.FrecceFigura.active()) syncFrecce();   // es. utente sbloccato dopo
+        com.mg4.launcher.svc.FrecceFigura.read(s.leverRead ? s.lever : -1, s.leverAt);
+        int lev = LuciFigura.lever(figure, com.mg4.launcher.svc.FrecceFigura.value());
         car.setFigure(beam, lev);
         if (figure) showTyreTemp(s.tireTemp);
         luciRaw = "posizione " + pl + " · anabbaglianti " + lb + " · leva fari " + s.headlights + " · abbaglianti " + s.highBeam;

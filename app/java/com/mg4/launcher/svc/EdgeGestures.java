@@ -107,6 +107,13 @@ public final class EdgeGestures {
 
     // ---- ciclo -----------------------------------------------------------------------------------------------------
 
+    /** 1.0.5: motivo per non mostrare una finestra nostra adesso (telecamera, chiamata, tastiera), null = si può. */
+    public static String blockedNow(AccessibilityService svc) {
+        String b = blockedCommon(svc, lastPkg);
+        if (!"app sconosciuta".equals(b)) return b;
+        return SafetyPause.reverse() ? "retromarcia" : inCall(svc.getApplicationContext()) ? "chiamata" : null;
+    }
+
     /** App in primo piano cambiata (dal servizio di accessibilità). */
     public static void onForeground(AccessibilityService svc, String pkg) {
         newOwner(svc);
@@ -125,6 +132,7 @@ public final class EdgeGestures {
             back = null;
             QuickMenu.close("servizio di accessibilità riavviato");
             com.mg4.launcher.ui.TopPanel.close("servizio di accessibilità riavviato");
+            com.mg4.launcher.ui.PowerAsk.close("servizio di accessibilità riavviato");
             lastState = "";
         }
         owner = svc;
@@ -167,6 +175,7 @@ public final class EdgeGestures {
         if (common != null && !"app sconosciuta".equals(common)) {
             if (QuickMenu.isOpen()) QuickMenu.close(common);
             if (com.mg4.launcher.ui.TopPanel.isOpen()) com.mg4.launcher.ui.TopPanel.close(common);
+            com.mg4.launcher.ui.PowerAsk.close(common);
         }
         // 1.2.0 (punto 9): la striscia in basso è una finestra del launcher (BottomSwipe), non più del servizio
         if (wantBack) showBack(svc, p);
@@ -190,7 +199,7 @@ public final class EdgeGestures {
         H.removeCallbacks(RECHECK);
         // chiamata, retromarcia e tastiera non danno sempre un evento: con un gesto acceso si ricontrolla ogni 1,5 s
         if (p.floatingBack() || p.quickMenu() || p.topSwipe() || QuickMenu.isOpen()
-                || com.mg4.launcher.ui.TopPanel.isOpen()) H.postDelayed(RECHECK, RECHECK_MS);
+                || com.mg4.launcher.ui.TopPanel.isOpen() || com.mg4.launcher.ui.PowerAsk.isOpen()) H.postDelayed(RECHECK, RECHECK_MS);
     }
 
     private static void remove(View v) {

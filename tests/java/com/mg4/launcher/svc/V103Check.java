@@ -232,7 +232,7 @@ public final class V103Check {
         eq("crash: uno senza ora", cr.unknown, 1);
         yes("crash: quelli di prima in fondo con il titolo", cr.text.indexOf("prima dell'aggiornamento a 1.0.3: 1 arresto")
                 > cr.text.indexOf("com.altra.app") && cr.text.endsWith("Process: com.mg4.launcher\n"));
-        yes("crash: verifica senza ✗ (quello del launcher è di prima)", cr.line.startsWith("✓ 1 arresti dopo"));
+        yes("crash: verifica senza ✗ (quello del launcher è di prima)", cr.line.startsWith("· ") && cr.line.contains("launcher 0"));
         CrashAge.Result cr2 = CrashAge.split(crashTxt, clk, 3000L, 6000L, false, "1.0.3", "com.mg4.launcher");
         yes("crash: orologio non sincronizzato = scritto, niente divisione", cr2.old == 0 && cr2.text.startsWith("(ora non affidabile"));
         yes("crash: launcher dopo l'aggiornamento = ✗", CrashAge.split(crashTxt, clk, 500L, 6000L, true, "1.0.3", "com.mg4.launcher").line.startsWith("✗"));
