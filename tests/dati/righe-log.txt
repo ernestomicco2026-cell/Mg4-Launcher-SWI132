@@ -1,0 +1,22 @@
+12-04 16:28:57.103 E/AndroidRuntime( 2862): java.lang.IllegalArgumentException: removeChild: container=Task=913 is not a child of container=Stack=0 current parent={stackId=7 tasks=[{taskId=913 appTokens=[AppWindowToken{c9fd6b6 token=Token{f266e51 ActivityRecord{46e8778 u0 app.mg4dash/.MainActivity t913}}}] mdr=false}]}
+12-16 11:39:58.830 E/AndroidRuntime( 3792): java.lang.RuntimeException: Unable to create service com.saicmotor.service.systemsettings.SettingsService: java.lang.SecurityException: App not allowed to read or update stored WiFi Ap config (uid = 1000)
+12-24 01:23:03.528 I/OpenGLRenderer( 3335): Davey! duration=798ms; Flags=0, IntendedVsync=26945940432, Vsync=27695940402, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=27709248154, AnimationStart=27709309154, PerformTraversalsStart=27709311616, DrawStart=27709469923, SyncQueued=27711294385, SyncStart=27711408308, IssueDrawCommandsStart=27711941308, SwapBuffers=27737233462, FrameCompleted=
+12-29 18:09:31.867 F/DEBUG   (14558):     x0  0000000000000000  x1  0000000000003822  x2  0000000000000006  x3  0000000000000008
+12-29 18:09:31.974 F/DEBUG   (14558):     #03 pc 0000000000084664  /system/lib64/libc.so (pthread_mutex_destroy+156)
+12-16 19:19:07.346 F/libc    ( 3500): FORTIFY: vsnprintf: size 18446744073709551614 > SSIZE_MAX
+assistenza.guida = ACC/TJA 1, pedale 0
+14:54:56  verifica.loghi = · paese IT · pacchetti IT v2 · con logo 4 · senza logo 18 (4 RADIOQUATTRO, AB RADIO, CITTA' FUTURA, EASY & ITALY, MANA' MANA', …) · solo frequenza, non identificabili 0 · da dove: ROCK ITALIA = esatto con o senza «radio» (IT); RADIOSEI = esatto (IT); URBAN RADIO = esatto (IT); GLOBO VINTAGE = esatto (IT)
+Setting 163 getSignalPedal = 0
+01-01 12:00:40.133 I/RadioFix( 2875): formato segnale: RadioSignal [signalStrength=68, usn=15, wam=9]
+pulsanteRiscaldamentoGuida = true
+12-24 11:17:46.127 E/AndroidRuntime(10160): android.view.WindowManager$BadTokenException: Unable to add window -- token null is not valid; is your activity running?
+log.invio = via ponte · 201 · inviato alle 08:44 → SWI132/00000000/2026-12-11/08-44-24.txt
+verifica.guida = ✓ tasti scelti: lka, opd, acc, riscaldamento, modalita, pedale, profili, recupero · mostrati: lka, opd, acc, riscaldamento, modalita, pedale, profili · Abbaglianti automatici e Riconoscimento cartelli: nascosti (SWI132: valori dei comandi non ancora noti, solo studio)
+studio.fineViaggio = tergicristalli: FRT_WIPER_MD_STS 0, WIPER_SW_STS 0, ICM_FRT_WIPER_MD_STS 0, FRONT_WIPER_SWITCH 0, sensibilità 0 · leva luci: LIGHT_SWITCH_POS_STS 0, SAIC getLightSwitchPosition (hub 13, 44) 0 · cintura guidatore: SEAT_BELT_DRVR_STATE 0, SEAT_BELT_BUCKLED (fila 1 sx) no · porta guidatore: DOOR_POS (fila 1 sx) 0, DLOCK_DOOR_OPEN_STS non letto · marcia: GEAR_SELECTION 4, launcher 4, SAIC getGea
+loghi.scaricati.fm_divina = non trovato (riprovo tra 3 giorni)
+conn.bt/wifi/rete = BT collegato · Wi-Fi 2/3 · rete ?
+aggiornamento.stato = ultimo controllo 11/12 08:44 · installata 0.6.1 · trovata 0.6.1 · minima nessuna · già aggiornato · tentativi forzati 0/3
+store.incluso = MG4 Store 0.4.5 (codice 14, 173840 byte)
+Condition 10 getCrashSignal = 0
+24/12 13:04:58.229 +201s  auto: marcia P · velocità 0 km/h · READY 0 · accensione -2147483648 (allo spegnimento)
+auto.avvisi = SWI132: nessun servizio con gli avvisi · marcia letta ogni 1 s (servizio stato auto) · ricarica wireless: lettura ogni 10 s (proprietà 0x2140f445) · caricatore: presente (getWirelessChargingConfig = 3)

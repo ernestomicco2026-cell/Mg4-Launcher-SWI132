@@ -728,6 +728,7 @@ public final class LogUploader {
      */
     private int put(String path, byte[] data) throws Exception {
         if (!validPath(path)) throw new IllegalArgumentException("percorso non accettato dal ponte");
+        data = Riservati.pulisci(data);   // 1.0.5: anche i rapporti e i file rimasti in coda dalle versioni di prima
         JSONObject body = new JSONObject();
         body.put("message", "log " + path);
         body.put("content", Base64.encodeToString(data, Base64.NO_WRAP));

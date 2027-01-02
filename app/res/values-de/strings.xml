@@ -1244,4 +1244,9 @@
     <string name="news_v204_3" formatted="false">Die Reifentemperatur wird, wenn aktiviert, jetzt auch während der Fahrt aktualisiert.</string>
     <string name="news_v204_4" formatted="false">Das Verbrauchsdiagramm bricht bei niedriger Geschwindigkeit nicht mehr ab.</string>
     <string name="news_v204_5" formatted="false">USB-Musik: Cover der Titel, wenn das Auto sie liefert, und korrekte türkische Titel.</string>
+    <string name="news_v205_1" formatted="false">Beim Radiohören wechseln die Pfeiltasten am Lenkrad zum nächsten oder vorherigen Lieblingssender.</string>
+    <string name="news_v205_2" formatted="false">Die Blinker sind am Autobild jetzt auch während der Fahrt zu sehen, wenn «Licht und Reifen» aktiv ist.</string>
+    <string name="news_v205_3" formatted="false">Neue Kachel «Fahrzeug ausschalten» für die obere Leiste, in den Einstellungen wählbar.</string>
+    <string name="news_v205_4" formatted="false">Die Heizungstaste in der Gruppe Fahren schaltet sich nicht mehr von selbst aus.</string>
+    <string name="news_v205_5" formatted="false">Die gesendeten Protokolle enthalten auch technische Werte zum Datenverbrauch des Fahrzeugs, ohne personenbezogene Daten.</string>
 </resources>

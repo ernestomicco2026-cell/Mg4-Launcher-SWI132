@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI132-1.0.4.apk"><img alt="Scarica / Download 1.0.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI132-1.0.5.apk"><img alt="Scarica / Download 1.0.5" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.5-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -73,6 +73,12 @@
 <sub><b>Fari sulla figura dell'auto</b> · <i>Headlights on the car picture</i></sub></td>
 <td width="50%" valign="top"><img src="docs/home-1.0.4-copertina-usb-giorno.png" alt="Copertina della musica USB · USB music cover" width="100%"><br>
 <sub><b>Copertina della musica USB</b> · <i>USB music cover</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/tendina-1.0.5-spegni-giorno.png" alt="Riquadro «Spegni la vettura» nella tendina, giorno · «Turn off the car» tile, day" width="100%"><br>
+<sub><b>Riquadro «Spegni la vettura» nella tendina</b> · <i>«Turn off the car» tile in the top panel</i></sub></td>
+<td width="50%" valign="top"><img src="docs/tendina-1.0.5-spegni-notte.png" alt="Riquadro «Spegni la vettura» nella tendina, notte · «Turn off the car» tile, night" width="100%"><br>
+<sub><b>Lo stesso, di notte</b> · <i>The same, at night</i></sub></td>
 </tr>
 </table>
 
@@ -142,7 +148,7 @@ Le impostazioni si aprono tenendo premuta l'auto.
 **Da computer, con [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-SWI132-1.0.4.apk
+adb install -r -f MG4Launcher-SWI132-1.0.5.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -175,7 +181,8 @@ Procedura di recupero scoperta e condivisa da **[Skittle6938](https://github.com
 ### Segnalare un problema
 
 Apri una [segnalazione](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI132/issues) e scrivi quando è successo. Se puoi, prima tocca **Salva log** in
-Impostazioni → Sistema → Prove e diagnostica. Il launcher invia log tecnici senza dati personali; l'invio si spegne nella stessa pagina.
+Impostazioni → Sistema → Prove e diagnostica. Il launcher invia log tecnici senza dati personali
+(anche i MB di dati passati dallo schermo e lo stato della connessione dell'auto); l'invio si spegne nella stessa pagina.
 
 ### Sostieni il progetto
 
@@ -186,13 +193,13 @@ MG4 Launcher è e resterà **gratuito**. Se ti è utile puoi lasciare un'offerta
 
 ### Versioni
 
-#### 1.0.4
-Correzioni
-- Levetta destra del volante: la rotella del volume non cambia più stazione o brano, e le frecce avanti e indietro funzionano di nuovo (nella 1.0.3 i codici del volume erano letti come avanti e indietro). I codici del volume imparati per sbaglio nel Controllo funzioni si cancellano da soli
-- I fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme» attiva (l'auto segnala solo «luci accese», senza distinguere posizione e anabbaglianti)
-- La temperatura delle gomme, se attivata, si aggiorna anche in marcia: ogni 10 secondi, solo con la home davanti, mai in retromarcia
-- Il grafico dei consumi non si interrompe più a bassa velocità (ora si disegna da circa 2 km/h). Corretto da rocchellid
-- Musica USB: copertine dei brani quando l'auto le fornisce (dalla sessione media della USB, mai dai file della chiavetta), e titoli in turco scritti con la codifica turca mostrati correttamente quando la lingua è il turco
+#### 1.0.5
+Novità e correzioni
+- Con la radio, le frecce del volante passano alla stazione preferita successiva o precedente (nella 1.0.3 e nella 1.0.4, con almeno una preferita salvata, non cambiavano stazione)
+- Gli indicatori di direzione si vedono sulla figura dell'auto anche in marcia, con la voce «Luci e gomme» attiva
+- Nuovo riquadro «Spegni la vettura» per la tendina, da scegliere nelle impostazioni: chiede sempre la conferma e funziona solo in P
+- Il tasto del riscaldamento nella Guida non si disattiva più da solo
+- I log inviati contengono anche valori tecnici sul consumo dei dati dell'auto, senza dati personali
 
 Le versioni precedenti sono in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -238,7 +245,7 @@ Press and hold the car to open the settings.
 **From a computer, with [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-SWI132-1.0.4.apk
+adb install -r -f MG4Launcher-SWI132-1.0.5.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -271,7 +278,8 @@ Recovery procedure discovered and shared by **[Skittle6938](https://github.com/e
 ### Reporting a problem
 
 Open an [issue](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI132/issues) and say when it happened. If you can, first tap **Save log** in
-Settings → System → Tests and diagnostics. The launcher sends technical logs with no personal data; you can turn this off on the same page.
+Settings → System → Tests and diagnostics. The launcher sends technical logs with no personal data
+(including the MB of data used by the screen and the state of the car's connection); you can turn this off on the same page.
 
 ### Support the project
 
@@ -282,13 +290,13 @@ even **€2** is a precious help. So are a star on the repository or a bug repor
 
 ### Changelog
 
-#### 1.0.4
-Fixes
-- Right steering-wheel stalk: the volume wheel no longer changes station or track, and the next and previous arrows work again (in 1.0.3 the volume codes were read as next and previous). Volume codes learned by mistake in the Function check are cleared automatically
-- Headlights are shown again on the car picture when «Lights and tyres» is on (the car only reports "lights on", without telling side lights from low beams)
-- Tyre temperature, when enabled, now also updates while driving: every 10 seconds, only with the home screen in front, never in reverse
-- The consumption chart no longer breaks off at low speed (it is now drawn from about 2 km/h). Fixed by rocchellid
-- USB music: track covers when the car provides them (from the USB media session, never from the files on the stick), and Turkish titles written with the Turkish encoding shown correctly when the language is Turkish
+#### 1.0.5
+New and fixed
+- With the radio on, the steering-wheel arrows switch to the next or previous favourite station (in 1.0.3 and 1.0.4, with at least one favourite saved, they did not change station)
+- Turn signals are now shown on the car picture while driving too, when «Lights and tyres» is on
+- New «Turn off the car» tile for the top panel, to be chosen in the settings: it always asks for confirmation and only works in P
+- The battery heating button in the Drive group no longer turns itself off
+- The logs sent also contain technical values about the car's data usage, with no personal data
 
 Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 

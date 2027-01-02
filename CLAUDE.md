@@ -17,6 +17,20 @@
   KEY_CODE di SystemUI): 297 / 1 volume +, 298 / 2 volume − (mai della levetta, non si imparano: sono in
   `WheelKeys.EXCLUDED`), 299 / 4 indietro, 300 / 5 avanti, 301 / 3 pressione. Nella 1.0.3 297/298 erano letti per errore
   come avanti/indietro: non tornare indietro.
+- Levetta con la radio (dalla 1.0.5): `MediaClient.leverRadio` passa alla preferita senza guardare l'opzione «Levetta: solo
+  stazioni preferite» né `WheelKeys.favAvailable()`, che valgono solo per i tasti multimediali (`onWheelFav`). Prove:
+  `tests/test_v105.py` e, nel banco, `LevettaRadioTest` (dall'avviso SAIC alla stazione chiesta al servizio radio).
+- Frecce sulla figura (dalla 1.0.5): `LevaFrecce` (avviso della leva, CarLampManager, più ascoltatori e un solo
+  collegamento), `FrecceFigura` (solo con la voce accesa, la home davanti e l'utente sbloccato), regola in `FrecceRegola`
+  (in P anche la lettura di sempre; in marcia l'AVM solo se l'avviso non arriva). Log `verifica.frecceFigura`.
+- «Spegni la vettura» nella tendina (dalla 1.0.5): `Prefs.TP_POWER`, sempre in fondo a `TP_ALL` (i primi 8 sono quelli di
+  serie). `PowerAsk` apre solo la finestra: conferma e comando restano in `PowerOff.ask` / `VehicleClient.powerOff`.
+- Protezione dei log (dalla 1.0.5): `Riservati.pulisci` è l'unica funzione che nasconde i dati riservati; la usano `Diag`
+  (put, error, save, buildLog) e `LogUploader.put` (tutto quello che parte). Il logcat si legge solo del proprio processo
+  (`--pid`), il registro dei crash e il tag RadioFix: la prova `tests/test_v105_dati.py` blocca letture nuove.
+- Studio dei dati 4G (dalla 1.0.5, sola lettura): `StudioDati`, `StudioDatiRegola` (codici T-Box permessi 3, 4, 8, 9),
+  `TrafficoRete` (MB per interfaccia, 40 giorni). Nel firmware R43 getCSQ e getWANStatus rispondono sempre 0 per
+  costruzione. GB dal server MG e operatore: non previsti su questa variante.
 - Prove dalla 1.0.4: anche `tests/test_v104.py` (V104Check: levetta e volume, punti del grafico da 0,001 km con la
   media separata a 0,01 km, titoli turchi USB `TurkishFix`, gomme in marcia `TyreTempPoll`, fari sulla figura livello 2
   `LuciFigura`, regole delle copertine USB `UsbCover`).

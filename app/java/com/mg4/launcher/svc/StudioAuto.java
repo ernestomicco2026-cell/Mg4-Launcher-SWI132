@@ -2,27 +2,15 @@
 // Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
-import android.content.ServiceConnection;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
 
 /**
- * 1.0.3 (aggiunta finale, punti 4 e 5): SOLO STUDIO, sola lettura. Nessun comando, nessun tasto, nessun avviso.
+ * 1.0.3 (aggiunta finale, punto 5): SOLO STUDIO, sola lettura. Nessun comando, nessun tasto, nessun avviso. Lo studio dei
+ * dati 4G (studio.dati4g) dalla 1.0.5 è in {@link StudioDati}, che parte da qui.
  * <p>
- * <b>studio.dati4g</b> (tasto dei dati 4G nel pannello in alto). Fonti trovate nel firmware SWI132 R43:
- * <ul>
- *   <li>T-Box: com.saicmotor.carapi.tbox.ITboxService nel hub CarAdapterService (BIND_CODE_CAR_TBOX = 16):
- *   isServiceReady 3, isConnected 4, getCSQ 8 (segnale), getWANStatus 9 (rete dati). Il comando apnAllowedRequest 6
- *   («apnAllowedRequest: onoff», risposta onApnAllowedRespond) è con ogni probabilità quello del tasto: NON usato.</li>
- *   <li>Impostazioni di sistema SAIC: com.saicmotor.sdk.systemsettings.IDataUsageService (getDataEnabled 4,
- *   setDataEnabled 3 NON usato), servizio del pacchetto com.saicmotor.service.systemsettings (azione ricavata dalle
- *   stringhe della SDK, da confermare con il log); IHotspotService.getTetheringEnabled 5 per l'hotspot.</li>
- *   <li>Chiave del riquadro del pannello: «systemui_hiboard_datatraffic__» (si legge in Global, System e Secure).</li>
- * </ul>
  * <b>studio.fineViaggio</b> (issue SWI68 #91): tergicristalli in automatico, posizione della leva delle luci, cintura
  * del guidatore, porta del guidatore, marcia. Proprietà del CarService (SWI132) e, dove c'è, il servizio SAIC.
  * <p>
@@ -30,15 +18,8 @@ import android.os.IBinder;
  */
 public final class StudioAuto {
     private static final long FIRST_MS = 15_000, EVERY_MS = 30_000;
-    private static final String TBOX = "com.saicmotor.carapi.tbox.ITboxService";
     private static final String LAMP = "com.saicmotor.carapi.lamp.ICarLampService";
     private static final String STATE = "com.saicmotor.carapi.carstate.ICarStateService";
-    private static final String SYS_PKG = "com.saicmotor.service.systemsettings";
-    private static final String DATA_ACTION = "com.saicmotor.service.systemsettings.IDataUsageService";
-    private static final String DATA_DESC = "com.saicmotor.sdk.systemsettings.IDataUsageService";
-    private static final String HOT_ACTION = "com.saicmotor.service.systemsettings.IHotspotService";
-    private static final String HOT_DESC = "com.saicmotor.sdk.systemsettings.IHotspotService";
-    private static final String KEY = "systemui_hiboard_datatraffic__";
 
     // proprietà del CarService (valori dei campi ID_* del firmware SWI132)
     static final int FRT_WIPER_MD_STS = 557897519, WIPER_SW_STS = 557897511, ICM_FRT_WIPER_MD_STS = 557847978,
@@ -49,10 +30,7 @@ public final class StudioAuto {
 
     private static Handler h;
     private static Context app;
-    private static String lastData, lastTrip;
-    private static IBinder dataSvc, hotSvc;
-    private static boolean dataBound, hotBound;
-    private static String dataWhy = "non ancora cercato", hotWhy = "non ancora cercato";
+    private static String lastTrip;
 
     private StudioAuto() {}
 
@@ -63,17 +41,12 @@ public final class StudioAuto {
         t.start();
         h = new Handler(t.getLooper());
         h.postDelayed(StudioAuto::tick, FIRST_MS);
+        StudioDati.start(app);
     }
 
     private static void tick() {
         try {
             if (StartGuard.unlocked(app)) {   // nessuna lettura prima dello sblocco
-                bindOnce();
-                String d = dati4g();
-                if (!d.equals(lastData)) {
-                    Diag.put("studio.dati4g", d + (lastData == null ? "" : " · cambiato (prima: " + lastData + ")"));
-                    lastData = d;
-                }
                 String f = fineViaggio();
                 if (f != null && !f.equals(lastTrip)) {
                     Diag.put("studio.fineViaggio", f + (lastTrip == null ? "" : " · cambiato (prima: " + lastTrip + ")"));
@@ -84,71 +57,6 @@ public final class StudioAuto {
             Diag.put("studio.fineViaggio", "lettura non riuscita: " + e.getClass().getSimpleName());
         }
         h.postDelayed(StudioAuto::tick, EVERY_MS);
-    }
-
-    // ---- dati 4G -----------------------------------------------------------------------------------------------------
-
-    private static String dati4g() {
-        StringBuilder sb = new StringBuilder();
-        VehicleClient v = SelfCheck.vehicle();
-        IBinder tbox = v != null && v.last().connected ? v.subService(16) : null;
-        sb.append("T-Box ITboxService (hub 16): ");
-        if (tbox == null) sb.append(v == null || !v.last().connected ? "servizio veicolo non collegato" : "servizio assente");
-        else sb.append("pronto ").append(readBool(tbox, TBOX, 3)).append(" · collegato ").append(readBool(tbox, TBOX, 4))
-                .append(" · rete dati getWANStatus ").append(readInt(tbox, TBOX, 9))
-                .append(" · segnale getCSQ ").append(readInt(tbox, TBOX, 8));
-        sb.append(" · comando del tasto probabile apnAllowedRequest (codice 6), NON usato");
-        sb.append(" · IDataUsageService.getDataEnabled (4): ").append(dataSvc == null ? dataWhy : readBool(dataSvc, DATA_DESC, 4));
-        sb.append(" · hotspot IHotspotService.getTetheringEnabled (5): ").append(hotSvc == null ? hotWhy : readBool(hotSvc, HOT_DESC, 5));
-        sb.append(" · chiave ").append(KEY).append(": global ").append(setting(0)).append(", system ").append(setting(1))
-                .append(", secure ").append(setting(2));
-        return sb.toString();
-    }
-
-    private static String setting(int ns) {
-        try {
-            android.content.ContentResolver r = app.getContentResolver();
-            String s = ns == 0 ? android.provider.Settings.Global.getString(r, KEY)
-                    : ns == 1 ? android.provider.Settings.System.getString(r, KEY) : android.provider.Settings.Secure.getString(r, KEY);
-            return s == null ? "assente" : s;
-        } catch (Throwable e) {
-            return "errore " + e.getClass().getSimpleName();
-        }
-    }
-
-    /** Collegamento (solo lettura) ai servizi delle impostazioni di sistema SAIC, una volta per avvio. */
-    private static void bindOnce() {
-        if (!dataBound) {
-            dataBound = true;
-            dataWhy = bind(DATA_ACTION, true);
-        }
-        if (!hotBound) {
-            hotBound = true;
-            hotWhy = bind(HOT_ACTION, false);
-        }
-    }
-
-    private static String bind(String action, final boolean data) {
-        try {
-            Intent i = new Intent(action).setPackage(SYS_PKG);
-            if (app.getPackageManager().resolveService(i, 0) == null) return "servizio assente (" + SYS_PKG + ")";
-            boolean ok = app.bindService(i, new ServiceConnection() {
-                @Override
-                public void onServiceConnected(ComponentName n, IBinder b) {
-                    if (data) dataSvc = b;
-                    else hotSvc = b;
-                }
-
-                @Override
-                public void onServiceDisconnected(ComponentName n) {
-                    if (data) dataSvc = null;
-                    else hotSvc = null;
-                }
-            }, Context.BIND_AUTO_CREATE);
-            return ok ? "in collegamento" : "collegamento rifiutato";
-        } catch (Throwable e) {
-            return "errore " + e.getClass().getSimpleName();
-        }
     }
 
     // ---- fine viaggio ------------------------------------------------------------------------------------------------
@@ -203,14 +111,6 @@ public final class StudioAuto {
     private static String readInt(IBinder b, String desc, int code) {
         try {
             return String.valueOf(Rpc.callInt(b, desc, code));
-        } catch (Throwable e) {
-            return "errore " + e.getClass().getSimpleName();
-        }
-    }
-
-    private static String readBool(IBinder b, String desc, int code) {
-        try {
-            return Rpc.callBool(b, desc, code) ? "sì" : "no";
         } catch (Throwable e) {
             return "errore " + e.getClass().getSimpleName();
         }

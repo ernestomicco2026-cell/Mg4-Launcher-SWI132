@@ -34,6 +34,11 @@ public final class TurnSignal {
         }
     }
 
+    /** 1.0.5: l'auto ha la proprietà dell'AVM (360 originale)? */
+    public static boolean present() {
+        return !value(PROP).isEmpty();
+    }
+
     private static String value(String key) {
         try {
             if (!probed) {

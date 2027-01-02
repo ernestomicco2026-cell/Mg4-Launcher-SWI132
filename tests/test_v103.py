@@ -55,7 +55,8 @@ class V103Test(unittest.TestCase):
         self.assertNotRegex(body, r"\bset[A-Z]\w*Property\(")
         self.assertNotRegex(body, r"read\w+\(tbox, TBOX, 6\)")
         self.assertNotRegex(body, r"DATA_DESC, 3\)|HOT_DESC, 4\)")
-        self.assertIn('"studio.dati4g"', body)
+        # 1.0.5: lo studio dei dati 4G è in StudioDati (prove in test_v105_dati.py)
+        self.assertIn("StudioDati.start(app)", body)
         self.assertIn('"studio.fineViaggio"', body)
         self.assertIn("StartGuard.unlocked(app)", body)
 

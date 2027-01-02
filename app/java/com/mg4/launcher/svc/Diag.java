@@ -40,7 +40,7 @@ public final class Diag {
     }
 
     public static synchronized void put(String key, Object value) {
-        String v = String.valueOf(value);
+        String v = Riservati.pulisci(String.valueOf(value));   // 1.0.5: protezione dei log
         String old = VALUES.put(key, v);
         if (!v.equals(old)) {
             Log.i(TAG, key + " = " + v);
@@ -90,10 +90,11 @@ public final class Diag {
 
     /** Come put, ma senza riempire gli eventi (valori che cambiano di continuo, es. corrente). */
     public static synchronized void putQuiet(String key, Object value) {
-        VALUES.put(key, String.valueOf(value));
+        VALUES.put(key, Riservati.pulisci(String.valueOf(value)));
     }
 
     public static synchronized void error(String where, String msg) {
+        msg = Riservati.pulisci(msg);
         String line = now() + "  " + where + ": " + msg;
         Log.w(TAG, line);
         EVENTS.addLast(line);
@@ -138,7 +139,7 @@ public final class Diag {
         try {
             File dir = c.getExternalFilesDir(null);
             if (dir == null) return;
-            String text = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US).format(new Date()) + "\n\n" + dump();
+            String text = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US).format(new Date()) + "\n\n" + Riservati.pulisci(dump());
             try (FileOutputStream o = new FileOutputStream(new File(dir, "diagnostica.txt"))) {
                 o.write(text.getBytes("UTF-8"));
             }
@@ -292,7 +293,7 @@ public final class Diag {
         sb.append("===== AVVIO PRECEDENTE (scatola nera) =====\n").append(BlackBox.previousSection()).append('\n');
         sb.append("===== RadioFix =====\n").append(radioFix(c)).append('\n');
         sb.append("===== LOGCAT DEL LAUNCHER =====\n").append(logcat());
-        return sb.toString();
+        return Riservati.pulisci(sb.toString());   // 1.0.5: anche crash delle altre app, scatola nera e logcat
     }
 
     /** Risultato del salvataggio del log: percorsi scritti e testo da mostrare. */

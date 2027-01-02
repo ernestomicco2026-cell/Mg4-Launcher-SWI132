@@ -1244,4 +1244,9 @@
     <string name="news_v204_3" formatted="false">Tyre temperature, when enabled, now also updates while driving.</string>
     <string name="news_v204_4" formatted="false">The consumption chart no longer breaks off at low speed.</string>
     <string name="news_v204_5" formatted="false">USB music: track covers, when the car provides them, and correct Turkish titles.</string>
+    <string name="news_v205_1" formatted="false">With the radio on, the steering-wheel arrows switch to the next or previous favourite station.</string>
+    <string name="news_v205_2" formatted="false">Turn signals are now shown on the car picture while driving too, when «Lights and tyres» is on.</string>
+    <string name="news_v205_3" formatted="false">New «Turn off the car» tile for the top panel, to be chosen in the settings.</string>
+    <string name="news_v205_4" formatted="false">The battery heating button in the Drive group no longer turns itself off.</string>
+    <string name="news_v205_5" formatted="false">The logs sent also contain technical values about the car\'s data usage, with no personal data.</string>
 </resources>
